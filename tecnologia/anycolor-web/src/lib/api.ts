@@ -14,7 +14,10 @@ export interface Turno { inicio: string; fin: string; estado: 'libre' | 'ocupado
 export interface CitaVista {
   id: string; inicio: string; fin: string; estado: string;
   servicio: string; precio: number; estilista: string; cliente: string; sede: string;
+  pago?: EstadoPago | null;
 }
+export type EstadoPago = 'pendiente' | 'aprobado' | 'rechazado';
+export interface InfoPago { pagoId: string; citaId: string; monto: number; estado: EstadoPago }
 
 /** Error con el mensaje que envía el backend (por ejemplo "Otra persona está reservando este horario"). */
 export class ErrorApi extends Error {
@@ -63,6 +66,14 @@ export const api = {
   agenda: (fecha: string) => pedir<CitaVista[]>('GET', `/citas/agenda?${new URLSearchParams({ fecha })}`),
   cambiarEstado: (id: string, accion: 'iniciar' | 'finalizar' | 'cancelar') =>
     pedir<{ id: string; estado: string }>('PATCH', `/citas/${encodeURIComponent(id)}/estado`, { accion }),
+
+  // Pagos
+  pagar: (citaId: string) =>
+    pedir<{ pagoId: string; urlPago: string; monto: number; proveedor: 'simulado' | 'mercadopago' }>('POST', '/pagos', { citaId }),
+  verificarPago: (pagoId: string, idPagoProveedor?: string) =>
+    pedir<InfoPago>('POST', '/pagos/verificar', { pagoId, idPagoProveedor }),
+  simularPago: (pagoId: string, resultado: 'aprobado' | 'rechazado') =>
+    pedir<InfoPago>('POST', `/pagos/simulado/${encodeURIComponent(pagoId)}`, { resultado }),
 };
 
 /** Utilidades de formato para Perú */
