@@ -1,0 +1,57 @@
+# Despliegue de la API en Render (Blueprint). Render lee este archivo desde GitHub.
+# Los valores marcados con "sync: false" se escriben en el panel de Render: nunca aquí.
+services:
+  # API AnyColor (NestJS en Docker)
+  - type: web
+    name: anycolor-api
+    runtime: docker
+    plan: free
+    region: ohio
+    rootDir: tecnologia/anycolor-api
+    dockerfilePath: ./Dockerfile
+    healthCheckPath: /api/v1/catalogo/sedes
+    envVars:
+      - key: NODE_ENV
+        value: production
+      - key: PUERTO
+        value: "10000"
+      - key: DATABASE_URL # cadena de conexión de Neon (con ?sslmode=require)
+        sync: false
+      - key: REDIS_URL
+        fromService:
+          type: keyvalue
+          name: anycolor-redis
+          property: connectionString
+      - key: BLOQUEOS
+        value: redis
+      - key: CACHE
+        value: redis
+      - key: JWT_SECRETO # Render genera una clave aleatoria segura
+        generateValue: true
+      - key: JWT_DURACION
+        value: 2h
+      - key: URL_FRONTEND # dirección de la web en Vercel, por ejemplo https://anycolor-salon.vercel.app
+        sync: false
+      - key: URL_WEB # la misma dirección de la web
+        sync: false
+      - key: URL_API_PUBLICA # dirección de esta API en Render, para los avisos de Mercado Pago
+        sync: false
+      - key: PAGOS
+        value: simulado
+      - key: SWAGGER
+        value: activado
+      - key: CONFIAR_EN_PROXY
+        value: si
+      # Toda la clase entra a la vez desde la red de la universidad: límites más holgados
+      - key: LIMITE_GENERAL
+        value: "1000"
+      - key: LIMITE_LOGIN
+        value: "100"
+
+  # Redis gratis de Render (bloqueos de 5 min, caché y límite de peticiones)
+  - type: keyvalue
+    name: anycolor-redis
+    plan: free
+    region: ohio
+    maxmemoryPolicy: noeviction
+    ipAllowList: [] # solo accesible desde los servicios de Render
