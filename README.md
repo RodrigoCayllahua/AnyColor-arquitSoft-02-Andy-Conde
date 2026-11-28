@@ -40,6 +40,7 @@ AnyColor Salón es un sistema web para cadenas de salones de belleza con varias 
 | Pruebas, cobertura y CI | [04 · Pruebas y cobertura](docs/05-implementacion-sprint2/04-pruebas-y-cobertura.md) · [ci.yml](.github/workflows/ci.yml) |
 | **Validación de atributos de calidad (k6, Postman)** | [05 · Validación](docs/05-implementacion-sprint2/05-validacion-atributos-calidad.md) · [resultados](tecnologia/anycolor-api/pruebas-carga/resultados/) |
 | Cómo ejecutar el sistema | [06 · Cómo ejecutar](docs/05-implementacion-sprint2/06-como-ejecutar.md) |
+| **Sprint 3: pagos sandbox y despliegue** | [06 · Integración y despliegue](docs/06-sprint3-integracion-despliegue/README.md) |
 | **La seguridad (OWASP, rate limiting, secretos)** | [07 · Auditoría de seguridad](docs/05-implementacion-sprint2/07-seguridad.md) |
 | El backend (API NestJS) | [tecnologia/anycolor-api](tecnologia/anycolor-api/) |
 | La aplicación web (Next.js) | [tecnologia/anycolor-web](tecnologia/anycolor-web/) |
