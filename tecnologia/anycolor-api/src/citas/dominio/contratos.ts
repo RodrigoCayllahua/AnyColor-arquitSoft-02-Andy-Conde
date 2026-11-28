@@ -30,6 +30,7 @@ export interface CitaVista {
   estilista: string;
   cliente: string;
   sede: string;
+  pago?: 'pendiente' | 'aprobado' | 'rechazado' | null;
 }
 
 export interface RepositorioCitas {

@@ -7,6 +7,7 @@ import { AuthModule } from './auth/auth.module';
 import { AutorizacionGuard } from './auth/autorizacion';
 import { CatalogoModule } from './catalogo/catalogo.module';
 import { CitasModule } from './citas/citas.module';
+import { PagosModule } from './pagos/pagos.module';
 import { BaseDatosModule } from './compartido/base-datos.module';
 import { opcionesLimite } from './compartido/limite-peticiones';
 import { REDIS, RedisModule } from './compartido/redis.module';
@@ -24,6 +25,7 @@ import { REDIS, RedisModule } from './compartido/redis.module';
     AuthModule,
     CatalogoModule,
     CitasModule,
+    PagosModule,
   ],
   providers: [
     // 1.º límite de peticiones (frena bots y fuerza bruta antes de gastar en verificar tokens)

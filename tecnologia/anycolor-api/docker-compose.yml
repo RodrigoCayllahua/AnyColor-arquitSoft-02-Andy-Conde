@@ -38,7 +38,11 @@ services:
       URL_FRONTEND: ${URL_FRONTEND:-http://localhost:3000}
       CONFIAR_EN_PROXY: "si"          # la API está detrás de Nginx
       SWAGGER: ${SWAGGER:-activado}   # en una producción real: desactivado
-      LIMITE_PETICIONES: ${LIMITE_PETICIONES:-activado}  # "desactivado" solo para pruebas de carga con k6
+      LIMITE_PETICIONES: ${LIMITE_PETICIONES:-activado}
+      PAGOS: ${PAGOS:-simulado}
+      MP_ACCESS_TOKEN: ${MP_ACCESS_TOKEN:-}
+      URL_WEB: ${URL_WEB:-http://localhost:3002}
+      URL_API_PUBLICA: ${URL_API_PUBLICA:-}  # "desactivado" solo para pruebas de carga con k6
     depends_on: [postgres, redis]
 
   # Balanceador de carga: reparte las peticiones entre las copias de la API

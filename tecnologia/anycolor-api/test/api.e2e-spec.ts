@@ -298,4 +298,62 @@ describe('API AnyColor (e2e)', () => {
       await limpiarContadores(app.get<Redis>(REDIS));
     }
   });
+
+  it('pagos (sandbox simulado): reservar, pagar y ver la cita pagada', async () => {
+    const email = `pago-${Date.now()}@correo.com`;
+    const token = (
+      await http
+        .post('/api/v1/auth/registro')
+        .send({ nombre: 'Clienta Pago', email, clave: 'Clave2026' })
+        .expect(201)
+    ).body.token as string;
+    const pedido = {
+      servicioId: CORTE,
+      estilistaId: CARLA,
+      inicio: `${fecha}T16:00:00-05:00`,
+    };
+    const auth = { Authorization: `Bearer ${token}` };
+    await http
+      .post('/api/v1/citas/bloqueos')
+      .set(auth)
+      .send(pedido)
+      .expect(201);
+    const cita = await http
+      .post('/api/v1/citas')
+      .set(auth)
+      .send(pedido)
+      .expect(201);
+
+    // otra clienta no puede pagar esta cita
+    const ana = await login('ana@correo.com');
+    await http
+      .post('/api/v1/pagos')
+      .set('Authorization', `Bearer ${ana}`)
+      .send({ citaId: cita.body.id })
+      .expect(403);
+
+    const pago = await http
+      .post('/api/v1/pagos')
+      .set(auth)
+      .send({ citaId: cita.body.id })
+      .expect(201);
+    expect(pago.body.monto).toBe(35);
+    expect(pago.body.urlPago).toContain('/pago/simulado?pagoId=');
+
+    const aprobado = await http
+      .post(`/api/v1/pagos/simulado/${pago.body.pagoId}`)
+      .set(auth)
+      .send({ resultado: 'aprobado' })
+      .expect(200);
+    expect(aprobado.body.estado).toBe('aprobado');
+
+    const mias = await http.get('/api/v1/citas/mias').set(auth).expect(200);
+    expect(mias.body[0].pago).toBe('aprobado');
+    // no se puede pagar dos veces
+    await http
+      .post('/api/v1/pagos')
+      .set(auth)
+      .send({ citaId: cita.body.id })
+      .expect(400);
+  });
 });

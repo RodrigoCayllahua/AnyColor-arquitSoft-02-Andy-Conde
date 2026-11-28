@@ -21,7 +21,9 @@ interface FilaCita {
 
 const SELECT_VISTA = `
   SELECT c.id, c.inicio, c.fin, c.estado, s.nombre AS servicio, s.precio,
-         e.nombre AS estilista, u.nombre AS cliente, se.nombre AS sede
+         e.nombre AS estilista, u.nombre AS cliente, se.nombre AS sede,
+         (SELECT p.estado FROM pagos p WHERE p.cita_id = c.id
+          ORDER BY (p.estado = 'aprobado') DESC, p.creado_en DESC LIMIT 1) AS pago
   FROM citas c
   JOIN servicios s ON s.id = c.servicio_id
   JOIN usuarios e  ON e.id = c.estilista_id
@@ -140,5 +142,6 @@ function aVista(f: Record<string, unknown>): CitaVista {
     estilista: f.estilista as string,
     cliente: f.cliente as string,
     sede: f.sede as string,
+    pago: (f.pago as CitaVista['pago']) ?? null,
   };
 }

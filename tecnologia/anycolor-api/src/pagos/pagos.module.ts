@@ -1,0 +1,77 @@
+// =============================================================
+// RAÍZ DE COMPOSICIÓN del módulo Pagos: aquí se elige la pasarela.
+// PAGOS=simulado (por defecto)  → sandbox propio, sin cuentas externas
+// PAGOS=mercadopago             → Mercado Pago con MP_ACCESS_TOKEN de prueba
+// =============================================================
+import { Logger, Module } from '@nestjs/common';
+import { ConfigService } from '@nestjs/config';
+import type { Pool } from 'pg';
+import { POOL } from '../compartido/base-datos.module';
+import {
+  IniciarPagoCasoUso,
+  SimularPagoCasoUso,
+  VerificarPagoCasoUso,
+} from './aplicacion/pagos.casos-uso';
+import type { PasarelaPagos, RepositorioPagos } from './dominio/pago';
+import {
+  PasarelaMercadoPago,
+  PasarelaSimulada,
+} from './infraestructura/pasarelas';
+import { RepositorioPagosPostgres } from './infraestructura/repositorio-pagos.postgres';
+import { PagosController } from './presentacion/pagos.controller';
+
+const REPOSITORIO = Symbol('RepositorioPagos');
+const PASARELA = Symbol('PasarelaPagos');
+
+@Module({
+  controllers: [PagosController],
+  providers: [
+    {
+      provide: REPOSITORIO,
+      inject: [POOL],
+      useFactory: (pool: Pool) => new RepositorioPagosPostgres(pool),
+    },
+    {
+      provide: PASARELA,
+      inject: [ConfigService],
+      useFactory: (config: ConfigService): PasarelaPagos => {
+        const urlWeb = (
+          config.get<string>('URL_WEB') ??
+          config.get<string>('URL_FRONTEND') ??
+          'http://localhost:3000'
+        )
+          .split(',')[0]
+          .trim();
+        const modo = config.get<string>('PAGOS', 'simulado');
+        new Logger('Pagos').log(`Pasarela de pagos: ${modo}`);
+        if (modo === 'mercadopago') {
+          return new PasarelaMercadoPago(
+            config.getOrThrow<string>('MP_ACCESS_TOKEN'),
+            urlWeb,
+            config.get<string>('URL_API_PUBLICA'),
+          );
+        }
+        return new PasarelaSimulada(urlWeb);
+      },
+    },
+    {
+      provide: IniciarPagoCasoUso,
+      inject: [REPOSITORIO, PASARELA],
+      useFactory: (r: RepositorioPagos, p: PasarelaPagos) =>
+        new IniciarPagoCasoUso(r, p),
+    },
+    {
+      provide: VerificarPagoCasoUso,
+      inject: [REPOSITORIO, PASARELA],
+      useFactory: (r: RepositorioPagos, p: PasarelaPagos) =>
+        new VerificarPagoCasoUso(r, p),
+    },
+    {
+      provide: SimularPagoCasoUso,
+      inject: [REPOSITORIO, PASARELA],
+      useFactory: (r: RepositorioPagos, p: PasarelaPagos) =>
+        new SimularPagoCasoUso(r, p),
+    },
+  ],
+})
+export class PagosModule {}

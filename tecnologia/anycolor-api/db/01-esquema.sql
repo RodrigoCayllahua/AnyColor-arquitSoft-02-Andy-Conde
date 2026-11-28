@@ -4,7 +4,7 @@
 -- =============================================================
 CREATE EXTENSION IF NOT EXISTS btree_gist;   -- necesario para la restricción EXCLUDE
 
-DROP TABLE IF EXISTS citas, servicio_estilista, servicios, usuarios, sillones, sedes CASCADE;
+DROP TABLE IF EXISTS pagos, citas, servicio_estilista, servicios, usuarios, sillones, sedes CASCADE;
 
 CREATE TABLE sedes (
   id         uuid PRIMARY KEY DEFAULT gen_random_uuid(),
@@ -68,3 +68,20 @@ CREATE TABLE citas (
 
 CREATE INDEX idx_citas_sede_inicio ON citas (sede_id, inicio);
 CREATE INDEX idx_citas_cliente ON citas (cliente_id);
+
+-- Pagos de las citas (sprint 3: Mercado Pago en modo de prueba o pasarela simulada).
+-- El monto se copia del servicio en el servidor: la clienta nunca lo envía.
+CREATE TABLE pagos (
+  id              uuid PRIMARY KEY,
+  cita_id         uuid NOT NULL REFERENCES citas(id),
+  cliente_id      uuid NOT NULL REFERENCES usuarios(id),
+  monto           numeric(10,2) NOT NULL CHECK (monto > 0),
+  proveedor       text NOT NULL CHECK (proveedor IN ('simulado','mercadopago')),
+  estado          text NOT NULL CHECK (estado IN ('pendiente','aprobado','rechazado')),
+  id_proveedor    text,
+  creado_en       timestamptz NOT NULL DEFAULT now(),
+  actualizado_en  timestamptz NOT NULL DEFAULT now()
+);
+-- Guardia: una cita nunca puede quedar pagada dos veces
+CREATE UNIQUE INDEX un_pago_aprobado_por_cita ON pagos (cita_id) WHERE estado = 'aprobado';
+CREATE INDEX idx_pagos_cita ON pagos (cita_id);

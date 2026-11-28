@@ -1,0 +1,105 @@
+import type { Pool } from 'pg';
+import type {
+  CitaPorPagar,
+  EstadoPago,
+  Pago,
+  RepositorioPagos,
+} from '../dominio/pago';
+
+interface FilaPago {
+  id: string;
+  cita_id: string;
+  cliente_id: string;
+  monto: string;
+  proveedor: Pago['proveedor'];
+  estado: EstadoPago;
+  id_proveedor: string | null;
+}
+
+export class RepositorioPagosPostgres implements RepositorioPagos {
+  constructor(private readonly pool: Pool) {}
+
+  async citaPorPagar(citaId: string): Promise<CitaPorPagar | null> {
+    const { rows } = await this.pool.query<{
+      id: string;
+      cliente_id: string;
+      estado: string;
+      servicio: string;
+      precio: string;
+    }>(
+      `SELECT c.id, c.cliente_id, c.estado, s.nombre AS servicio, s.precio
+       FROM citas c JOIN servicios s ON s.id = c.servicio_id WHERE c.id = $1`,
+      [citaId],
+    );
+    const f = rows[0];
+    return f
+      ? {
+          id: f.id,
+          clienteId: f.cliente_id,
+          estado: f.estado,
+          servicio: f.servicio,
+          precio: Number(f.precio),
+        }
+      : null;
+  }
+
+  async tienePagoAprobado(citaId: string): Promise<boolean> {
+    const { rowCount } = await this.pool.query(
+      `SELECT 1 FROM pagos WHERE cita_id = $1 AND estado = 'aprobado'`,
+      [citaId],
+    );
+    return (rowCount ?? 0) > 0;
+  }
+
+  async crear(p: Pago): Promise<void> {
+    await this.pool.query(
+      `INSERT INTO pagos (id, cita_id, cliente_id, monto, proveedor, estado, id_proveedor)
+       VALUES ($1, $2, $3, $4, $5, $6, $7)`,
+      [
+        p.id,
+        p.citaId,
+        p.clienteId,
+        p.monto,
+        p.proveedor,
+        p.estado,
+        p.idProveedor,
+      ],
+    );
+  }
+
+  async buscar(id: string): Promise<Pago | null> {
+    const { rows } = await this.pool.query<FilaPago>(
+      'SELECT * FROM pagos WHERE id = $1',
+      [id],
+    );
+    const f = rows[0];
+    return f
+      ? {
+          id: f.id,
+          citaId: f.cita_id,
+          clienteId: f.cliente_id,
+          monto: Number(f.monto),
+          proveedor: f.proveedor,
+          estado: f.estado,
+          idProveedor: f.id_proveedor,
+        }
+      : null;
+  }
+
+  async actualizarEstado(
+    id: string,
+    estado: EstadoPago,
+    idProveedor: string | null,
+  ) {
+    try {
+      await this.pool.query(
+        `UPDATE pagos SET estado = $2, id_proveedor = COALESCE($3, id_proveedor), actualizado_en = now()
+         WHERE id = $1`,
+        [id, estado, idProveedor],
+      );
+    } catch (e) {
+      // 23505: la cita ya tenía otro pago aprobado (índice único). No se aprueba dos veces.
+      if ((e as { code?: string }).code !== '23505') throw e;
+    }
+  }
+}
