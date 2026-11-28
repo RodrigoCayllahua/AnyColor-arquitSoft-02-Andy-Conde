@@ -53,13 +53,52 @@ Aplicación web ─► API (NestJS) ─► PostgreSQL (cita y pago)
 
 Pruebas: 5 unitarias (`src/pagos/pagos.spec.ts`) y 1 e2e del flujo completo.
 
-## 2. Despliegue (plan)
+## 2. Despliegue
 
-| Componente | Plataforma | Plan |
-|---|---|---|
-| Aplicación web (Next.js) | Vercel | Gratis |
-| API (NestJS en Docker) | Render | Gratis (se duerme tras 15 min sin uso) |
-| PostgreSQL | Neon | Gratis |
-| Redis | Upstash | Gratis |
+### URL públicas
 
-El procedimiento paso a paso y las URL públicas se agregan al publicar.
+| Componente | Dirección |
+|---|---|
+| **Aplicación web** | https://anycolor-salon.vercel.app |
+| **API REST** | https://anycolor-api.onrender.com/api/v1 |
+| **Swagger (documentación)** | https://anycolor-api.onrender.com/api/docs |
+
+### Plataformas y componentes desplegados
+
+| Componente | Plataforma | Servicio | Región | Plan |
+|---|---|---|---|---|
+| Aplicación web (Next.js) | Vercel | Proyecto `anycolor-salon` | Global (CDN) | Hobby, gratis |
+| API REST (NestJS en Docker) | Render | Web Service `anycolor-api` | Ohio (EE. UU.) | Free |
+| Redis 7 (bloqueos, caché, límites) | Render | Key Value `anycolor-redis` | Ohio | Free |
+| PostgreSQL 16 | Neon | Proyecto `anycolor` | AWS us-east-2 (Ohio) | Free |
+
+```text
+Clienta (celular) ──HTTPS──► Vercel: aplicación web
+                                 │ fetch + JWT
+                                 ▼
+                         Render: API NestJS ──► Render: Redis
+                                 │
+                                 ▼
+                         Neon: PostgreSQL
+```
+
+API y base de datos están en la misma región (Ohio) para responder más rápido. En el plan gratis, la API se duerme tras 15 minutos sin uso y la primera visita tarda unos 50 segundos.
+
+### Procedimiento de despliegue
+
+1. **Base de datos (Neon):** crear el proyecto `anycolor`, copiar la cadena de conexión y crear las tablas desde la PC:
+   ```powershell
+   $env:DATABASE_URL='<cadena de Neon>'; npm run db:iniciar; Remove-Item Env:DATABASE_URL
+   ```
+2. **API y Redis (Render):** *New → Blueprint* con este repositorio. Render lee [`render.yaml`](../../render.yaml), construye el `Dockerfile` y crea Redis. En el panel se escriben `DATABASE_URL`, `URL_FRONTEND`, `URL_WEB` y `URL_API_PUBLICA`. `JWT_SECRETO` lo genera Render.
+3. **Web (Vercel):** importar el repositorio, *Root Directory* = `tecnologia/anycolor-web` y variable `NEXT_PUBLIC_API_URL=https://anycolor-api.onrender.com/api/v1`. Dominio: `anycolor-salon.vercel.app`.
+
+### Integración continua y despliegue continuo
+
+- Cada `push` a `main` ejecuta GitHub Actions (lint, pruebas, cobertura, auditoría de dependencias).
+- Render y Vercel vuelven a desplegar automáticamente la última versión de `main`.
+- Los secretos (cadena de Neon, `JWT_SECRETO`, token de Mercado Pago) solo están en los paneles de Render y Vercel, nunca en GitHub.
+
+### Usuarias de prueba
+
+Clave `AnyColor2026`: `ana@correo.com`, `bea@correo.com` (clientas) y `admin.centro@anycolor.pe` (administrador de sede).

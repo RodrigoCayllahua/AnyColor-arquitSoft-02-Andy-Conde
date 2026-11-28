@@ -10,6 +10,8 @@
 | **Proyecto** | Sistema Web Multisede para la Gestión Operativa, Reserva Concurrente de Citas y Control de Ventas en Salones de Belleza |
 | **Periodo** | 2026-II · Primer sprint (arquitectura) y segundo sprint (implementación) |
 
+> **Demo en línea:** [anycolor-salon.vercel.app](https://anycolor-salon.vercel.app) · API: [anycolor-api.onrender.com/api/docs](https://anycolor-api.onrender.com/api/docs)
+
 AnyColor Salón es un sistema web para cadenas de salones de belleza con varias sedes. Hoy esos salones agendan por WhatsApp y cuadernos; el sistema centraliza **citas, caja (POS), inventario, personal con comisiones y reportes**. Su reto principal es **evitar cruces de horario** cuando muchas clientas reservan a la vez.
 
 ---
