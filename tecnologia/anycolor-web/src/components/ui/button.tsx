@@ -1,0 +1,42 @@
+import { Loader2 } from 'lucide-react';
+import { cn } from '@/lib/cn';
+
+type Variante = 'primario' | 'marino' | 'secundario' | 'fantasma' | 'peligro';
+type Tamano = 'sm' | 'md' | 'lg';
+
+const variantes: Record<Variante, string> = {
+  primario: 'bg-carmesi-600 text-white hover:bg-carmesi-700',
+  marino: 'bg-marino-700 text-white hover:bg-marino-800',
+  secundario: 'border border-borde bg-white text-texto hover:bg-fondo',
+  fantasma: 'text-marino-700 hover:bg-marino-50',
+  peligro: 'bg-error-50 text-error-700 hover:bg-[#fadada]',
+};
+const tamanos: Record<Tamano, string> = {
+  sm: 'h-8 px-3 text-sm',
+  md: 'h-10 px-4 text-sm',
+  lg: 'h-12 px-6 text-base',
+};
+
+interface Props extends React.ButtonHTMLAttributes<HTMLButtonElement> {
+  variante?: Variante;
+  tamano?: Tamano;
+  cargando?: boolean;
+}
+
+/** Clases de botón, para reutilizarlas en enlaces. */
+export function estiloBoton(variante: Variante = 'primario', tamano: Tamano = 'md', extra?: string) {
+  return cn(
+    'inline-flex items-center justify-center gap-2 rounded-lg font-semibold transition-colors',
+    'disabled:cursor-not-allowed disabled:opacity-50',
+    variantes[variante], tamanos[tamano], extra,
+  );
+}
+
+export function Button({ variante, tamano, cargando, className, children, disabled, type = 'button', ...resto }: Props) {
+  return (
+    <button type={type} disabled={disabled || cargando} className={estiloBoton(variante, tamano, className)} {...resto}>
+      {cargando && <Loader2 className="size-4 animate-spin" aria-hidden />}
+      {children}
+    </button>
+  );
+}

@@ -1,14 +1,114 @@
 @import "tailwindcss";
 
-/* Colores de AnyColor Salón */
+/* Tokens de AnyColor Salón */
 @theme {
-  --color-marca: #1f3b66;
-  --color-acento: #b8336a;
-  --color-suave: #f3f5f9;
+  --font-sans: var(--font-inter), system-ui, sans-serif;
+  --font-serif: var(--font-fraunces), Georgia, serif;
+
+  --color-marino-50: #eef2f9;
+  --color-marino-100: #dbe4f2;
+  --color-marino-200: #b9c9e4;
+  --color-marino-600: #2a4f87;
+  --color-marino-700: #1f3b66;
+  --color-marino-800: #182f52;
+  --color-marino-900: #11233e;
+
+  --color-carmesi-50: #fdeef0;
+  --color-carmesi-100: #fad7dc;
+  --color-carmesi-600: #dc324a;
+  --color-carmesi-700: #bf2339;
+
+  --color-fondo: #f7f8fb;
+  --color-texto: #1b2433;
+  --color-suave: #5a6477;
+  --color-borde: #e1e5ed;
+
+  --color-ok-50: #e8f6ee;
+  --color-ok-700: #17703f;
+  --color-aviso-50: #fff4dc;
+  --color-aviso-700: #8a5a00;
+  --color-violeta-50: #f0ebfb;
+  --color-violeta-700: #5a3fa6;
+  --color-error-50: #fdecec;
+  --color-error-700: #b42323;
+
+  --radius-tarjeta: 12px;
+  --shadow-tarjeta: 0 1px 2px rgb(27 36 51 / 0.05), 0 1px 3px rgb(27 36 51 / 0.04);
+  --shadow-flota: 0 8px 24px rgb(27 36 51 / 0.12);
+}
+
+html {
+  scroll-behavior: smooth;
 }
 
 body {
-  background: #ffffff;
-  color: #222b38;
-  font-family: "Segoe UI", Calibri, Arial, sans-serif;
+  background: var(--color-fondo);
+  color: var(--color-texto);
+  font-family: var(--font-sans);
+  -webkit-font-smoothing: antialiased;
+  overflow-x: hidden;
+}
+
+:focus-visible {
+  outline: 2px solid var(--color-marino-600);
+  outline-offset: 2px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+  *, *::before, *::after {
+    animation-duration: 0.01ms !important;
+    transition-duration: 0.01ms !important;
+  }
+}
+
+/* Diálogos nativos: centrado y lateral */
+dialog.dialogo {
+  margin: auto;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  max-width: calc(100vw - 2rem);
+  max-height: calc(100dvh - 2rem);
+  overflow: visible;
+}
+dialog.dialogo::backdrop {
+  background: rgb(17 35 62 / 0.45);
+}
+dialog.dialogo[open] {
+  animation: aparecer 0.16s ease-out;
+}
+dialog.dialogo.lateral {
+  margin: 0 auto 0 0;
+  max-height: 100dvh;
+  height: 100dvh;
+  max-width: 100vw;
+}
+dialog.dialogo.lateral[open] {
+  animation: entrar-izq 0.2s ease-out;
+}
+
+@keyframes aparecer {
+  from { opacity: 0; transform: translateY(6px); }
+  to { opacity: 1; transform: none; }
+}
+@keyframes entrar-izq {
+  from { transform: translateX(-24px); opacity: 0; }
+  to { transform: none; opacity: 1; }
+}
+@keyframes pulso {
+  50% { opacity: 0.5; }
+}
+.esqueleto {
+  animation: pulso 1.4s ease-in-out infinite;
+}
+
+/* Fondo suave del hero */
+.malla-suave {
+  background:
+    radial-gradient(60% 80% at 85% 10%, rgb(220 50 74 / 0.10), transparent 60%),
+    radial-gradient(50% 70% at 5% 90%, rgb(31 59 102 / 0.10), transparent 60%),
+    #ffffff;
 }

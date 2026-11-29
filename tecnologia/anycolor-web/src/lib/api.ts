@@ -19,6 +19,42 @@ export interface CitaVista {
 export type EstadoPago = 'pendiente' | 'aprobado' | 'rechazado';
 export interface InfoPago { pagoId: string; citaId: string; monto: number; estado: EstadoPago }
 
+// Módulos de gestión (ver docs/06-sprint3-integracion-despliegue/02-api-gestion.md)
+export interface Sede { id: string; nombre: string; direccion: string }
+export interface Producto { id: string; nombre: string; categoria: string; precio: number; descripcion: string | null }
+export interface DatosProducto { nombre: string; categoria: string; precio: number; descripcion?: string }
+export interface ItemInventario {
+  productoId: string; nombre: string; categoria: string; precio: number;
+  stock: number; stockMinimo: number; bajo: boolean;
+}
+export interface MovimientoInventario { id: string; fecha: string; producto: string; cantidad: number; motivo: string; usuario: string }
+export type MetodoPago = 'efectivo' | 'tarjeta' | 'yape';
+export type ItemNuevaVenta =
+  | { tipo: 'producto'; productoId: string; cantidad: number }
+  | { tipo: 'servicio'; servicioId: string; cantidad: number };
+export interface ItemVenta { descripcion: string; cantidad: number; precioUnitario: number; subtotal: number }
+export interface Venta { id: string; fecha: string; total: number; metodoPago: MetodoPago; items: ItemVenta[] }
+export interface VentaDelDia extends Venta { cajero: string; sede: string }
+export type EstadoCita = 'pendiente' | 'confirmada' | 'en_atencion' | 'finalizada' | 'cancelada';
+export interface ResumenGestion {
+  fecha: string;
+  citasHoy: number;
+  citasPorEstado: Record<EstadoCita, number>;
+  ingresosHoy: number;
+  ventasHoy: number;
+  pagosOnlineHoy: number;
+  productosBajoStock: number;
+  estilistas: { id: string; nombre: string; citasHoy: number }[];
+  ingresos7Dias: { fecha: string; total: number }[];
+  serviciosTop: { nombre: string; cantidad: number }[];
+}
+export interface Personal {
+  id: string; nombre: string; rol: Rol; email: string; telefono: string | null; sede: string | null; porcentajeComision: number;
+}
+export interface RegistroAuditoria {
+  id: string; fecha: string; usuario: string; rol: string; accion: string; entidad: string; entidadId: string | null; detalle: unknown;
+}
+
 /** Error con el mensaje que envía el backend (por ejemplo "Otra persona está reservando este horario"). */
 export class ErrorApi extends Error {
   constructor(public estado: number, mensaje: string) { super(mensaje); }
@@ -74,12 +110,47 @@ export const api = {
     pedir<InfoPago>('POST', '/pagos/verificar', { pagoId, idPagoProveedor }),
   simularPago: (pagoId: string, resultado: 'aprobado' | 'rechazado') =>
     pedir<InfoPago>('POST', `/pagos/simulado/${encodeURIComponent(pagoId)}`, { resultado }),
+
+  // Catálogo ampliado
+  sedes: () => pedir<Sede[]>('GET', '/catalogo/sedes'),
+  productos: () => pedir<Producto[]>('GET', '/catalogo/productos'),
+  crearProducto: (datos: DatosProducto) => pedir<Producto>('POST', '/catalogo/productos', datos),
+  editarProducto: (id: string, datos: Partial<DatosProducto> & { activo?: boolean }) =>
+    pedir<Producto>('PATCH', `/catalogo/productos/${encodeURIComponent(id)}`, datos),
+
+  // Inventario
+  inventario: (sedeId?: string) => pedir<ItemInventario[]>('GET', `/inventario${consulta({ sedeId })}`),
+  movimientos: () => pedir<MovimientoInventario[]>('GET', '/inventario/movimientos'),
+  registrarMovimiento: (datos: { productoId: string; cantidad: number; motivo: string; sedeId?: string }) =>
+    pedir<{ productoId: string; stock: number }>('POST', '/inventario/movimientos', datos),
+
+  // Ventas
+  vender: (items: ItemNuevaVenta[], metodoPago: MetodoPago, citaId?: string) =>
+    pedir<Venta>('POST', '/ventas', { items, metodoPago, citaId }),
+  ventas: (fecha: string) => pedir<VentaDelDia[]>('GET', `/ventas${consulta({ fecha })}`),
+
+  // Reportes, personal y auditoría
+  resumen: (fecha: string, sedeId?: string) => pedir<ResumenGestion>('GET', `/reportes/resumen${consulta({ fecha, sedeId })}`),
+  personal: () => pedir<Personal[]>('GET', '/personal'),
+  auditoria: () => pedir<RegistroAuditoria[]>('GET', '/auditoria'),
 };
+
+/** Arma el query string omitiendo los valores vacíos. */
+function consulta(params: Record<string, string | undefined>) {
+  const limpio = Object.entries(params).filter((p): p is [string, string] => !!p[1]);
+  return limpio.length ? `?${new URLSearchParams(limpio)}` : '';
+}
 
 /** Utilidades de formato para Perú */
 export const hora = (iso: string) =>
   new Date(iso).toLocaleTimeString('es-PE', { hour: '2-digit', minute: '2-digit', timeZone: 'America/Lima' });
 export const fechaLarga = (iso: string) =>
   new Date(iso).toLocaleDateString('es-PE', { weekday: 'long', day: 'numeric', month: 'long', timeZone: 'America/Lima' });
-export const hoyEnLima = (diasMas = 0) =>
+export const soles = (monto: number) => `S/ ${Number(monto).toFixed(2)}`;
+export const fechaHora = (iso: string) =>
+  new Date(iso).toLocaleString('es-PE', { day: '2-digit', month: 'short', hour: '2-digit', minute: '2-digit', timeZone: 'America/Lima' });
+/** Fecha "AAAA-MM-DD" (hora de Lima) escrita en español; se fija al mediodía para evitar saltos de día. */
+export const fechaDeDia = (dia: string, opciones: Intl.DateTimeFormatOptions) =>
+  new Date(`${dia}T12:00:00-05:00`).toLocaleDateString('es-PE', { ...opciones, timeZone: 'America/Lima' });
+export const hoyEnLima =(diasMas = 0) =>
   new Date(Date.now() + diasMas * 86_400_000).toLocaleDateString('en-CA', { timeZone: 'America/Lima' });

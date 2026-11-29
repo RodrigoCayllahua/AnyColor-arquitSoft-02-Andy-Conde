@@ -51,4 +51,4 @@ export function cerrarSesion() {
 }
 
 /** A dónde va cada rol después de ingresar. */
-export const inicioSegunRol = (rol: string) => (rol === 'CLIENTE' ? '/reservar' : '/panel');
+export const inicioSegunRol = (rol: string) => (rol === 'CLIENTE' ? '/reservar' : '/gestion');

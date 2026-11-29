@@ -1,18 +1,21 @@
 import type { Metadata } from 'next';
-import Navegacion from '@/components/Navegacion';
+import { Fraunces, Inter } from 'next/font/google';
+import { ToastProvider } from '@/components/ui/toast';
 import './globals.css';
+
+const inter = Inter({ subsets: ['latin'], variable: '--font-inter', display: 'swap' });
+const fraunces = Fraunces({ subsets: ['latin'], variable: '--font-fraunces', display: 'swap' });
 
 export const metadata: Metadata = {
   title: 'AnyColor Salón',
-  description: 'Reserva de citas y gestión de salones de belleza',
+  description: 'Reserva tu cita en AnyColor Salón, Ayacucho, sin esperar respuesta por WhatsApp.',
 };
 
 export default function RootLayout({ children }: Readonly<{ children: React.ReactNode }>) {
   return (
-    <html lang="es">
+    <html lang="es" className={`${inter.variable} ${fraunces.variable}`}>
       <body>
-        <Navegacion />
-        <main className="mx-auto max-w-5xl px-4 py-8">{children}</main>
+        <ToastProvider>{children}</ToastProvider>
       </body>
     </html>
   );
