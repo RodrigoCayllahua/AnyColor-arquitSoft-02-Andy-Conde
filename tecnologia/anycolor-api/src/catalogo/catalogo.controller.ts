@@ -43,6 +43,18 @@ export class CatalogoController {
     });
   }
 
+  /** Productos activos a la venta */
+  @Get('productos')
+  productos() {
+    return leerConCache(this.cache, 'catalogo:productos', TTL_SEG, async () => {
+      const { rows } = await this.pool.query(
+        `SELECT id, nombre, categoria, precio::float AS precio, descripcion
+         FROM productos WHERE activo ORDER BY categoria, nombre`,
+      );
+      return rows;
+    });
+  }
+
   /** Estilistas que pueden hacer un servicio */
   @Get('servicios/:id/estilistas')
   estilistas(@Param('id', ParseUUIDPipe) servicioId: string) {

@@ -4,7 +4,7 @@
 -- =============================================================
 CREATE EXTENSION IF NOT EXISTS btree_gist;   -- necesario para la restricción EXCLUDE
 
-DROP TABLE IF EXISTS pagos, citas, servicio_estilista, servicios, usuarios, sillones, sedes CASCADE;
+DROP TABLE IF EXISTS auditoria, venta_items, ventas, movimientos_inventario, inventario, productos, pagos, citas, servicio_estilista, servicios, usuarios, sillones, sedes CASCADE;
 
 CREATE TABLE sedes (
   id         uuid PRIMARY KEY DEFAULT gen_random_uuid(),
@@ -85,3 +85,73 @@ CREATE TABLE pagos (
 -- Guardia: una cita nunca puede quedar pagada dos veces
 CREATE UNIQUE INDEX un_pago_aprobado_por_cita ON pagos (cita_id) WHERE estado = 'aprobado';
 CREATE INDEX idx_pagos_cita ON pagos (cita_id);
+
+-- ---------- Sprint 3: gestión del salón (productos, inventario por sede, ventas y auditoría)
+-- Catálogo único de productos de la cadena
+CREATE TABLE productos (
+  id           uuid PRIMARY KEY DEFAULT gen_random_uuid(),
+  nombre       text NOT NULL,
+  categoria    text NOT NULL,
+  precio       numeric(10,2) NOT NULL CHECK (precio >= 0),
+  descripcion  text,
+  activo       boolean NOT NULL DEFAULT true
+);
+
+-- Stock de cada producto en cada sede. El CHECK impide que el stock quede negativo.
+CREATE TABLE inventario (
+  sede_id      uuid NOT NULL REFERENCES sedes(id),
+  producto_id  uuid NOT NULL REFERENCES productos(id),
+  stock        integer NOT NULL DEFAULT 0 CHECK (stock >= 0),
+  stock_minimo integer NOT NULL DEFAULT 0 CHECK (stock_minimo >= 0),
+  PRIMARY KEY (sede_id, producto_id)
+);
+
+-- Kardex: cada entrada, salida o venta queda registrada con su usuario
+CREATE TABLE movimientos_inventario (
+  id           uuid PRIMARY KEY DEFAULT gen_random_uuid(),
+  sede_id      uuid NOT NULL REFERENCES sedes(id),
+  producto_id  uuid NOT NULL REFERENCES productos(id),
+  usuario_id   uuid REFERENCES usuarios(id),
+  cantidad     integer NOT NULL CHECK (cantidad <> 0),   -- + entrada, - salida
+  motivo       text NOT NULL,
+  creado_en    timestamptz NOT NULL DEFAULT now()
+);
+CREATE INDEX idx_movimientos_sede_fecha ON movimientos_inventario (sede_id, creado_en DESC);
+
+-- Ventas de caja (productos y servicios)
+CREATE TABLE ventas (
+  id           uuid PRIMARY KEY DEFAULT gen_random_uuid(),
+  sede_id      uuid NOT NULL REFERENCES sedes(id),
+  cajero_id    uuid NOT NULL REFERENCES usuarios(id),
+  cita_id      uuid REFERENCES citas(id),
+  metodo_pago  text NOT NULL CHECK (metodo_pago IN ('efectivo','tarjeta','yape')),
+  total        numeric(10,2) NOT NULL CHECK (total >= 0),
+  creado_en    timestamptz NOT NULL DEFAULT now()
+);
+CREATE INDEX idx_ventas_sede_fecha ON ventas (sede_id, creado_en DESC);
+
+CREATE TABLE venta_items (
+  id               uuid PRIMARY KEY DEFAULT gen_random_uuid(),
+  venta_id         uuid NOT NULL REFERENCES ventas(id) ON DELETE CASCADE,
+  tipo             text NOT NULL CHECK (tipo IN ('producto','servicio')),
+  producto_id      uuid REFERENCES productos(id),
+  servicio_id      uuid REFERENCES servicios(id),
+  descripcion      text NOT NULL,
+  cantidad         integer NOT NULL CHECK (cantidad > 0),
+  precio_unitario  numeric(10,2) NOT NULL CHECK (precio_unitario >= 0),
+  subtotal         numeric(10,2) NOT NULL CHECK (subtotal >= 0)
+);
+CREATE INDEX idx_venta_items_venta ON venta_items (venta_id);
+
+-- Bitácora: quién hizo qué y cuándo (EQ-06)
+CREATE TABLE auditoria (
+  id          uuid PRIMARY KEY DEFAULT gen_random_uuid(),
+  sede_id     uuid REFERENCES sedes(id),
+  usuario_id  uuid REFERENCES usuarios(id),
+  accion      text NOT NULL,
+  entidad     text NOT NULL,
+  entidad_id  text,
+  detalle     jsonb NOT NULL DEFAULT '{}'::jsonb,
+  creado_en   timestamptz NOT NULL DEFAULT now()
+);
+CREATE INDEX idx_auditoria_sede_fecha ON auditoria (sede_id, creado_en DESC);

@@ -356,4 +356,87 @@ describe('API AnyColor (e2e)', () => {
       .send({ citaId: cita.body.id })
       .expect(400);
   });
+
+  describe('gestión del salón (ventas, inventario, reportes, auditoría)', () => {
+    const SHAMPOO = '55555555-1111-4111-8111-000000000001';
+    const ESMALTE = '55555555-1111-4111-8111-000000000005';
+    const stockDe = async (token: string, productoId: string) => {
+      const r = await http
+        .get('/api/v1/inventario')
+        .set('Authorization', `Bearer ${token}`)
+        .expect(200);
+      return (r.body as { productoId: string; stock: number }[]).find(
+        (p) => p.productoId === productoId,
+      )!.stock;
+    };
+
+    it('el cajero vende 2 productos y baja el stock; sin stock → 409; la clienta no puede vender', async () => {
+      const cajero = await login('cajero.centro@anycolor.pe');
+      const auth = { Authorization: `Bearer ${cajero}` };
+      const antes = await stockDe(cajero, SHAMPOO);
+
+      const venta = await http
+        .post('/api/v1/ventas')
+        .set(auth)
+        .send({
+          metodoPago: 'efectivo',
+          items: [
+            { tipo: 'producto', productoId: SHAMPOO, cantidad: 2 },
+            { tipo: 'producto', productoId: ESMALTE, cantidad: 1 },
+          ],
+        })
+        .expect(201);
+      expect(venta.body.total).toBe(88); // 2 x 38 + 12, con precios del servidor
+      expect(venta.body.items).toHaveLength(2);
+      expect(await stockDe(cajero, SHAMPOO)).toBe(antes - 2);
+
+      // más de lo que hay: 409 y el stock queda igual (la transacción se revierte)
+      await http
+        .post('/api/v1/ventas')
+        .set(auth)
+        .send({
+          metodoPago: 'yape',
+          items: [
+            { tipo: 'producto', productoId: ESMALTE, cantidad: 1 },
+            { tipo: 'producto', productoId: SHAMPOO, cantidad: 100 },
+          ],
+        })
+        .expect(409);
+      expect(await stockDe(cajero, SHAMPOO)).toBe(antes - 2);
+
+      const ana = await login('ana@correo.com');
+      await http
+        .post('/api/v1/ventas')
+        .set('Authorization', `Bearer ${ana}`)
+        .send({
+          metodoPago: 'efectivo',
+          items: [{ tipo: 'producto', productoId: SHAMPOO, cantidad: 1 }],
+        })
+        .expect(403);
+    });
+
+    it('el dashboard responde con los números del día', async () => {
+      const admin = await login('admin.centro@anycolor.pe');
+      const r = await http
+        .get('/api/v1/reportes/resumen')
+        .set('Authorization', `Bearer ${admin}`)
+        .expect(200);
+      expect(typeof r.body.citasHoy).toBe('number');
+      expect(r.body.ingresos7Dias).toHaveLength(7);
+      expect(r.body.citasPorEstado).toHaveProperty('en_atencion');
+    });
+
+    it('la auditoría registra la venta', async () => {
+      const admin = await login('admin.centro@anycolor.pe');
+      const r = await http
+        .get('/api/v1/auditoria')
+        .set('Authorization', `Bearer ${admin}`)
+        .expect(200);
+      expect(
+        (r.body as { accion: string }[]).some(
+          (a) => a.accion === 'venta.crear',
+        ),
+      ).toBe(true);
+    });
+  });
 });

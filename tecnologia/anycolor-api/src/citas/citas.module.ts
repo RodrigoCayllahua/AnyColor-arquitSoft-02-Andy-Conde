@@ -6,6 +6,7 @@ import { Logger, Module } from '@nestjs/common';
 import { ConfigService } from '@nestjs/config';
 import type Redis from 'ioredis';
 import type { Pool } from 'pg';
+import { registrarAuditoria } from '../compartido/auditoria';
 import { POOL } from '../compartido/base-datos.module';
 import { CACHE, type Cache } from '../compartido/cache';
 import { REDIS } from '../compartido/redis.module';
@@ -106,8 +107,18 @@ import { CitasController } from './presentacion/citas.controller';
     },
     {
       provide: CambiarEstadoCitaCasoUso,
-      inject: [REPOSITORIO_CITAS],
-      useFactory: (c: RepositorioCitas) => new CambiarEstadoCitaCasoUso(c),
+      inject: [REPOSITORIO_CITAS, POOL],
+      useFactory: (c: RepositorioCitas, pool: Pool) =>
+        new CambiarEstadoCitaCasoUso(c, (e) =>
+          registrarAuditoria(pool, {
+            sedeId: e.sedeId,
+            usuarioId: e.usuarioId,
+            accion: 'cita.estado',
+            entidad: 'cita',
+            entidadId: e.citaId,
+            detalle: { accion: e.accion, estado: e.estado },
+          }),
+        ),
     },
   ],
 })

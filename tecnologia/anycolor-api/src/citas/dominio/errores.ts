@@ -11,3 +11,6 @@ export class HorarioOcupadoError extends Error {}
 
 /** El usuario no tiene permiso para esta acción. */
 export class PermisoDenegadoError extends Error {}
+
+/** No alcanza el stock de un producto para la operación pedida. */
+export class StockInsuficienteError extends Error {}

@@ -14,6 +14,7 @@ import {
   NoEncontradoError,
   PermisoDenegadoError,
   ReglaNegocioError,
+  StockInsuficienteError,
 } from '../citas/dominio/errores';
 
 @Catch(
@@ -21,11 +22,13 @@ import {
   NoEncontradoError,
   HorarioOcupadoError,
   PermisoDenegadoError,
+  StockInsuficienteError,
 )
 export class ErroresDominioFilter implements ExceptionFilter {
   catch(error: Error, host: ArgumentsHost) {
     const estado =
-      error instanceof HorarioOcupadoError
+      error instanceof HorarioOcupadoError ||
+      error instanceof StockInsuficienteError
         ? HttpStatus.CONFLICT // 409
         : error instanceof NoEncontradoError
           ? HttpStatus.NOT_FOUND // 404

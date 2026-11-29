@@ -82,6 +82,7 @@
       "compartido/cache.ts",
       "pagos/aplicacion/**/*.ts",
       "pagos/dominio/**/*.ts",
+      "ventas/aplicacion/**/*.ts",
       "!**/*.spec.ts"
     ],
     "coverageDirectory": "../coverage",

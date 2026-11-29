@@ -12,8 +12,20 @@ export interface UsuarioQueActua {
   sedeId: string | null;
 }
 
+/** Aviso opcional a la bitácora de auditoría (lo conecta la raíz de composición). */
+export type AuditarCambioCita = (e: {
+  citaId: string;
+  sedeId: string;
+  usuarioId: string;
+  accion: AccionCita;
+  estado: string;
+}) => Promise<void>;
+
 export class CambiarEstadoCitaCasoUso {
-  constructor(private readonly citas: RepositorioCitas) {}
+  constructor(
+    private readonly citas: RepositorioCitas,
+    private readonly auditar?: AuditarCambioCita,
+  ) {}
 
   async ejecutar(citaId: string, accion: AccionCita, usuario: UsuarioQueActua) {
     const cita = await this.citas.obtener(citaId);
@@ -38,6 +50,13 @@ export class CambiarEstadoCitaCasoUso {
     if (accion === 'cancelar') cita.cancelar();
 
     await this.citas.actualizarEstado(cita);
+    await this.auditar?.({
+      citaId: cita.id,
+      sedeId: cita.sedeId,
+      usuarioId: usuario.id,
+      accion,
+      estado: cita.estadoActual,
+    });
     return { id: cita.id, estado: cita.estadoActual };
   }
 }

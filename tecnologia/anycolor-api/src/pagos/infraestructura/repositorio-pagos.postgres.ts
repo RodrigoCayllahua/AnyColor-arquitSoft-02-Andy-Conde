@@ -1,4 +1,5 @@
 import type { Pool } from 'pg';
+import { registrarAuditoria } from '../../compartido/auditoria';
 import type {
   CitaPorPagar,
   EstadoPago,
@@ -97,9 +98,34 @@ export class RepositorioPagosPostgres implements RepositorioPagos {
          WHERE id = $1`,
         [id, estado, idProveedor],
       );
+      if (estado === 'aprobado') await this.auditarAprobado(id);
     } catch (e) {
       // 23505: la cita ya tenía otro pago aprobado (índice único). No se aprueba dos veces.
       if ((e as { code?: string }).code !== '23505') throw e;
     }
+  }
+
+  /** Anota en la bitácora que el pago de una cita fue aprobado. */
+  private async auditarAprobado(pagoId: string) {
+    const { rows } = await this.pool.query<{
+      cliente_id: string;
+      sede_id: string;
+      cita_id: string;
+      monto: string;
+    }>(
+      `SELECT p.cliente_id, c.sede_id, p.cita_id, p.monto
+       FROM pagos p JOIN citas c ON c.id = p.cita_id WHERE p.id = $1`,
+      [pagoId],
+    );
+    const f = rows[0];
+    if (!f) return;
+    await registrarAuditoria(this.pool, {
+      sedeId: f.sede_id,
+      usuarioId: f.cliente_id,
+      accion: 'pago.aprobado',
+      entidad: 'pago',
+      entidadId: pagoId,
+      detalle: { citaId: f.cita_id, monto: Number(f.monto) },
+    });
   }
 }
