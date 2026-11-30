@@ -7,7 +7,7 @@ import { Button } from '@/components/ui/button';
 import { Card } from '@/components/ui/card';
 import { Input } from '@/components/ui/field';
 import { Skeleton } from '@/components/ui/skeleton';
-import { api, fechaLarga, hora, hoyEnLima, soles, type Estilista, type Servicio, type Turno } from '@/lib/api';
+import { api, fechaLarga, hora, hoyEnLima, precioFinal, soles, type Estilista, type Servicio, type Turno } from '@/lib/api';
 import { cn } from '@/lib/cn';
 import { obtenerSesion } from '@/lib/sesion';
 
@@ -73,7 +73,17 @@ export default function Reservar() {
   useEffect(() => {
     const sesion = obtenerSesion();
     if (!sesion || sesion.usuario.rol !== 'CLIENTE') router.push('/ingresar');
-    else api.servicios().then(setServicios).catch((e) => { setError(e.message); setServicios([]); });
+    else {
+      api.servicios()
+        .then((lista) => {
+          setServicios(lista);
+          // Si viene desde una tarjeta del inicio, el servicio ya queda elegido
+          const elegido = new URLSearchParams(window.location.search).get('servicio');
+          const previo = lista.find((s) => s.id === elegido);
+          if (previo) setServicio(previo);
+        })
+        .catch((e) => { setError(e.message); setServicios([]); });
+    }
   }, [router]);
 
   // Al elegir servicio, se cargan las estilistas que lo hacen.
@@ -185,7 +195,10 @@ export default function Reservar() {
                           <span className="block font-semibold">{s.nombre}</span>
                           <span className="mt-0.5 flex items-center justify-between text-suave">
                             <span className="flex items-center gap-1"><Clock className="size-3.5" aria-hidden />{s.duracionMin} min</span>
-                            <span className="font-semibold text-marino-700">{soles(s.precio)}</span>
+                            <span className="font-semibold text-marino-700">
+                              {s.precioOferta != null && s.precioOferta < s.precio && <s className="mr-1.5 text-xs font-normal text-suave">{soles(s.precio)}</s>}
+                              {soles(precioFinal(s))}
+                            </span>
                           </span>
                         </Opcion>
                       ))}
@@ -264,7 +277,7 @@ export default function Reservar() {
                 <dd className="text-right font-medium first-letter:uppercase">{bloqueo ? `${fechaLarga(bloqueo.inicio)}, ${hora(bloqueo.inicio)}` : '—'}</dd>
               </div>
               <div className="flex justify-between gap-3 border-t border-borde pt-2">
-                <dt className="text-suave">Total</dt><dd className="font-semibold text-marino-700">{servicio ? soles(servicio.precio) : '—'}</dd>
+                <dt className="text-suave">Total</dt><dd className="font-semibold text-marino-700">{servicio ? soles(precioFinal(servicio)) : '—'}</dd>
               </div>
             </dl>
             {bloqueo ? (

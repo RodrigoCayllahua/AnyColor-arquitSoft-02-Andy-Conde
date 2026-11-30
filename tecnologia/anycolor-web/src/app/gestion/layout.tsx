@@ -73,8 +73,8 @@ export default function GestionLayout({ children }: Readonly<{ children: React.R
               title={alColapsar ? m.texto : undefined}
               aria-current={activo ? 'page' : undefined}
               className={cn(
-                'flex h-10 items-center gap-3 rounded-lg px-3 text-sm font-medium transition-colors',
-                activo ? 'bg-white/15 text-white' : 'text-marino-200 hover:bg-white/10 hover:text-white',
+                'presiona relative flex h-10 items-center gap-3 rounded-lg px-3 text-sm font-medium',
+                activo ? 'bg-white/15 text-white before:absolute before:-left-3 before:top-2 before:h-6 before:w-1 before:rounded-r-full before:bg-carmesi-600' : 'text-marino-200 hover:bg-white/10 hover:text-white',
                 alColapsar && 'justify-center px-0',
               )}
             >
@@ -92,7 +92,7 @@ export default function GestionLayout({ children }: Readonly<{ children: React.R
       <div className="flex min-h-dvh">
         <aside
           className={cn(
-            'sticky top-0 hidden h-dvh shrink-0 flex-col bg-marino-700 p-3 transition-[width] duration-200 md:flex',
+            'sticky top-0 hidden h-dvh shrink-0 flex-col bg-gradient-to-b from-marino-700 to-marino-900 p-3 transition-[width] duration-200 ease-[var(--ease-out)] md:flex',
             colapsada ? 'w-[4.5rem]' : 'w-60',
           )}
         >
@@ -108,11 +108,11 @@ export default function GestionLayout({ children }: Readonly<{ children: React.R
         </aside>
 
         <div className="flex min-w-0 flex-1 flex-col">
-          <header className="sticky top-0 z-30 flex h-14 items-center gap-3 border-b border-borde bg-white px-4">
+          <header className="sticky top-0 z-30 flex h-14 items-center gap-3 border-b border-borde bg-white/90 px-4 backdrop-blur">
             <button className="rounded-lg p-2 text-marino-700 hover:bg-fondo md:hidden" aria-label="Abrir menú" onClick={() => setMenu(true)}>
               <Menu className="size-5" aria-hidden />
             </button>
-            <p className="hidden text-sm text-suave first-letter:uppercase sm:block" suppressHydrationWarning>{hoy}</p>
+            <p className="hidden text-sm text-suave first-letter:uppercase sm:block">{hoy}</p>
             <div className="ml-auto flex items-center gap-3">
               {esSuper ? (
                 <label className="flex items-center gap-1.5 text-sm">
@@ -134,7 +134,7 @@ export default function GestionLayout({ children }: Readonly<{ children: React.R
                 <p className="text-sm font-medium">{sesion.usuario.nombre}</p>
                 <p className="text-xs text-suave">{NOMBRE_ROL[sesion.usuario.rol]}</p>
               </div>
-              <button onClick={salir} className="rounded-lg p-2 text-suave hover:bg-fondo hover:text-texto" aria-label="Cerrar sesión" title="Cerrar sesión">
+              <button onClick={salir} className="presiona rounded-lg p-2 text-suave hover:bg-fondo hover:text-texto" aria-label="Cerrar sesión" title="Cerrar sesión">
                 <LogOut className="size-5" aria-hidden />
               </button>
             </div>

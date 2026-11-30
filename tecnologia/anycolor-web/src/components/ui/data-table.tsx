@@ -24,7 +24,7 @@ export function DataTable<T>({ columnas, filas, clave }: Props<T>) {
       <div className="hidden overflow-x-auto md:block">
         <table className="w-full text-left text-sm">
           <thead>
-            <tr className="border-b border-borde text-xs uppercase tracking-wide text-suave">
+            <tr className="border-b border-borde bg-fondo/70 text-xs uppercase tracking-wide text-suave">
               {columnas.map((c) => (
                 <th key={c.clave} scope="col" className={cn('px-5 py-2.5 font-semibold', c.alinear === 'der' && 'text-right')}>{c.titulo}</th>
               ))}

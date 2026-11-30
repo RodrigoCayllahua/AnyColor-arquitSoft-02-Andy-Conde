@@ -18,6 +18,8 @@
   --color-carmesi-600: #dc324a;
   --color-carmesi-700: #bf2339;
 
+  --color-crema: #fbf5f2;
+  --color-whatsapp: #167a43;
   --color-fondo: #f7f8fb;
   --color-texto: #1b2433;
   --color-suave: #5a6477;
@@ -34,6 +36,7 @@
 
   --radius-tarjeta: 12px;
   --shadow-tarjeta: 0 1px 2px rgb(27 36 51 / 0.05), 0 1px 3px rgb(27 36 51 / 0.04);
+  --ease-out: cubic-bezier(0.23, 1, 0.32, 1);
   --shadow-flota: 0 8px 24px rgb(27 36 51 / 0.12);
 }
 
@@ -105,10 +108,37 @@ dialog.dialogo.lateral[open] {
   animation: pulso 1.4s ease-in-out infinite;
 }
 
-/* Fondo suave del hero */
+/* Fondo del hero: dos halos de la paleta sobre crema */
 .malla-suave {
   background:
-    radial-gradient(60% 80% at 85% 10%, rgb(220 50 74 / 0.10), transparent 60%),
-    radial-gradient(50% 70% at 5% 90%, rgb(31 59 102 / 0.10), transparent 60%),
-    #ffffff;
+    radial-gradient(55% 70% at 88% 8%, rgb(220 50 74 / 0.13), transparent 62%),
+    radial-gradient(45% 60% at 4% 95%, rgb(31 59 102 / 0.11), transparent 62%),
+    var(--color-crema);
+}
+
+/* Grano fino para que los degradados no se vean planos */
+.grano::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  opacity: 0.35;
+  mix-blend-mode: multiply;
+  background-image: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='160' height='160'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2' stitchTiles='stitch'/><feColorMatrix values='0 0 0 0 0.1  0 0 0 0 0.15  0 0 0 0 0.25  0 0 0 .55 0'/></filter><rect width='100%' height='100%' filter='url(%23n)'/></svg>");
+}
+
+/* Carrusel: sin barra de desplazamiento visible */
+.sin-barra {
+  scrollbar-width: none;
+}
+.sin-barra::-webkit-scrollbar {
+  display: none;
+}
+
+/* Hace que los elementos pulsables respondan al tacto */
+.presiona {
+  transition: transform 160ms var(--ease-out), background-color 160ms, border-color 160ms, box-shadow 200ms;
+}
+.presiona:active {
+  transform: scale(0.97);
 }

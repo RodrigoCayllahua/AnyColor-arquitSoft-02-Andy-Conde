@@ -9,7 +9,7 @@ export interface Modulo { href: string; texto: string; icono: LucideIcon; roles:
 export const MODULOS: Modulo[] = [
   { href: '/gestion', texto: 'Dashboard', icono: LayoutDashboard, roles: ['SUPER_ADMIN', 'ADMIN_SEDE', 'CAJERO'] },
   { href: '/gestion/agenda', texto: 'Agenda', icono: CalendarDays, roles: ['SUPER_ADMIN', 'ADMIN_SEDE', 'CAJERO', 'ESTILISTA'] },
-  { href: '/gestion/ventas', texto: 'Ventas', icono: ShoppingCart, roles: ['ADMIN_SEDE', 'CAJERO'] },
+  { href: '/gestion/ventas', texto: 'Ventas', icono: ShoppingCart, roles: ['SUPER_ADMIN', 'ADMIN_SEDE', 'CAJERO'] },
   { href: '/gestion/inventario', texto: 'Inventario', icono: Boxes, roles: ['SUPER_ADMIN', 'ADMIN_SEDE', 'CAJERO'] },
   { href: '/gestion/catalogo', texto: 'Catálogo', icono: BookOpen, roles: ['SUPER_ADMIN', 'ADMIN_SEDE'] },
   { href: '/gestion/personal', texto: 'Personal', icono: Users, roles: ['SUPER_ADMIN', 'ADMIN_SEDE'] },

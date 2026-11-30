@@ -53,7 +53,7 @@ export function BarraSuperior() {
               <Link
                 href={e.href}
                 className={cn(
-                  'rounded-lg px-3 py-2 text-sm font-medium text-suave hover:bg-fondo hover:text-texto',
+                  'presiona rounded-lg px-3 py-2 text-sm font-medium text-suave hover:bg-fondo hover:text-texto',
                   ruta === e.href && 'text-marino-700',
                 )}
               >

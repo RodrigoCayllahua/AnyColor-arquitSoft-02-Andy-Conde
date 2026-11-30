@@ -8,7 +8,7 @@ const fraunces = Fraunces({ subsets: ['latin'], variable: '--font-fraunces', dis
 
 export const metadata: Metadata = {
   title: 'AnyColor Salón',
-  description: 'Reserva tu cita en AnyColor Salón, Ayacucho, sin esperar respuesta por WhatsApp.',
+  description: 'Reserva tu cita en AnyColor Salón: coloración, corte, uñas y más en Santiago de Surco, San Borja y Miraflores, Lima.',
 };
 
 export default function RootLayout({ children }: Readonly<{ children: React.ReactNode }>) {

@@ -26,8 +26,8 @@ interface Props extends React.ButtonHTMLAttributes<HTMLButtonElement> {
 /** Clases de botón, para reutilizarlas en enlaces. */
 export function estiloBoton(variante: Variante = 'primario', tamano: Tamano = 'md', extra?: string) {
   return cn(
-    'inline-flex items-center justify-center gap-2 rounded-lg font-semibold transition-colors',
-    'disabled:cursor-not-allowed disabled:opacity-50',
+    'presiona inline-flex items-center justify-center gap-2 rounded-lg font-semibold',
+    'disabled:cursor-not-allowed disabled:opacity-50 disabled:active:scale-100',
     variantes[variante], tamanos[tamano], extra,
   );
 }

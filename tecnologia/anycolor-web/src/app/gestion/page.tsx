@@ -1,170 +1,191 @@
 'use client';
-// Dashboard: indicadores del día, ingresos de la semana y citas por estado.
-import { AlertTriangle, BarChart3, CalendarCheck, Receipt, Wallet } from 'lucide-react';
-import { useEffect, useState } from 'react';
-import { Bar, BarChart, Cell, Pie, PieChart, ResponsiveContainer, Tooltip, XAxis, YAxis } from 'recharts';
-import { AvisoError, EncabezadoPagina } from '@/components/gestion/encabezado-pagina';
+// Dashboard: cómo va el día, quién atiende, qué falta reponer y cómo se mueven los ingresos.
+import { ArrowDownRight, ArrowUpRight, BarChart3, MapPin, Minus } from 'lucide-react';
+import Link from 'next/link';
+import { useEffect, useMemo, useState } from 'react';
+import { Area, AreaChart, ResponsiveContainer, Tooltip, XAxis } from 'recharts';
+import { AvisoError } from '@/components/gestion/encabezado-pagina';
 import { useGestion } from '@/components/gestion/contexto';
-import { nombreEstado } from '@/components/ui/badge';
+import { AlertasStock, LineaDelDia, Ocupacion, ResumenEstados } from '@/components/gestion/panel';
 import { Card, CardHeader } from '@/components/ui/card';
 import { EmptyState } from '@/components/ui/empty-state';
 import { Skeleton } from '@/components/ui/skeleton';
-import { api, fechaDeDia, hoyEnLima, soles, type EstadoCita, type ResumenGestion } from '@/lib/api';
+import {
+  api, fechaDeDia, hoyEnLima, soles,
+  type CitaVista, type ItemInventario, type ResumenGestion,
+} from '@/lib/api';
+import { cn } from '@/lib/cn';
 
-const COLOR_ESTADO: Record<EstadoCita, string> = {
-  confirmada: '#2a4f87',
-  pendiente: '#d99a1b',
-  en_atencion: '#7e63c7',
-  finalizada: '#2e9b62',
-  cancelada: '#d4585a',
-};
+function saludo(fecha: Date) {
+  const h = Number(new Intl.DateTimeFormat('es-PE', { hour: 'numeric', hourCycle: 'h23', timeZone: 'America/Lima' }).format(fecha));
+  return h < 12 ? 'Buenos días' : h < 19 ? 'Buenas tardes' : 'Buenas noches';
+}
 
-function Kpi({ icono: Icono, titulo, valor, nota, alerta }: {
-  icono: typeof Wallet; titulo: string; valor: string; nota?: string; alerta?: boolean;
-}) {
+function Variacion({ hoy, ayer }: { hoy: number; ayer: number | undefined }) {
+  if (!ayer) return <span className="text-sm text-marino-200">Sin ventas ayer para comparar</span>;
+  const pct = Math.round(((hoy - ayer) / ayer) * 100);
+  const Icono = pct > 0 ? ArrowUpRight : pct < 0 ? ArrowDownRight : Minus;
   return (
-    <Card className="p-4">
-      <div className="flex items-center justify-between">
-        <p className="text-sm text-suave">{titulo}</p>
-        <span className={`flex size-8 items-center justify-center rounded-lg ${alerta ? 'bg-carmesi-50 text-carmesi-700' : 'bg-marino-50 text-marino-700'}`}>
-          <Icono className="size-4" aria-hidden />
-        </span>
-      </div>
-      <p className="mt-2 text-2xl font-semibold tabular-nums">{valor}</p>
+    <span className="inline-flex items-center gap-1.5 text-sm text-marino-100">
+      <span className={cn('inline-flex items-center gap-0.5 rounded-full px-2 py-0.5 text-xs font-bold tabular-nums', pct >= 0 ? 'bg-emerald-300/20 text-emerald-200' : 'bg-carmesi-600/30 text-[#ffc0c8]')}>
+        <Icono className="size-3.5" aria-hidden />{Math.abs(pct)}%
+      </span>
+      frente a ayer ({soles(ayer)})
+    </span>
+  );
+}
+
+function Mini({ titulo, valor, nota, alerta, href }: { titulo: string; valor: string; nota?: string; alerta?: boolean; href: string }) {
+  return (
+    <Link href={href} className="presiona group block rounded-tarjeta border border-borde bg-white p-4 shadow-tarjeta hover:border-marino-200">
+      <p className="text-xs font-semibold uppercase tracking-wider text-suave">{titulo}</p>
+      <p className={cn('mt-1 font-serif text-3xl font-semibold tabular-nums', alerta ? 'text-carmesi-700' : 'text-marino-800')}>{valor}</p>
       {nota && <p className="mt-0.5 text-xs text-suave">{nota}</p>}
-    </Card>
+    </Link>
   );
 }
 
 export default function Dashboard() {
-  const { sedeId } = useGestion();
+  const { sesion, sedes, sedeId, setSedeId, esSuper } = useGestion();
+  const [ahora] = useState(() => new Date());
   const [datos, setDatos] = useState<ResumenGestion | null>(null);
+  const [agenda, setAgenda] = useState<CitaVista[] | null>(null);
+  const [stock, setStock] = useState<ItemInventario[] | null>(null);
+  const [errorStock, setErrorStock] = useState(false);
   const [error, setError] = useState('');
 
+  const sedeNombre = sedes.find((s) => s.id === sedeId)?.nombre;
+
   useEffect(() => {
-    setDatos(null);
-    setError('');
-    api.resumen(hoyEnLima(), sedeId || undefined).then(setDatos).catch((e) => setError(e.message));
+    setDatos(null); setAgenda(null); setStock(null); setError(''); setErrorStock(false);
+    const hoy = hoyEnLima();
+    api.resumen(hoy, sedeId || undefined).then(setDatos).catch((e) => setError(e.message));
+    api.agenda(hoy).then(setAgenda).catch(() => setAgenda([]));
+    api.inventario(sedeId || undefined).then(setStock).catch(() => { setStock([]); setErrorStock(true); });
   }, [sedeId]);
 
-  const estados = datos
-    ? (Object.keys(COLOR_ESTADO) as EstadoCita[]).map((e) => ({ estado: e, nombre: nombreEstado(e), valor: datos.citasPorEstado[e] ?? 0 }))
-    : [];
-  const hayCitas = estados.some((e) => e.valor > 0);
+  // La API de agenda no filtra por sede; si el superadministrador eligió una, se filtra aquí
+  const citasDia = useMemo(
+    () => agenda && (esSuper && sedeNombre ? agenda.filter((c) => c.sede === sedeNombre) : agenda),
+    [agenda, esSuper, sedeNombre],
+  );
   const dias = datos?.ingresos7Dias.map((d) => ({ dia: fechaDeDia(d.fecha, { weekday: 'short' }), total: d.total })) ?? [];
+  const ayer = datos?.ingresos7Dias.find((d) => d.fecha === hoyEnLima(-1))?.total;
   const maxTop = Math.max(1, ...(datos?.serviciosTop.map((s) => s.cantidad) ?? [1]));
+  const esDomingo = new Date(`${hoyEnLima()}T12:00:00Z`).getUTCDay() === 0;
+  const primerNombre = sesion.usuario.nombre.split(' ')[0];
 
   return (
     <>
-      <EncabezadoPagina titulo="Dashboard" descripcion="Resumen del día" />
+      <header className="mb-6">
+        <p className="text-sm text-suave first-letter:uppercase">{fechaDeDia(hoyEnLima(), { weekday: 'long', day: 'numeric', month: 'long' })}</p>
+        <h1 className="mt-0.5 font-serif text-3xl font-semibold text-marino-800 sm:text-4xl">{saludo(ahora)}, {primerNombre}</h1>
+        {esSuper && sedes.length > 0 && (
+          <div className="mt-3 flex flex-wrap gap-2" role="group" aria-label="Filtrar por sede">
+            {[{ id: '', nombre: 'Todas las sedes' }, ...sedes].map((s) => (
+              <button
+                key={s.id}
+                type="button"
+                aria-pressed={sedeId === s.id}
+                onClick={() => setSedeId(s.id)}
+                className={cn(
+                  'presiona inline-flex h-8 items-center gap-1.5 rounded-full border px-3 text-sm font-medium',
+                  sedeId === s.id ? 'border-marino-700 bg-marino-700 text-white' : 'border-borde bg-white text-suave hover:text-texto',
+                )}
+              >
+                {s.id && <MapPin className="size-3.5" aria-hidden />}{s.nombre.replace(/^AnyColor\s+/i, '') || s.nombre}
+              </button>
+            ))}
+          </div>
+        )}
+      </header>
       {error && <AvisoError texto={`No se pudo cargar el resumen: ${error}`} />}
 
-      <div className="grid grid-cols-2 gap-3 lg:grid-cols-4">
-        {!datos ? [0, 1, 2, 3].map((i) => <Skeleton key={i} className="h-[6.5rem]" />) : (
-          <>
-            <Kpi icono={CalendarCheck} titulo="Citas hoy" valor={String(datos.citasHoy)} />
-            <Kpi icono={Wallet} titulo="Ingresos hoy" valor={soles(datos.ingresosHoy)} nota={`${soles(datos.pagosOnlineHoy)} por pagos en línea`} />
-            <Kpi icono={Receipt} titulo="Ventas hoy" valor={String(datos.ventasHoy)} />
-            <Kpi icono={AlertTriangle} titulo="Stock bajo" valor={String(datos.productosBajoStock)} nota="productos por reponer" alerta={datos.productosBajoStock > 0} />
-          </>
-        )}
+      <div className="grid gap-4 lg:grid-cols-[1.7fr_1fr]">
+        <section className="relative overflow-hidden rounded-2xl bg-marino-800 p-5 text-white shadow-tarjeta sm:p-6" aria-label="Ingresos de hoy">
+          {!datos ? <Skeleton className="h-64 bg-white/10" /> : (
+            <>
+              <p className="text-xs font-semibold uppercase tracking-wider text-marino-200">Ingresos de hoy</p>
+              <p className="mt-1 font-serif text-5xl font-semibold tabular-nums sm:text-6xl">{soles(datos.ingresosHoy)}</p>
+              <div className="mt-2"><Variacion hoy={datos.ingresosHoy} ayer={ayer} /></div>
+              <p className="mt-1 text-sm text-marino-200">{soles(datos.pagosOnlineHoy)} llegaron por pagos en línea</p>
+              {dias.length === 0 ? (
+                <p className="mt-8 flex items-center gap-2 text-sm text-marino-200"><BarChart3 className="size-4" aria-hidden />Sin movimientos en la semana</p>
+              ) : (
+                <div className="mt-4 h-36 sm:h-44" role="img" aria-label={`Ingresos de los últimos 7 días: ${dias.map((d) => `${d.dia} ${soles(d.total)}`).join(', ')}`}>
+                  <ResponsiveContainer width="100%" height="100%">
+                    <AreaChart data={dias} margin={{ top: 8, right: 4, left: 4, bottom: 0 }}>
+                      <defs>
+                        <linearGradient id="relleno-ingresos" x1="0" y1="0" x2="0" y2="1">
+                          <stop offset="0%" stopColor="#ffffff" stopOpacity={0.38} />
+                          <stop offset="100%" stopColor="#ffffff" stopOpacity={0} />
+                        </linearGradient>
+                      </defs>
+                      <XAxis dataKey="dia" tickLine={false} axisLine={false} tick={{ fontSize: 12, fill: '#b9c9e4' }} />
+                      <Tooltip
+                        cursor={{ stroke: '#ffffff', strokeOpacity: 0.3 }}
+                        formatter={(v) => [soles(Number(v)), 'Ingresos']}
+                        contentStyle={{ borderRadius: 8, border: 'none', fontSize: 12, boxShadow: '0 8px 24px rgb(0 0 0 / 0.25)' }}
+                      />
+                      <Area type="monotone" dataKey="total" stroke="#ffffff" strokeWidth={2} fill="url(#relleno-ingresos)" activeDot={{ r: 4, fill: '#fff', stroke: '#1f3b66', strokeWidth: 2 }} />
+                    </AreaChart>
+                  </ResponsiveContainer>
+                </div>
+              )}
+            </>
+          )}
+        </section>
+
+        <div className="grid grid-cols-3 gap-3 lg:grid-cols-1">
+          {!datos ? [0, 1, 2].map((i) => <Skeleton key={i} className="h-[6.5rem]" />) : (
+            <>
+              <Mini titulo="Citas hoy" valor={String(datos.citasHoy)} nota={`${datos.citasPorEstado.finalizada ?? 0} finalizadas`} href="/gestion/agenda" />
+              <Mini titulo="Ventas hoy" valor={String(datos.ventasHoy)} nota="en caja" href="/gestion/ventas" />
+              <Mini titulo="Stock bajo" valor={String(datos.productosBajoStock)} nota="por reponer" alerta={datos.productosBajoStock > 0} href="/gestion/inventario" />
+            </>
+          )}
+        </div>
       </div>
 
-      <div className="mt-4 grid gap-4 lg:grid-cols-5">
-        <Card className="lg:col-span-3">
-          <CardHeader titulo="Ingresos de los últimos 7 días" />
-          <div className="p-4">
-            {!datos ? <Skeleton className="h-60" /> : dias.length === 0 ? (
-              <EmptyState icono={BarChart3} titulo="Sin movimientos todavía" />
-            ) : (
-              <div className="h-60" role="img" aria-label={`Ingresos por día: ${dias.map((d) => `${d.dia} ${soles(d.total)}`).join(', ')}`}>
-                <ResponsiveContainer width="100%" height="100%">
-                  <BarChart data={dias} margin={{ top: 8, right: 4, left: -16, bottom: 0 }}>
-                    <XAxis dataKey="dia" tickLine={false} axisLine={false} tick={{ fontSize: 12, fill: '#5a6477' }} />
-                    <YAxis tickLine={false} axisLine={false} tick={{ fontSize: 12, fill: '#5a6477' }} width={48} />
-                    <Tooltip cursor={{ fill: '#eef2f9' }} formatter={(v) => [soles(Number(v)), 'Ingresos']} contentStyle={{ borderRadius: 8, border: '1px solid #e1e5ed', fontSize: 12 }} />
-                    <Bar dataKey="total" fill="#1f3b66" radius={[6, 6, 0, 0]} maxBarSize={36} />
-                  </BarChart>
-                </ResponsiveContainer>
-              </div>
-            )}
-          </div>
+      <div className="mt-4 grid gap-4 lg:grid-cols-[1.4fr_1fr]">
+        <Card className="overflow-hidden">
+          <CardHeader titulo="Hoy en el salón" accion={<Link href="/gestion/agenda" className="text-sm font-semibold text-marino-700 hover:underline">Abrir agenda</Link>} />
+          {citasDia && <div className="pt-4"><ResumenEstados citas={citasDia} /></div>}
+          <LineaDelDia citas={citasDia} />
         </Card>
 
-        <Card className="lg:col-span-2">
-          <CardHeader titulo="Citas por estado" />
-          <div className="p-4">
-            {!datos ? <Skeleton className="h-60" /> : !hayCitas ? (
-              <EmptyState icono={CalendarCheck} titulo="No hay citas hoy" />
-            ) : (
-              <>
-                <div className="relative h-40">
-                  <ResponsiveContainer width="100%" height="100%">
-                    <PieChart>
-                      <Pie data={estados.filter((e) => e.valor > 0)} dataKey="valor" nameKey="nombre" innerRadius="62%" outerRadius="95%" paddingAngle={2} stroke="none">
-                        {estados.filter((e) => e.valor > 0).map((e) => <Cell key={e.estado} fill={COLOR_ESTADO[e.estado]} />)}
-                      </Pie>
-                      <Tooltip contentStyle={{ borderRadius: 8, border: '1px solid #e1e5ed', fontSize: 12 }} />
-                    </PieChart>
-                  </ResponsiveContainer>
-                  <div className="pointer-events-none absolute inset-0 flex flex-col items-center justify-center">
-                    <span className="text-2xl font-semibold tabular-nums">{datos.citasHoy}</span>
-                    <span className="text-xs text-suave">citas</span>
+        <div className="space-y-4">
+          <Card>
+            <CardHeader titulo="Ocupación por estilista" />
+            <Ocupacion citas={citasDia} nombres={datos?.estilistas.map((e) => e.nombre) ?? []} jornadaMin={esDomingo ? 420 : 600} />
+          </Card>
+          <Card className="overflow-hidden">
+            <CardHeader titulo="Alertas de stock" />
+            <AlertasStock items={stock} error={errorStock} />
+          </Card>
+        </div>
+      </div>
+
+      <Card className="mt-4">
+        <CardHeader titulo="Servicios más pedidos" />
+        {!datos ? <div className="p-5"><Skeleton className="h-24" /></div> : datos.serviciosTop.length === 0 ? (
+          <EmptyState icono={BarChart3} titulo="Aún no hay servicios registrados" />
+        ) : (
+          <ol className="grid gap-x-10 gap-y-3 p-5 md:grid-cols-2">
+            {datos.serviciosTop.map((s, i) => (
+              <li key={s.nombre} className="flex items-center gap-3 text-sm">
+                <span className="w-5 font-serif text-lg font-semibold text-carmesi-700">{i + 1}</span>
+                <div className="min-w-0 flex-1">
+                  <div className="flex justify-between gap-3"><span className="truncate">{s.nombre}</span><span className="font-medium tabular-nums">{s.cantidad}</span></div>
+                  <div className="mt-1 h-1.5 rounded-full bg-marino-50">
+                    <div className="h-full rounded-full bg-marino-700" style={{ width: `${(s.cantidad / maxTop) * 100}%` }} />
                   </div>
                 </div>
-                <ul className="mt-3 grid grid-cols-2 gap-x-3 gap-y-1.5 text-sm">
-                  {estados.map((e) => (
-                    <li key={e.estado} className="flex items-center gap-2">
-                      <span className="size-2.5 rounded-full" style={{ background: COLOR_ESTADO[e.estado] }} />
-                      <span className="text-suave">{e.nombre}</span>
-                      <span className="ml-auto font-medium tabular-nums">{e.valor}</span>
-                    </li>
-                  ))}
-                </ul>
-              </>
-            )}
-          </div>
-        </Card>
-      </div>
-
-      <div className="mt-4 grid gap-4 md:grid-cols-2">
-        <Card>
-          <CardHeader titulo="Estilistas con citas hoy" />
-          {!datos ? <div className="p-4"><Skeleton className="h-24" /></div> : datos.estilistas.length === 0 ? (
-            <EmptyState icono={CalendarCheck} titulo="Sin estilistas con citas" />
-          ) : (
-            <ul className="divide-y divide-borde">
-              {datos.estilistas.map((e) => (
-                <li key={e.id} className="flex items-center justify-between px-5 py-3 text-sm">
-                  <span className="flex items-center gap-2.5">
-                    <span className="flex size-8 items-center justify-center rounded-full bg-marino-50 text-xs font-semibold text-marino-700">{e.nombre.charAt(0)}</span>
-                    {e.nombre}
-                  </span>
-                  <span className="font-medium tabular-nums">{e.citasHoy} {e.citasHoy === 1 ? 'cita' : 'citas'}</span>
-                </li>
-              ))}
-            </ul>
-          )}
-        </Card>
-
-        <Card>
-          <CardHeader titulo="Servicios más pedidos" />
-          {!datos ? <div className="p-4"><Skeleton className="h-24" /></div> : datos.serviciosTop.length === 0 ? (
-            <EmptyState icono={BarChart3} titulo="Aún no hay servicios registrados" />
-          ) : (
-            <ul className="space-y-3 p-5">
-              {datos.serviciosTop.map((s) => (
-                <li key={s.nombre} className="text-sm">
-                  <div className="flex justify-between"><span>{s.nombre}</span><span className="font-medium tabular-nums">{s.cantidad}</span></div>
-                  <div className="mt-1 h-1.5 rounded-full bg-marino-50">
-                    <div className="h-full rounded-full bg-carmesi-600" style={{ width: `${(s.cantidad / maxTop) * 100}%` }} />
-                  </div>
-                </li>
-              ))}
-            </ul>
-          )}
-        </Card>
-      </div>
+              </li>
+            ))}
+          </ol>
+        )}
+      </Card>
     </>
   );
 }

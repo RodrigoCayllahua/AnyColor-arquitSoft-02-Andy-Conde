@@ -8,7 +8,11 @@ const API = process.env.NEXT_PUBLIC_API_URL ?? 'http://localhost:3001/api/v1';
 
 export type Rol = 'CLIENTE' | 'ESTILISTA' | 'CAJERO' | 'ADMIN_SEDE' | 'SUPER_ADMIN';
 export interface Usuario { sub: string; nombre: string; rol: Rol; sedeId: string | null }
-export interface Servicio { id: string; nombre: string; categoria: string; duracionMin: number; precio: number }
+/** Los campos de oferta, destacado y descripción pueden faltar mientras la API se actualiza. */
+export interface Servicio {
+  id: string; nombre: string; categoria: string; duracionMin: number; precio: number;
+  precioOferta?: number | null; destacado?: boolean; descripcion?: string | null;
+}
 export interface Estilista { id: string; nombre: string; sede: string }
 export interface Turno { inicio: string; fin: string; estado: 'libre' | 'ocupado' | 'en_proceso' | 'pasado' }
 export interface CitaVista {
@@ -20,7 +24,10 @@ export type EstadoPago = 'pendiente' | 'aprobado' | 'rechazado';
 export interface InfoPago { pagoId: string; citaId: string; monto: number; estado: EstadoPago }
 
 // Módulos de gestión (ver docs/06-sprint3-integracion-despliegue/02-api-gestion.md)
-export interface Sede { id: string; nombre: string; direccion: string }
+export interface Sede {
+  id: string; nombre: string; direccion: string;
+  distrito?: string; mapsUrl?: string | null; telefono?: string | null;
+}
 export interface Producto { id: string; nombre: string; categoria: string; precio: number; descripcion: string | null }
 export interface DatosProducto { nombre: string; categoria: string; precio: number; descripcion?: string }
 export interface ItemInventario {
@@ -125,8 +132,8 @@ export const api = {
     pedir<{ productoId: string; stock: number }>('POST', '/inventario/movimientos', datos),
 
   // Ventas
-  vender: (items: ItemNuevaVenta[], metodoPago: MetodoPago, citaId?: string) =>
-    pedir<Venta>('POST', '/ventas', { items, metodoPago, citaId }),
+  vender: (items: ItemNuevaVenta[], metodoPago: MetodoPago, citaId?: string, sedeId?: string) =>
+    pedir<Venta>('POST', '/ventas', { items, metodoPago, citaId, sedeId }),
   ventas: (fecha: string) => pedir<VentaDelDia[]>('GET', `/ventas${consulta({ fecha })}`),
 
   // Reportes, personal y auditoría
@@ -152,5 +159,8 @@ export const fechaHora = (iso: string) =>
 /** Fecha "AAAA-MM-DD" (hora de Lima) escrita en español; se fija al mediodía para evitar saltos de día. */
 export const fechaDeDia = (dia: string, opciones: Intl.DateTimeFormatOptions) =>
   new Date(`${dia}T12:00:00-05:00`).toLocaleDateString('es-PE', { ...opciones, timeZone: 'America/Lima' });
-export const hoyEnLima =(diasMas = 0) =>
+/** Precio que paga la clienta: el de oferta si existe y es menor. */
+export const precioFinal = (s: Pick<Servicio, 'precio' | 'precioOferta'>) =>
+  s.precioOferta != null && s.precioOferta < s.precio ? s.precioOferta : s.precio;
+export const hoyEnLima = (diasMas = 0) =>
   new Date(Date.now() + diasMas * 86_400_000).toLocaleDateString('en-CA', { timeZone: 'America/Lima' });

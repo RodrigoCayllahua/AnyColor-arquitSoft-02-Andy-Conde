@@ -34,7 +34,7 @@ const METODOS: { valor: MetodoPago; texto: string; icono: typeof Banknote }[] = 
 ];
 
 export default function Ventas() {
-  const { sedeId } = useGestion();
+  const { sedeId, esSuper } = useGestion();
   const toast = useToast();
   const [productos, setProductos] = useState<ItemInventario[] | null>(null);
   const [servicios, setServicios] = useState<Servicio[] | null>(null);
@@ -92,7 +92,7 @@ export default function Ventas() {
         ? { tipo: 'producto', productoId: l.id, cantidad: l.cantidad }
         : { tipo: 'servicio', servicioId: l.id, cantidad: l.cantidad });
     try {
-      setRecibo(await api.vender(items, metodo));
+      setRecibo(await api.vender(items, metodo, undefined, esSuper ? sedeId : undefined));
       setCarrito([]);
       cargarVentas();
       cargarInventario();
@@ -113,7 +113,7 @@ export default function Ventas() {
 
   return (
     <>
-      <EncabezadoPagina titulo="Ventas" descripcion="Caja de la sede" />
+      <EncabezadoPagina titulo="Ventas" descripcion={esSuper && !sedeId ? 'Elige una sede en el encabezado para cobrar' : 'Caja de la sede'} />
       {error && <AvisoError texto={error} />}
 
       <div className="grid gap-4 lg:grid-cols-[1fr_22rem]">
@@ -156,7 +156,7 @@ export default function Ventas() {
                       <button
                         disabled={p.stock <= 0}
                         onClick={() => agregar({ tipo: 'producto', id: p.productoId, nombre: p.nombre, precio: p.precio, maximo: p.stock })}
-                        className="flex w-full items-center justify-between gap-2 rounded-lg border border-borde p-3 text-left text-sm hover:border-marino-200 hover:bg-fondo disabled:cursor-not-allowed disabled:opacity-50"
+                        className="presiona flex w-full items-center justify-between gap-2 rounded-lg border border-borde p-3 text-left text-sm hover:border-marino-200 hover:bg-fondo disabled:cursor-not-allowed disabled:opacity-50"
                       >
                         <span>
                           <span className="block font-medium">{p.nombre}</span>
@@ -178,7 +178,7 @@ export default function Ventas() {
                   <li key={s.id}>
                     <button
                       onClick={() => agregar({ tipo: 'servicio', id: s.id, nombre: s.nombre, precio: s.precio, maximo: 99 })}
-                      className="flex w-full items-center justify-between gap-2 rounded-lg border border-borde p-3 text-left text-sm hover:border-marino-200 hover:bg-fondo"
+                      className="presiona flex w-full items-center justify-between gap-2 rounded-lg border border-borde p-3 text-left text-sm hover:border-marino-200 hover:bg-fondo"
                     >
                       <span>
                         <span className="block font-medium">{s.nombre}</span>
@@ -241,7 +241,7 @@ export default function Ventas() {
               <span className="text-sm text-suave">Total</span>
               <span className="text-2xl font-semibold tabular-nums text-marino-800">{soles(total)}</span>
             </div>
-            <Button variante="primario" tamano="lg" className="mt-3 w-full" disabled={carrito.length === 0} cargando={cobrando} onClick={cobrar}>Cobrar</Button>
+            <Button variante="primario" tamano="lg" className="mt-3 w-full" disabled={carrito.length === 0 || (esSuper && !sedeId)} cargando={cobrando} onClick={cobrar}>Cobrar</Button>
           </div>
         </Card>
       </div>
