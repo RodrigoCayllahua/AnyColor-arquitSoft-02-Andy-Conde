@@ -100,9 +100,10 @@ describe('API AnyColor (e2e)', () => {
     });
     const sedes = await http.get('/api/v1/catalogo/sedes').expect(200);
     expect(sedes.body).toHaveLength(3);
+    // la sede principal (Surco, con teléfono) va primero
     expect(sedes.body[0]).toMatchObject({
-      nombre: 'AnyColor Miraflores',
-      distrito: 'Miraflores',
+      nombre: 'AnyColor Surco',
+      distrito: 'Santiago de Surco',
     });
     expect(
       sedes.body.find((x: { nombre: string }) => x.nombre === 'AnyColor Surco'),
