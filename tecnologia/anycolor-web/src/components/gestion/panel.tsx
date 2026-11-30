@@ -57,7 +57,7 @@ export function LineaDelDia({ citas }: { citas: CitaVista[] | null }) {
             {i < ordenadas.length - 1 && <span className="absolute left-[4.5rem] top-5 h-full w-px bg-borde" aria-hidden />}
             <time className={cn('w-12 shrink-0 pt-0.5 text-right text-sm font-semibold tabular-nums', hecha && 'text-suave')}>{hora(c.inicio)}</time>
             <span
-              className={cn('relative z-10 mt-1 flex size-4 shrink-0 items-center justify-center rounded-full ring-4 ring-white', COLOR_ESTADO[c.estado] ?? 'bg-borde')}
+              className={cn('relative z-10 mt-1 flex size-4 shrink-0 items-center justify-center rounded-full ring-4 ring-[#14141a]', COLOR_ESTADO[c.estado] ?? 'bg-borde')}
               aria-hidden
             >
               {c.estado === 'finalizada' && <Check className="size-2.5 text-white" strokeWidth={3} />}
@@ -65,7 +65,7 @@ export function LineaDelDia({ citas }: { citas: CitaVista[] | null }) {
             <div className={cn('min-w-0 flex-1 rounded-lg px-3 py-2 -mt-1 -mb-1', c.id === siguiente && 'bg-marino-50')}>
               <div className="flex flex-wrap items-center gap-x-2 gap-y-1">
                 <p className={cn('truncate font-medium', c.estado === 'cancelada' && 'text-suave line-through')}>{c.cliente}</p>
-                {c.id === siguiente && <span className="rounded-full bg-marino-700 px-2 py-0.5 text-[0.65rem] font-semibold uppercase tracking-wide text-white">Siguiente</span>}
+                {c.id === siguiente && <span className="rounded-full bg-carmesi-600 px-2 py-0.5 text-[0.65rem] font-semibold uppercase tracking-wide text-white">Siguiente</span>}
                 <Badge tipo={c.estado} className="ml-auto" />
               </div>
               <p className="mt-0.5 text-sm text-suave">{c.servicio} · {c.estilista}</p>

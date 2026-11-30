@@ -2,7 +2,7 @@ import { useId } from 'react';
 import { cn } from '@/lib/cn';
 
 const base =
-  'h-10 w-full rounded-lg border bg-white px-3 text-sm text-texto placeholder:text-suave/70 ' +
+  'h-10 w-full rounded-lg border bg-superficie px-3 text-sm text-texto placeholder:text-suave/70 ' +
   'transition-colors disabled:bg-fondo';
 
 interface Comun { etiqueta: string; error?: string; ayuda?: string }
@@ -47,6 +47,21 @@ export function Select({ etiqueta, error, ayuda, className, children, ...resto }
       >
         {children}
       </select>
+    </Envoltorio>
+  );
+}
+
+export function Textarea({ etiqueta, error, ayuda, className, ...resto }: Comun & React.TextareaHTMLAttributes<HTMLTextAreaElement>) {
+  const id = useId();
+  return (
+    <Envoltorio id={id} etiqueta={etiqueta} error={error} ayuda={ayuda}>
+      <textarea
+        id={id}
+        aria-invalid={!!error}
+        aria-describedby={error || ayuda ? `${id}-msg` : undefined}
+        className={cn(base, 'h-auto min-h-24 resize-y py-2', error ? 'border-error-700' : 'border-borde', className)}
+        {...resto}
+      />
     </Envoltorio>
   );
 }

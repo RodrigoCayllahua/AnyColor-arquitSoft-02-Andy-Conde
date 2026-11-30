@@ -15,7 +15,7 @@ export function Marca({ className }: { className?: string }) {
   return (
     <Link href="/" className={cn('flex items-center gap-2.5', className)}>
       <Image src="/logo-anycolor.png" alt="" width={36} height={36} priority className="size-9 rounded-lg" />
-      <span className="font-serif text-lg font-semibold tracking-tight text-marino-700">AnyColor Salón</span>
+      <span className="font-serif text-lg font-semibold tracking-tight text-texto">AnyColor Salón</span>
     </Link>
   );
 }
@@ -28,12 +28,10 @@ export function BarraSuperior() {
 
   const personal = !!sesion && sesion.usuario.rol !== 'CLIENTE';
   const enlaces = [
-    { href: '/#servicios', texto: 'Servicios' },
-    { href: '/#productos', texto: 'Productos' },
-    { href: '/#sedes', texto: 'Sedes' },
-    ...(sesion?.usuario.rol === 'CLIENTE'
-      ? [{ href: '/reservar', texto: 'Reservar' }, { href: '/mis-citas', texto: 'Mis citas' }]
-      : []),
+    { href: '/#destacados', texto: 'Servicios' },
+    { href: '/#resultados', texto: 'Resultados' },
+    { href: '/#contacto', texto: 'Sedes y contacto' },
+    ...(sesion?.usuario.rol === 'CLIENTE' ? [{ href: '/mis-citas', texto: 'Mis citas' }] : []),
     ...(personal ? [{ href: '/gestion', texto: 'Gestión' }] : []),
   ];
 
@@ -44,7 +42,7 @@ export function BarraSuperior() {
   };
 
   return (
-    <header className="sticky top-0 z-40 border-b border-borde bg-white/95 backdrop-blur">
+    <header className="sticky top-0 z-40 border-b border-borde/80 bg-white/85 backdrop-blur-xl">
       <nav className="mx-auto flex h-16 max-w-6xl items-center gap-6 px-4" aria-label="Principal">
         <Marca />
         <ul className="ml-4 hidden items-center gap-1 md:flex">
@@ -68,14 +66,16 @@ export function BarraSuperior() {
               <span className="flex items-center gap-1.5 text-sm text-suave">
                 <UserRound className="size-4" aria-hidden />{sesion.usuario.nombre}
               </span>
-              <button onClick={salir} className={estiloBoton('secundario', 'sm')}>Salir</button>
+              <button onClick={salir} className={estiloBoton('fantasma', 'sm')}>Salir</button>
             </>
           ) : (
-            <Link href="/ingresar" className={estiloBoton('primario', 'md')}>Ingresar</Link>
+            <Link href="/ingresar" className={estiloBoton('fantasma', 'md')}>Ingresar</Link>
           )}
+          <Link href="/reservar" className={estiloBoton('primario', 'md', 'shadow-[0_6px_20px_rgb(220_50_74/0.35)]')}>Reservar</Link>
         </div>
+        <Link href="/reservar" className={estiloBoton('primario', 'sm', 'ml-auto md:hidden')}>Reservar</Link>
         <button
-          className="ml-auto rounded-lg p-2 text-marino-700 hover:bg-fondo md:hidden"
+          className="-ml-3 rounded-lg p-2 text-texto hover:bg-fondo md:hidden"
           aria-label="Abrir menú"
           onClick={() => setMenu(true)}
         >

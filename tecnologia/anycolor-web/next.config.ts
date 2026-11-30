@@ -15,7 +15,8 @@ const csp = [
   // Next.js necesita scripts en línea para hidratar la página; en desarrollo también eval
   `script-src 'self' 'unsafe-inline'${desarrollo ? " 'unsafe-eval'" : ""}`,
   "style-src 'self' 'unsafe-inline'",
-  "img-src 'self' data:",
+  `img-src 'self' data: ${origenApi}`,
+  `media-src 'self' ${origenApi}`,
   "font-src 'self' data:",
   `connect-src 'self' ${origenApi}${desarrollo ? " ws:" : ""}`,
   "object-src 'none'",

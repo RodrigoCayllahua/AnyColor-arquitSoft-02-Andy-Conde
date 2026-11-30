@@ -81,14 +81,14 @@ export default function Agenda() {
         descripcion={citas ? `${activas.length} ${activas.length === 1 ? 'cita activa' : 'citas activas'} · ${soles(activas.reduce((t, c) => t + c.precio, 0))} estimados` : undefined}
         acciones={
           <>
-            <div className="flex items-center rounded-lg border border-borde bg-white p-0.5" role="group" aria-label="Tipo de vista">
+            <div className="flex items-center rounded-lg border border-borde bg-superficie p-0.5" role="group" aria-label="Tipo de vista">
               {([['lista', List, 'Lista'], ['tarjetas', LayoutGrid, 'Tarjetas']] as const).map(([clave, Icono, texto]) => (
                 <button
                   key={clave}
                   aria-label={texto}
                   aria-pressed={vista === clave}
                   onClick={() => setVista(clave)}
-                  className={cn('rounded-md p-1.5', vista === clave ? 'bg-marino-700 text-white' : 'text-suave hover:bg-fondo')}
+                  className={cn('rounded-md p-1.5', vista === clave ? 'bg-carmesi-600 text-white' : 'text-suave hover:bg-fondo')}
                 >
                   <Icono className="size-4" aria-hidden />
                 </button>
@@ -101,7 +101,7 @@ export default function Agenda() {
                 aria-label="Fecha de la agenda"
                 value={fecha}
                 onChange={(e) => e.target.value && setFecha(e.target.value)}
-                className="h-10 rounded-lg border border-borde bg-white px-3 text-sm"
+                className="h-10 rounded-lg border border-borde bg-superficie px-3 text-sm"
               />
               <Button variante="secundario" tamano="md" aria-label="Día siguiente" onClick={() => setFecha(moverDia(fecha, 1))}><ChevronRight className="size-4" aria-hidden /></Button>
             </div>

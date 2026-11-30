@@ -126,7 +126,7 @@ export default function Ventas() {
                   role="tab"
                   aria-selected={pestana === p}
                   onClick={() => setPestana(p)}
-                  className={cn('rounded-md px-3 py-1.5 text-sm font-semibold capitalize', pestana === p ? 'bg-white text-marino-700 shadow-tarjeta' : 'text-suave')}
+                  className={cn('rounded-md px-3 py-1.5 text-sm font-semibold capitalize', pestana === p ? 'bg-superficie text-marino-700 shadow-tarjeta' : 'text-suave')}
                 >
                   {p}
                 </button>
@@ -140,7 +140,7 @@ export default function Ventas() {
                 placeholder="Buscar por nombre o categoría"
                 value={busqueda}
                 onChange={(e) => setBusqueda(e.target.value)}
-                className="h-10 w-full rounded-lg border border-borde bg-white pl-9 pr-3 text-sm"
+                className="h-10 w-full rounded-lg border border-borde bg-superficie pl-9 pr-3 text-sm"
               />
             </div>
           </div>

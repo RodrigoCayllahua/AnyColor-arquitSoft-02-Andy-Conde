@@ -1,6 +1,6 @@
 'use client';
 // Sistema de gestión: barra lateral, encabezado y control de acceso por rol.
-import { ChevronsLeft, ChevronsRight, LogOut, Menu, MapPin } from 'lucide-react';
+import { ChevronsLeft, ChevronsRight, Ellipsis, LogOut, MapPin } from 'lucide-react';
 import Image from 'next/image';
 import Link from 'next/link';
 import { usePathname, useRouter } from 'next/navigation';
@@ -8,6 +8,7 @@ import { useEffect, useMemo, useState } from 'react';
 import { GestionContexto } from '@/components/gestion/contexto';
 import { MODULOS, NOMBRE_ROL } from '@/components/gestion/modulos';
 import { Dialog } from '@/components/ui/dialog';
+import { NavVidrio, type ItemNav } from '@/components/ui/nav-vidrio';
 import { api, type Sede } from '@/lib/api';
 import { cn } from '@/lib/cn';
 import { cerrarSesion } from '@/lib/sesion';
@@ -16,7 +17,7 @@ import { useSesion } from '@/lib/usar-sesion';
 function Logo({ compacto }: { compacto?: boolean }) {
   return (
     <Link href="/gestion" className="flex items-center gap-2.5" aria-label="AnyColor, inicio de gestión">
-      <Image src="/logo-anycolor.png" alt="" width={36} height={36} className="size-9 shrink-0 rounded-lg bg-white" />
+      <Image src="/logo-anycolor.png" alt="" width={36} height={36} className="size-9 shrink-0 rounded-lg bg-superficie" />
       {!compacto && <span className="font-serif text-lg font-semibold text-white">AnyColor</span>}
     </Link>
   );
@@ -26,7 +27,7 @@ export default function GestionLayout({ children }: Readonly<{ children: React.R
   const { sesion, listo } = useSesion();
   const ruta = usePathname();
   const router = useRouter();
-  const [colapsada, setColapsada] = useState(false);
+  const [colapsada, setColapsada] = useState(true);
   const [menu, setMenu] = useState(false);
   const [sedes, setSedes] = useState<Sede[]>([]);
   const [sedeElegida, setSedeId] = useState('');
@@ -49,12 +50,21 @@ export default function GestionLayout({ children }: Readonly<{ children: React.R
   }, []);
 
   if (!listo || !sesion || sesion.usuario.rol === 'CLIENTE' || !permitido) {
-    return <div className="grid min-h-dvh place-items-center text-sm text-suave" role="status">Cargando…</div>;
+    return <div className="tema-glass fondo-glass grid min-h-dvh place-items-center text-sm text-suave" role="status">Cargando…</div>;
   }
 
   const esSuper = sesion.usuario.rol === 'SUPER_ADMIN';
   const sedeId = esSuper ? sedeElegida : sesion.usuario.sedeId ?? '';
   const sedeActual = sedes.find((s) => s.id === sedeId)?.nombre ?? (esSuper ? 'Todas las sedes' : 'Mi sede');
+
+  // En móvil caben cuatro accesos: si hay más módulos, el último abre el resto
+  const visibles = modulos.length > 4 ? modulos.slice(0, 3) : modulos;
+  const itemsMovil: ItemNav[] = [
+    ...visibles.map((m) => ({ clave: m.href, texto: m.texto, icono: m.icono, href: m.href, activo: m === actual })),
+    ...(modulos.length > 4
+      ? [{ clave: 'mas', texto: 'Más', icono: Ellipsis, onClick: () => setMenu(true), activo: !!actual && !visibles.includes(actual) }]
+      : []),
+  ];
 
   const salir = () => {
     cerrarSesion();
@@ -89,10 +99,10 @@ export default function GestionLayout({ children }: Readonly<{ children: React.R
 
   return (
     <GestionContexto.Provider value={{ sesion, sedes, sedeId, setSedeId, esSuper }}>
-      <div className="flex min-h-dvh">
+      <div className="tema-glass fondo-glass flex min-h-dvh">
         <aside
           className={cn(
-            'sticky top-0 hidden h-dvh shrink-0 flex-col bg-gradient-to-b from-marino-700 to-marino-900 p-3 transition-[width] duration-200 ease-[var(--ease-out)] md:flex',
+            'sticky top-0 hidden h-dvh shrink-0 flex-col border-r border-borde bg-black/30 p-3 backdrop-blur-xl transition-[width] duration-200 ease-[var(--ease-out)] md:flex',
             colapsada ? 'w-[4.5rem]' : 'w-60',
           )}
         >
@@ -108,10 +118,10 @@ export default function GestionLayout({ children }: Readonly<{ children: React.R
         </aside>
 
         <div className="flex min-w-0 flex-1 flex-col">
-          <header className="sticky top-0 z-30 flex h-14 items-center gap-3 border-b border-borde bg-white/90 px-4 backdrop-blur">
-            <button className="rounded-lg p-2 text-marino-700 hover:bg-fondo md:hidden" aria-label="Abrir menú" onClick={() => setMenu(true)}>
-              <Menu className="size-5" aria-hidden />
-            </button>
+          <header className="sticky top-0 z-30 flex h-14 items-center gap-3 border-b border-borde bg-black/30 px-4 backdrop-blur-xl">
+            <Link href="/gestion" className="flex items-center gap-2 md:hidden" aria-label="AnyColor, inicio de gestión">
+              <Image src="/logo-anycolor.png" alt="" width={32} height={32} className="size-8 rounded-lg bg-white" />
+            </Link>
             <p className="hidden text-sm text-suave first-letter:uppercase sm:block">{hoy}</p>
             <div className="ml-auto flex items-center gap-3">
               {esSuper ? (
@@ -121,7 +131,7 @@ export default function GestionLayout({ children }: Readonly<{ children: React.R
                   <select
                     value={sedeElegida}
                     onChange={(e) => setSedeId(e.target.value)}
-                    className="h-9 max-w-[10rem] rounded-lg border border-borde bg-white px-2 text-sm"
+                    className="h-9 max-w-[10rem] rounded-lg border border-borde bg-superficie px-2 text-sm"
                   >
                     <option value="">Todas las sedes</option>
                     {sedes.map((s) => <option key={s.id} value={s.id}>{s.nombre}</option>)}
@@ -139,9 +149,9 @@ export default function GestionLayout({ children }: Readonly<{ children: React.R
               </button>
             </div>
           </header>
-          <main className="mx-auto w-full max-w-6xl flex-1 p-4 sm:p-6">{children}</main>
+          <main className="mx-auto w-full max-w-6xl flex-1 p-4 pb-28 sm:p-6 md:pb-6">{children}</main>
         </div>
-      </div>
+      <NavVidrio items={itemsMovil} etiqueta="Módulos" />
 
       <Dialog abierto={menu} onCerrar={() => setMenu(false)} titulo="AnyColor gestión" lateral>
         <nav aria-label="Módulos" className="[&_a]:text-texto [&_a:hover]:bg-fondo [&_a:hover]:text-texto [&_a[aria-current]]:bg-marino-50 [&_a[aria-current]]:text-marino-700">
@@ -150,6 +160,7 @@ export default function GestionLayout({ children }: Readonly<{ children: React.R
         <p className="mt-6 border-t border-borde pt-4 text-sm text-suave">{sesion.usuario.nombre} · {NOMBRE_ROL[sesion.usuario.rol]}</p>
         <p className="text-sm text-suave">{sedeActual}</p>
       </Dialog>
+      </div>
     </GestionContexto.Provider>
   );
 }

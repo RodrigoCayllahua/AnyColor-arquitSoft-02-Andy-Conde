@@ -62,6 +62,20 @@ export interface RegistroAuditoria {
   id: string; fecha: string; usuario: string; rol: string; accion: string; entidad: string; entidadId: string | null; detalle: unknown;
 }
 
+// Contenido editable del sitio y CRM de clientas
+export type CategoriaMedio = 'unas' | 'mechas' | 'peinados' | 'color' | 'otros';
+export interface Medio {
+  id: string; tipo: 'imagen' | 'video'; categoria: CategoriaMedio; titulo: string; url: string; portadaUrl?: string | null;
+  activo?: boolean; orden?: number;
+}
+export interface Testimonio { id: string; nombre: string; servicio: string; texto: string; estrellas: number; activo?: boolean }
+export interface TextosSitio { heroTitulo: string; heroSubtitulo: string; mensajePresentacion: string }
+export interface ContenidoPublico { textos: Partial<TextosSitio>; medios: Medio[]; testimonios: Testimonio[] }
+export interface Clienta {
+  id: string; nombre: string; email: string; telefono: string | null;
+  totalCitas: number; ultimaVisita: string | null; totalPagado: number; servicioFavorito: string | null;
+}
+
 /** Error con el mensaje que envía el backend (por ejemplo "Otra persona está reservando este horario"). */
 export class ErrorApi extends Error {
   constructor(public estado: number, mensaje: string) { super(mensaje); }
@@ -140,7 +154,53 @@ export const api = {
   resumen: (fecha: string, sedeId?: string) => pedir<ResumenGestion>('GET', `/reportes/resumen${consulta({ fecha, sedeId })}`),
   personal: () => pedir<Personal[]>('GET', '/personal'),
   auditoria: () => pedir<RegistroAuditoria[]>('GET', '/auditoria'),
+
+  // Contenido del sitio (público para leer; solo SUPER_ADMIN edita)
+  contenido: () => pedir<ContenidoPublico>('GET', '/contenido'),
+  guardarTextos: (textos: TextosSitio) => pedir<TextosSitio>('PUT', '/contenido/textos', textos),
+  mediosAdmin: () => pedir<Medio[]>('GET', '/contenido/medios/admin'),
+  editarMedio: (id: string, datos: Partial<Pick<Medio, 'titulo' | 'categoria' | 'orden' | 'activo'>>) =>
+    pedir<Medio>('PATCH', `/contenido/medios/${encodeURIComponent(id)}`, datos),
+  borrarMedio: (id: string) => pedir<unknown>('DELETE', `/contenido/medios/${encodeURIComponent(id)}`),
+  testimoniosAdmin: () => pedir<Testimonio[]>('GET', '/contenido/testimonios/admin'),
+  crearTestimonio: (datos: Omit<Testimonio, 'id'>) => pedir<Testimonio>('POST', '/contenido/testimonios', datos),
+  editarTestimonio: (id: string, datos: Partial<Omit<Testimonio, 'id'>>) =>
+    pedir<Testimonio>('PATCH', `/contenido/testimonios/${encodeURIComponent(id)}`, datos),
+  borrarTestimonio: (id: string) => pedir<unknown>('DELETE', `/contenido/testimonios/${encodeURIComponent(id)}`),
+
+  // CRM
+  clientas: (q?: string) => pedir<Clienta[]>('GET', `/clientas${consulta({ q: q?.trim() })}`),
 };
+
+/** Sube un archivo con barra de progreso (fetch aún no informa el avance de la subida). */
+export function subirMedio(archivo: File, titulo: string, categoria: CategoriaMedio, alAvanzar: (pct: number) => void) {
+  return new Promise<Medio>((resolver, rechazar) => {
+    const sesion = obtenerSesion();
+    const forma = new FormData();
+    forma.append('archivo', archivo);
+    forma.append('titulo', titulo);
+    forma.append('categoria', categoria);
+    const xhr = new XMLHttpRequest();
+    xhr.open('POST', `${API}/contenido/medios`);
+    if (sesion) xhr.setRequestHeader('Authorization', `Bearer ${sesion.token}`);
+    xhr.upload.onprogress = (e) => { if (e.lengthComputable) alAvanzar(Math.round((e.loaded / e.total) * 100)); };
+    xhr.onerror = () => rechazar(new ErrorApi(0, 'Error de conexión con el servidor'));
+    xhr.onload = () => {
+      let datos: { message?: string | string[] } | null = null;
+      try { datos = JSON.parse(xhr.responseText); } catch { /* respuesta sin JSON */ }
+      if (xhr.status === 401 && sesion) cerrarSesion();
+      if (xhr.status >= 200 && xhr.status < 300) return resolver(datos as unknown as Medio);
+      const m = Array.isArray(datos?.message) ? datos.message.join('. ') : datos?.message;
+      rechazar(new ErrorApi(xhr.status, m ?? 'No se pudo subir el archivo'));
+    };
+    xhr.send(forma);
+  });
+}
+
+/** Las url pueden ser locales ('/resultados/...') o rutas de la API: a estas últimas se les antepone su origen. */
+export const origenApi = new URL(API).origin;
+export const urlMedio = (url: string | null | undefined) =>
+  !url ? '' : /^https?:\/\//.test(url) || url.startsWith('/resultados/') ? url : origenApi + (url.startsWith('/') ? '' : '/') + url;
 
 /** Arma el query string omitiendo los valores vacíos. */
 function consulta(params: Record<string, string | undefined>) {

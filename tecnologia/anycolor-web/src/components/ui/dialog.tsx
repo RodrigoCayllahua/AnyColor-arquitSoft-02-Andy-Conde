@@ -31,7 +31,7 @@ export function Dialog({ abierto, onCerrar, titulo, lateral, children }: Props) 
       onClick={(e) => { if (e.target === ref.current) onCerrar(); }}
     >
       <div className={cn(
-        'flex flex-col bg-white shadow-flota',
+        'flex flex-col bg-panel text-texto shadow-flota',
         lateral ? 'h-full w-72 max-w-[85vw]' : 'max-h-[calc(100dvh-2rem)] w-[26rem] max-w-full rounded-tarjeta',
       )}>
         <div className="flex items-center justify-between border-b border-borde px-5 py-3.5">

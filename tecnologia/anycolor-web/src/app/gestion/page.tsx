@@ -26,7 +26,7 @@ function Variacion({ hoy, ayer }: { hoy: number; ayer: number | undefined }) {
   const pct = Math.round(((hoy - ayer) / ayer) * 100);
   const Icono = pct > 0 ? ArrowUpRight : pct < 0 ? ArrowDownRight : Minus;
   return (
-    <span className="inline-flex items-center gap-1.5 text-sm text-marino-100">
+    <span className="inline-flex items-center gap-1.5 text-sm text-suave">
       <span className={cn('inline-flex items-center gap-0.5 rounded-full px-2 py-0.5 text-xs font-bold tabular-nums', pct >= 0 ? 'bg-emerald-300/20 text-emerald-200' : 'bg-carmesi-600/30 text-[#ffc0c8]')}>
         <Icono className="size-3.5" aria-hidden />{Math.abs(pct)}%
       </span>
@@ -37,7 +37,7 @@ function Variacion({ hoy, ayer }: { hoy: number; ayer: number | undefined }) {
 
 function Mini({ titulo, valor, nota, alerta, href }: { titulo: string; valor: string; nota?: string; alerta?: boolean; href: string }) {
   return (
-    <Link href={href} className="presiona group block rounded-tarjeta border border-borde bg-white p-4 shadow-tarjeta hover:border-marino-200">
+    <Link href={href} className="vidrio block rounded-tarjeta p-4 transition-[transform,border-color] duration-200 ease-[var(--ease-out)] hover:-translate-y-1 hover:border-white/25 motion-reduce:hover:translate-y-0">
       <p className="text-xs font-semibold uppercase tracking-wider text-suave">{titulo}</p>
       <p className={cn('mt-1 font-serif text-3xl font-semibold tabular-nums', alerta ? 'text-carmesi-700' : 'text-marino-800')}>{valor}</p>
       {nota && <p className="mt-0.5 text-xs text-suave">{nota}</p>}
@@ -79,7 +79,7 @@ export default function Dashboard() {
     <>
       <header className="mb-6">
         <p className="text-sm text-suave first-letter:uppercase">{fechaDeDia(hoyEnLima(), { weekday: 'long', day: 'numeric', month: 'long' })}</p>
-        <h1 className="mt-0.5 font-serif text-3xl font-semibold text-marino-800 sm:text-4xl">{saludo(ahora)}, {primerNombre}</h1>
+        <h1 className="mt-0.5 font-serif text-3xl font-semibold sm:text-4xl">{saludo(ahora)}, {primerNombre}</h1>
         {esSuper && sedes.length > 0 && (
           <div className="mt-3 flex flex-wrap gap-2" role="group" aria-label="Filtrar por sede">
             {[{ id: '', nombre: 'Todas las sedes' }, ...sedes].map((s) => (
@@ -90,7 +90,7 @@ export default function Dashboard() {
                 onClick={() => setSedeId(s.id)}
                 className={cn(
                   'presiona inline-flex h-8 items-center gap-1.5 rounded-full border px-3 text-sm font-medium',
-                  sedeId === s.id ? 'border-marino-700 bg-marino-700 text-white' : 'border-borde bg-white text-suave hover:text-texto',
+                  sedeId === s.id ? 'border-carmesi-600 bg-carmesi-600 text-white' : 'border-borde bg-superficie text-suave hover:text-texto',
                 )}
               >
                 {s.id && <MapPin className="size-3.5" aria-hidden />}{s.nombre.replace(/^AnyColor\s+/i, '') || s.nombre}
@@ -102,8 +102,9 @@ export default function Dashboard() {
       {error && <AvisoError texto={`No se pudo cargar el resumen: ${error}`} />}
 
       <div className="grid gap-4 lg:grid-cols-[1.7fr_1fr]">
-        <section className="relative overflow-hidden rounded-2xl bg-marino-800 p-5 text-white shadow-tarjeta sm:p-6" aria-label="Ingresos de hoy">
-          {!datos ? <Skeleton className="h-64 bg-white/10" /> : (
+        <section className="vidrio relative overflow-hidden rounded-2xl p-5 sm:p-6" aria-label="Ingresos de hoy">
+          <div aria-hidden className="pointer-events-none absolute -right-20 -top-24 size-72 rounded-full bg-carmesi-600/25 blur-3xl" />
+          {!datos ? <Skeleton className="h-64" /> : (
             <>
               <p className="text-xs font-semibold uppercase tracking-wider text-marino-200">Ingresos de hoy</p>
               <p className="mt-1 font-serif text-5xl font-semibold tabular-nums sm:text-6xl">{soles(datos.ingresosHoy)}</p>
@@ -117,17 +118,17 @@ export default function Dashboard() {
                     <AreaChart data={dias} margin={{ top: 8, right: 4, left: 4, bottom: 0 }}>
                       <defs>
                         <linearGradient id="relleno-ingresos" x1="0" y1="0" x2="0" y2="1">
-                          <stop offset="0%" stopColor="#ffffff" stopOpacity={0.38} />
-                          <stop offset="100%" stopColor="#ffffff" stopOpacity={0} />
+                          <stop offset="0%" stopColor="#ff5a72" stopOpacity={0.45} />
+                          <stop offset="100%" stopColor="#ff5a72" stopOpacity={0} />
                         </linearGradient>
                       </defs>
                       <XAxis dataKey="dia" tickLine={false} axisLine={false} tick={{ fontSize: 12, fill: '#b9c9e4' }} />
                       <Tooltip
                         cursor={{ stroke: '#ffffff', strokeOpacity: 0.3 }}
                         formatter={(v) => [soles(Number(v)), 'Ingresos']}
-                        contentStyle={{ borderRadius: 8, border: 'none', fontSize: 12, boxShadow: '0 8px 24px rgb(0 0 0 / 0.25)' }}
+                        contentStyle={{ borderRadius: 10, border: '1px solid rgb(255 255 255 / 0.12)', background: '#18181c', color: '#f6f6f8', fontSize: 12, boxShadow: '0 8px 24px rgb(0 0 0 / 0.5)' }} itemStyle={{ color: '#f6f6f8' }}
                       />
-                      <Area type="monotone" dataKey="total" stroke="#ffffff" strokeWidth={2} fill="url(#relleno-ingresos)" activeDot={{ r: 4, fill: '#fff', stroke: '#1f3b66', strokeWidth: 2 }} />
+                      <Area type="monotone" dataKey="total" stroke="#ff7a8d" strokeWidth={2} fill="url(#relleno-ingresos)" activeDot={{ r: 4, fill: '#fff', stroke: '#dc324a', strokeWidth: 2 }} />
                     </AreaChart>
                   </ResponsiveContainer>
                 </div>
@@ -178,7 +179,7 @@ export default function Dashboard() {
                 <div className="min-w-0 flex-1">
                   <div className="flex justify-between gap-3"><span className="truncate">{s.nombre}</span><span className="font-medium tabular-nums">{s.cantidad}</span></div>
                   <div className="mt-1 h-1.5 rounded-full bg-marino-50">
-                    <div className="h-full rounded-full bg-marino-700" style={{ width: `${(s.cantidad / maxTop) * 100}%` }} />
+                    <div className="h-full rounded-full bg-carmesi-600" style={{ width: `${(s.cantidad / maxTop) * 100}%` }} />
                   </div>
                 </div>
               </li>

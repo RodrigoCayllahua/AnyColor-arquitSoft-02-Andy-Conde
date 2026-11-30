@@ -10,10 +10,10 @@ export function BotonWhatsapp() {
       target="_blank"
       rel="noopener noreferrer"
       aria-label="Escribir por WhatsApp para reservar una cita"
-      className="presiona fixed bottom-[max(1rem,env(safe-area-inset-bottom))] right-4 z-30 flex size-12 items-center justify-center rounded-full bg-whatsapp text-white shadow-flota hover:brightness-110 sm:bottom-6 sm:right-6 sm:size-auto sm:gap-2 sm:py-3 sm:pl-4 sm:pr-5"
+      className="presiona fixed bottom-24 right-4 z-30 flex size-12 items-center justify-center rounded-full bg-whatsapp text-white shadow-flota hover:brightness-110 md:bottom-6 md:right-6 md:size-auto md:gap-2 md:py-3 md:pl-4 md:pr-5"
     >
-      <MessageCircle className="size-6 sm:size-5" aria-hidden />
-      <span className="hidden text-sm font-semibold sm:inline">WhatsApp</span>
+      <MessageCircle className="size-6 md:size-5" aria-hidden />
+      <span className="hidden text-sm font-semibold md:inline">WhatsApp</span>
     </a>
   );
 }

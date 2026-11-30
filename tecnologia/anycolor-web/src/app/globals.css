@@ -2,28 +2,33 @@
 
 /* Tokens de AnyColor Salón */
 @theme {
-  --font-sans: var(--font-inter), system-ui, sans-serif;
+  --font-sans: var(--font-geist), system-ui, sans-serif;
   --font-serif: var(--font-fraunces), Georgia, serif;
 
-  --color-marino-50: #eef2f9;
-  --color-marino-100: #dbe4f2;
-  --color-marino-200: #b9c9e4;
-  --color-marino-600: #2a4f87;
-  --color-marino-700: #1f3b66;
-  --color-marino-800: #182f52;
-  --color-marino-900: #11233e;
+  /* Escala neutra (negro de marca): conserva los nombres "marino" para no tocar cada pantalla */
+  --color-marino-50: #f4f4f6;
+  --color-marino-100: #e8e8ec;
+  --color-marino-200: #c8c8d0;
+  --color-marino-600: #3b3b44;
+  --color-marino-700: #1c1c21;
+  --color-marino-800: #111114;
+  --color-marino-900: #0b0b0d;
 
   --color-carmesi-50: #fdeef0;
   --color-carmesi-100: #fad7dc;
   --color-carmesi-600: #dc324a;
-  --color-carmesi-700: #bf2339;
+  --color-carmesi-700: #b8213a;
 
-  --color-crema: #fbf5f2;
+  --color-crema: #ffffff;
   --color-whatsapp: #167a43;
-  --color-fondo: #f7f8fb;
-  --color-texto: #1b2433;
-  --color-suave: #5a6477;
-  --color-borde: #e1e5ed;
+  --color-fondo: #f7f7f8;
+  --color-texto: #111114;
+  --color-suave: #5b5b66;
+  --color-borde: #e6e6ea;
+  --color-superficie: #ffffff;
+  --color-panel: #ffffff;
+  --color-tinta: #111114;
+  --color-tinta-2: #26262c;
 
   --color-ok-50: #e8f6ee;
   --color-ok-700: #17703f;
@@ -34,10 +39,66 @@
   --color-error-50: #fdecec;
   --color-error-700: #b42323;
 
-  --radius-tarjeta: 12px;
-  --shadow-tarjeta: 0 1px 2px rgb(27 36 51 / 0.05), 0 1px 3px rgb(27 36 51 / 0.04);
+  --radius-tarjeta: 14px;
+  --shadow-tarjeta: 0 1px 2px rgb(17 17 20 / 0.05), 0 1px 3px rgb(17 17 20 / 0.04);
   --ease-out: cubic-bezier(0.23, 1, 0.32, 1);
-  --shadow-flota: 0 8px 24px rgb(27 36 51 / 0.12);
+  --shadow-flota: 0 8px 24px rgb(17 17 20 / 0.14);
+}
+
+/* Modo oscuro de vidrio (gestión e ingreso): mismos tokens, otra paleta */
+.tema-glass {
+  --color-marino-50: rgb(255 255 255 / 0.07);
+  --color-marino-100: rgb(255 255 255 / 0.12);
+  --color-marino-200: #b4b4be;
+  --color-marino-600: #ff8a9b;
+  --color-marino-700: #ff9aa8;
+  --color-marino-800: #f6f6f8;
+  --color-marino-900: #0b0b0d;
+  --color-carmesi-50: rgb(220 50 74 / 0.16);
+  --color-carmesi-100: rgb(220 50 74 / 0.28);
+  --color-carmesi-700: #ff8195;
+  --color-fondo: rgb(255 255 255 / 0.05);
+  --color-texto: #f6f6f8;
+  --color-suave: #a8a8b3;
+  --color-borde: rgb(255 255 255 / 0.1);
+  --color-superficie: rgb(255 255 255 / 0.05);
+  --color-panel: #18181c;
+  --color-tinta: rgb(255 255 255 / 0.12);
+  --color-tinta-2: rgb(255 255 255 / 0.2);
+  --color-ok-50: rgb(46 155 98 / 0.18);
+  --color-ok-700: #6ee7a0;
+  --color-aviso-50: rgb(250 190 60 / 0.16);
+  --color-aviso-700: #f5c866;
+  --color-violeta-50: rgb(150 120 230 / 0.2);
+  --color-violeta-700: #c9b6ff;
+  --color-error-50: rgb(239 68 68 / 0.16);
+  --color-error-700: #ffa3a3;
+  --shadow-tarjeta: 0 8px 32px rgb(0 0 0 / 0.35);
+  --shadow-flota: 0 16px 48px rgb(0 0 0 / 0.55);
+  color: var(--color-texto);
+  color-scheme: dark;
+}
+.tema-glass :focus-visible { outline-color: #ff9aa8; }
+.tema-glass option { background: #18181c; color: #f6f6f8; }
+
+/* Fondo de vidrio: negro con halos rojos difuminados */
+.fondo-glass {
+  background:
+    radial-gradient(48% 55% at 85% 0%, rgb(220 50 74 / 0.32), transparent 65%),
+    radial-gradient(40% 50% at 0% 100%, rgb(184 33 58 / 0.26), transparent 65%),
+    radial-gradient(30% 40% at 50% 55%, rgb(255 255 255 / 0.04), transparent 70%),
+    #0b0b0d;
+}
+
+/* Tarjeta de vidrio esmerilado */
+.vidrio {
+  border: 1px solid var(--color-borde);
+  background: var(--color-superficie);
+}
+.tema-glass .vidrio {
+  -webkit-backdrop-filter: blur(18px) saturate(140%);
+  backdrop-filter: blur(18px) saturate(140%);
+  box-shadow: inset 0 1px 0 rgb(255 255 255 / 0.06), var(--shadow-tarjeta);
 }
 
 html {
@@ -53,7 +114,7 @@ body {
 }
 
 :focus-visible {
-  outline: 2px solid var(--color-marino-600);
+  outline: 2px solid var(--color-carmesi-600);
   outline-offset: 2px;
 }
 
@@ -78,7 +139,7 @@ dialog.dialogo {
   overflow: visible;
 }
 dialog.dialogo::backdrop {
-  background: rgb(17 35 62 / 0.45);
+  background: rgb(11 11 13 / 0.6);
 }
 dialog.dialogo[open] {
   animation: aparecer 0.16s ease-out;
@@ -108,14 +169,6 @@ dialog.dialogo.lateral[open] {
   animation: pulso 1.4s ease-in-out infinite;
 }
 
-/* Fondo del hero: dos halos de la paleta sobre crema */
-.malla-suave {
-  background:
-    radial-gradient(55% 70% at 88% 8%, rgb(220 50 74 / 0.13), transparent 62%),
-    radial-gradient(45% 60% at 4% 95%, rgb(31 59 102 / 0.11), transparent 62%),
-    var(--color-crema);
-}
-
 /* Grano fino para que los degradados no se vean planos */
 .grano::after {
   content: '';
@@ -124,7 +177,7 @@ dialog.dialogo.lateral[open] {
   pointer-events: none;
   opacity: 0.35;
   mix-blend-mode: multiply;
-  background-image: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='160' height='160'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2' stitchTiles='stitch'/><feColorMatrix values='0 0 0 0 0.1  0 0 0 0 0.15  0 0 0 0 0.25  0 0 0 .55 0'/></filter><rect width='100%' height='100%' filter='url(%23n)'/></svg>");
+  background-image: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='160' height='160'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2' stitchTiles='stitch'/><feColorMatrix values='0 0 0 0 0.1  0 0 0 0 0.1  0 0 0 0 0.12  0 0 0 .55 0'/></filter><rect width='100%' height='100%' filter='url(%23n)'/></svg>");
 }
 
 /* Carrusel: sin barra de desplazamiento visible */
@@ -141,4 +194,23 @@ dialog.dialogo.lateral[open] {
 }
 .presiona:active {
   transform: scale(0.97);
+}
+
+/* Visor a pantalla completa de la galería */
+dialog.visor {
+  margin: 0;
+  padding: 0;
+  border: 0;
+  width: 100vw;
+  height: 100dvh;
+  max-width: 100vw;
+  max-height: 100dvh;
+  background: rgb(11 11 13 / 0.96);
+  color: #fff;
+}
+dialog.visor::backdrop {
+  background: #0b0b0d;
+}
+dialog.visor[open] {
+  animation: aparecer 0.2s ease-out;
 }
