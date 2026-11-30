@@ -7,6 +7,7 @@ Cada imagen de `img/` tiene aquí su fuente. Las imágenes PNG son las que se mu
 | `nivel1-contexto.png` | `nivel1-contexto.drawio`, `nivel1-contexto.svg` | `docs/04-modelo-c4/Nivel1-DiagramadeContextodelSistema.md` |
 | `nivel2-contenedores.png` | `nivel2-contenedores.drawio`, `nivel2-contenedores.svg` | `docs/04-modelo-c4/Nivel2-DiagramadeContenedores.md` |
 | `nivel3-componentes.png` | `nivel3-componentes.drawio`, `nivel3-componentes.svg` | `docs/04-modelo-c4/Nivel3-Diagrama-de-Componentes.md` |
+| `despliegue-sprint3.png` | `despliegue-sprint3.drawio`, `despliegue-sprint3.svg` | `docs/06-sprint3-integracion-despliegue/README.md` |
 | `nivel4-clases.png` | `nivel4-clases.svg` | `docs/04-modelo-c4/Nivel4-DiagramadeCodigo.md` |
 | `nivel4-secuencia.png` | `nivel4-secuencia.svg` | `docs/04-modelo-c4/Nivel4-DiagramadeCodigo.md` |
 | `arquitectura-inicial.png` | `arquitectura-inicial.drawio`, `arquitectura-inicial.svg` | `docs/02-arquitectura-software/arquitectura-inicial.md` |

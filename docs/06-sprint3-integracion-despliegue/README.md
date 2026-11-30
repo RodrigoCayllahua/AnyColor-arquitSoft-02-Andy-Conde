@@ -84,6 +84,12 @@ Clienta (celular) ──HTTPS──► Vercel: aplicación web
 
 API y base de datos están en la misma región (Ohio) para responder más rápido. En el plan gratis, la API se duerme tras 15 minutos sin uso y la primera visita tarda unos 50 segundos.
 
+### Diagrama de despliegue
+
+![Diagrama de despliegue de AnyColor Salón](../../img/despliegue-sprint3.png)
+
+> Fuente editable: [`img/fuentes/despliegue-sprint3.drawio`](../../img/fuentes/despliegue-sprint3.drawio). Los niveles C4 actualizados están en [04-modelo-c4](../04-modelo-c4/README.md).
+
 ### Procedimiento de despliegue
 
 1. **Base de datos (Neon):** crear el proyecto `anycolor`, copiar la cadena de conexión y crear las tablas desde la PC:
