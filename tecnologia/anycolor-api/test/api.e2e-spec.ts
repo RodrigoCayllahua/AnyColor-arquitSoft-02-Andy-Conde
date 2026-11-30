@@ -719,7 +719,8 @@ describe('Contenido web y clientas (e2e)', () => {
     const pedido = {
       servicioId: CORTE,
       estilistaId: ESTHER,
-      inicio: `${fecha}T17:00:00-05:00`,
+      // 11:00 es válido todos los días (el domingo se cierra a las 17:00)
+      inicio: `${fecha}T11:00:00-05:00`,
     };
     await http
       .post('/api/v1/citas/bloqueos')
