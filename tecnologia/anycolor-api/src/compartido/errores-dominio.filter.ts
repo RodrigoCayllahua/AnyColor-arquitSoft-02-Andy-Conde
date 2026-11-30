@@ -10,6 +10,7 @@ import {
 } from '@nestjs/common';
 import type { Response } from 'express';
 import {
+  CitaYaAtendidaError,
   HorarioOcupadoError,
   NoEncontradoError,
   PermisoDenegadoError,
@@ -23,11 +24,13 @@ import {
   HorarioOcupadoError,
   PermisoDenegadoError,
   StockInsuficienteError,
+  CitaYaAtendidaError,
 )
 export class ErroresDominioFilter implements ExceptionFilter {
   catch(error: Error, host: ArgumentsHost) {
     const estado =
       error instanceof HorarioOcupadoError ||
+      error instanceof CitaYaAtendidaError ||
       error instanceof StockInsuficienteError
         ? HttpStatus.CONFLICT // 409
         : error instanceof NoEncontradoError

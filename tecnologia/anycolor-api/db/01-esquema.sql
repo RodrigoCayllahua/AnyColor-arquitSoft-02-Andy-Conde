@@ -86,8 +86,13 @@ CREATE TABLE pagos (
   proveedor       text NOT NULL CHECK (proveedor IN ('simulado','mercadopago')),
   estado          text NOT NULL CHECK (estado IN ('pendiente','aprobado','rechazado')),
   id_proveedor    text,
+  -- Código corto que la clienta muestra en caja (AC-XXXXXX). Se asigna al aprobarse el pago.
+  codigo          text,
+  -- Venta de caja donde se aplicó este adelanto (null mientras no se atienda)
+  venta_id        uuid,
   creado_en       timestamptz NOT NULL DEFAULT now(),
-  actualizado_en  timestamptz NOT NULL DEFAULT now()
+  actualizado_en  timestamptz NOT NULL DEFAULT now(),
+  CONSTRAINT pagos_codigo_key UNIQUE (codigo)
 );
 -- Guardia: una cita nunca puede quedar pagada dos veces
 CREATE UNIQUE INDEX un_pago_aprobado_por_cita ON pagos (cita_id) WHERE estado = 'aprobado';
@@ -130,11 +135,17 @@ CREATE TABLE ventas (
   id           uuid PRIMARY KEY DEFAULT gen_random_uuid(),
   sede_id      uuid NOT NULL REFERENCES sedes(id),
   cajero_id    uuid NOT NULL REFERENCES usuarios(id),
-  cita_id      uuid REFERENCES citas(id),
+  -- Una cita solo se atiende (y se vende) una vez
+  cita_id      uuid UNIQUE REFERENCES citas(id),
   metodo_pago  text NOT NULL CHECK (metodo_pago IN ('efectivo','tarjeta','yape')),
   total        numeric(10,2) NOT NULL CHECK (total >= 0),
+  -- Pago adelantado de la cita que se descuenta del total, y lo que falta cobrar en caja
+  adelanto     numeric(10,2) NOT NULL DEFAULT 0 CHECK (adelanto >= 0),
+  saldo        numeric(10,2) NOT NULL DEFAULT 0 CHECK (saldo >= 0),
   creado_en    timestamptz NOT NULL DEFAULT now()
 );
+-- El adelanto queda enlazado a la venta donde se aplicó
+ALTER TABLE pagos ADD CONSTRAINT pagos_venta_fk FOREIGN KEY (venta_id) REFERENCES ventas(id);
 CREATE INDEX idx_ventas_sede_fecha ON ventas (sede_id, creado_en DESC);
 
 CREATE TABLE venta_items (

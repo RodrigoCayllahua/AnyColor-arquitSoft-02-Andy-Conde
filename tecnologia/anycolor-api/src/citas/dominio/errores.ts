@@ -12,5 +12,8 @@ export class HorarioOcupadoError extends Error {}
 /** El usuario no tiene permiso para esta acción. */
 export class PermisoDenegadoError extends Error {}
 
+/** La cita ya fue atendida en caja (no se puede cobrar dos veces). */
+export class CitaYaAtendidaError extends Error {}
+
 /** No alcanza el stock de un producto para la operación pedida. */
 export class StockInsuficienteError extends Error {}

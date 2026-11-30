@@ -1,14 +1,17 @@
 import {
   IniciarPagoCasoUso,
+  ObtenerReciboCasoUso,
   SimularPagoCasoUso,
   VerificarPagoCasoUso,
 } from './aplicacion/pagos.casos-uso';
-import type {
-  CitaPorPagar,
-  Pago,
-  PasarelaPagos,
-  RepositorioPagos,
-  ResultadoPasarela,
+import {
+  FORMATO_CODIGO_PAGO,
+  generarCodigoPago,
+  type CitaPorPagar,
+  type Pago,
+  type PasarelaPagos,
+  type RepositorioPagos,
+  type ResultadoPasarela,
 } from './dominio/pago';
 
 class RepoMemoria implements RepositorioPagos {
@@ -28,6 +31,7 @@ class RepoMemoria implements RepositorioPagos {
     this.pagos.set(p.id, { ...p });
     return Promise.resolve();
   }
+  recibo: RepositorioPagos['recibo'] = () => Promise.resolve(null);
   buscar(id: string) {
     const p = this.pagos.get(id);
     return Promise.resolve(p ? { ...p } : null);
@@ -175,5 +179,43 @@ describe('Pagos', () => {
     expect((await sim.ejecutar(pagoId, 'ana', 'rechazado')).estado).toBe(
       'rechazado',
     );
+  });
+
+  it('genera códigos cortos AC-XXXXXX sin 0, O, 1 ni I', () => {
+    for (let i = 0; i < 200; i++) {
+      const c = generarCodigoPago();
+      expect(c).toMatch(/^AC-[A-HJ-NP-Z2-9]{6}$/);
+      expect(FORMATO_CODIGO_PAGO.test(c)).toBe(true);
+    }
+  });
+
+  it('el recibo solo lo ve la dueña del pago', async () => {
+    const { pagoId } = await new IniciarPagoCasoUso(
+      repo,
+      pasarelaFalsa('simulado'),
+    ).ejecutar('c1', 'ana');
+    const recibo = {
+      clienteId: 'ana',
+      pagoId,
+      codigo: 'AC-ABC234',
+      monto: 35,
+      fecha: new Date().toISOString(),
+      estado: 'aprobado' as const,
+      cita: {
+        id: 'c1',
+        servicio: 'Corte',
+        estilista: 'Esther',
+        sede: 'Surco',
+        inicio: new Date().toISOString(),
+      },
+    };
+    repo.recibo = () => Promise.resolve(recibo);
+    const caso = new ObtenerReciboCasoUso(repo);
+    const r = await caso.ejecutar(pagoId, 'ana');
+    expect(r.codigo).toBe('AC-ABC234');
+    expect(r).not.toHaveProperty('clienteId');
+    await expect(caso.ejecutar(pagoId, 'bea')).rejects.toThrow('no es tuyo');
+    repo.recibo = () => Promise.resolve(null);
+    await expect(caso.ejecutar(pagoId, 'ana')).rejects.toThrow('no existe');
   });
 });

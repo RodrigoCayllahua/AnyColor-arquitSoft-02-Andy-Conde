@@ -1,7 +1,15 @@
 // =============================================================
 // PRESENTACIÓN · Rutas HTTP de ventas (caja)
 // =============================================================
-import { Body, Controller, Get, Inject, Post, Query } from '@nestjs/common';
+import {
+  Body,
+  Controller,
+  Get,
+  Inject,
+  Param,
+  Post,
+  Query,
+} from '@nestjs/common';
 import { ApiBearerAuth, ApiTags } from '@nestjs/swagger';
 import { Type } from 'class-transformer';
 import {
@@ -28,6 +36,7 @@ import {
   sedeParaEscribir,
   sedeParaLeer,
 } from '../../compartido/alcance-sede';
+import { ConsultarAtencionCasoUso } from '../aplicacion/consultar-atencion.caso-uso';
 import { RegistrarVentaCasoUso } from '../aplicacion/registrar-venta.caso-uso';
 import type { MetodoPago, RepositorioVentas } from '../dominio/venta';
 import { REPOSITORIO_VENTAS } from '../ventas.tokens';
@@ -77,10 +86,28 @@ export class VentaDto {
 export class VentasController {
   constructor(
     private readonly registrar: RegistrarVentaCasoUso,
+    private readonly atencion: ConsultarAtencionCasoUso,
     @Inject(REPOSITORIO_VENTAS) private readonly ventas: RepositorioVentas,
   ) {}
 
-  /** Registrar una venta de caja: descuenta el stock de la sede y devuelve el comprobante */
+  /**
+   * Consultar el código de pago (AC-XXXXXX) de una clienta: devuelve la cita, el adelanto
+   * y si ya fue atendida. El personal de sede solo ve citas de su sede.
+   */
+  @Get('atencion/:codigo')
+  @Roles('CAJERO', 'ADMIN_SEDE', 'SUPER_ADMIN')
+  consultarAtencion(
+    @Param('codigo') codigo: string,
+    @UsuarioActual() u: UsuarioToken,
+  ) {
+    return this.atencion.ejecutar(codigo, { rol: u.rol, sedeId: u.sedeId });
+  }
+
+  /**
+   * Registrar una venta de caja: descuenta el stock de la sede y devuelve el comprobante.
+   * Con citaId atiende la cita: aplica el adelanto pagado (saldo = total - adelanto),
+   * la deja finalizada y responde 409 si ya fue atendida.
+   */
   @Post()
   @Roles('CAJERO', 'ADMIN_SEDE', 'SUPER_ADMIN')
   vender(@Body() dto: VentaDto, @UsuarioActual() u: UsuarioToken) {

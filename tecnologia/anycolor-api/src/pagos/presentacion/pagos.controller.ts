@@ -4,6 +4,7 @@
 import {
   Body,
   Controller,
+  Get,
   HttpCode,
   Param,
   ParseUUIDPipe,
@@ -27,6 +28,7 @@ import {
 } from '../../auth/autorizacion';
 import {
   IniciarPagoCasoUso,
+  ObtenerReciboCasoUso,
   SimularPagoCasoUso,
   VerificarPagoCasoUso,
 } from '../aplicacion/pagos.casos-uso';
@@ -81,6 +83,7 @@ export class PagosController {
     private readonly iniciar: IniciarPagoCasoUso,
     private readonly verificar: VerificarPagoCasoUso,
     private readonly simular: SimularPagoCasoUso,
+    private readonly recibo: ObtenerReciboCasoUso,
   ) {}
 
   /** Iniciar el pago de una cita: devuelve la URL de la pasarela (simulada o Mercado Pago de prueba) */
@@ -99,6 +102,16 @@ export class PagosController {
     @UsuarioActual() u: UsuarioToken,
   ) {
     return this.verificar.ejecutar(dto.pagoId, u.sub, dto.idPagoProveedor);
+  }
+
+  /** Recibo del pago de la clienta: código para caja, monto y datos de la cita */
+  @Get(':id/recibo')
+  @Roles('CLIENTE')
+  verRecibo(
+    @Param('id', ParseUUIDPipe) id: string,
+    @UsuarioActual() u: UsuarioToken,
+  ) {
+    return this.recibo.ejecutar(id, u.sub);
   }
 
   /** Solo en modo simulado: aprobar o rechazar el pago desde la página de prueba */

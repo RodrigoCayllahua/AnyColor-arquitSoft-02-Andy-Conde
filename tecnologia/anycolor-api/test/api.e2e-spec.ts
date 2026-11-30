@@ -698,4 +698,147 @@ describe('Contenido web y clientas (e2e)', () => {
       .set('Authorization', `Bearer ${ana}`)
       .expect(403);
   });
+
+  it('atención con pago adelantado: código, caja con adelanto, 409 al repetir y detalle en /citas/mias', async () => {
+    const SHAMPOO = '55555555-1111-4111-8111-000000000001';
+    const fecha = dentroDe(7 + Math.floor(Math.random() * 300));
+    const email = `atencion-${Date.now()}@correo.com`;
+    const token = (
+      await http
+        .post('/api/v1/auth/registro')
+        .send({ nombre: 'Clienta Atención', email, clave: 'Clave2026' })
+        .expect(201)
+    ).body.token as string;
+    const auth = { Authorization: `Bearer ${token}` };
+    const otraClienta = {
+      Authorization: `Bearer ${await login('ana@correo.com')}`,
+    };
+    const jorge = {
+      Authorization: `Bearer ${await login('jorge@anycolor.pe')}`,
+    };
+    const pedido = {
+      servicioId: CORTE,
+      estilistaId: ESTHER,
+      inicio: `${fecha}T17:00:00-05:00`,
+    };
+    await http
+      .post('/api/v1/citas/bloqueos')
+      .set(auth)
+      .send(pedido)
+      .expect(201);
+    const cita = await http
+      .post('/api/v1/citas')
+      .set(auth)
+      .send(pedido)
+      .expect(201);
+    const pago = await http
+      .post('/api/v1/pagos')
+      .set(auth)
+      .send({ citaId: cita.body.id })
+      .expect(201);
+    // antes de aprobarse no hay código
+    const pendiente = await http
+      .get(`/api/v1/pagos/${pago.body.pagoId}/recibo`)
+      .set(auth)
+      .expect(200);
+    expect(pendiente.body.codigo).toBeNull();
+    const aprobado = await http
+      .post(`/api/v1/pagos/simulado/${pago.body.pagoId}`)
+      .set(auth)
+      .send({ resultado: 'aprobado' })
+      .expect(200);
+    const codigo = aprobado.body.codigo as string;
+    expect(codigo).toMatch(/^AC-[A-HJ-NP-Z2-9]{6}$/);
+
+    // recibo: solo la dueña
+    const recibo = await http
+      .get(`/api/v1/pagos/${pago.body.pagoId}/recibo`)
+      .set(auth)
+      .expect(200);
+    expect(recibo.body).toMatchObject({
+      pagoId: pago.body.pagoId,
+      codigo,
+      monto: 40,
+      estado: 'aprobado',
+      cita: {
+        id: cita.body.id,
+        servicio: 'Corte Dama',
+        sede: 'AnyColor Surco',
+      },
+    });
+    await http
+      .get(`/api/v1/pagos/${pago.body.pagoId}/recibo`)
+      .set(otraClienta)
+      .expect(403);
+
+    const mias = await http.get('/api/v1/citas/mias').set(auth).expect(200);
+    expect(mias.body[0]).toMatchObject({
+      pagoId: pago.body.pagoId,
+      pagoCodigo: codigo,
+      atencion: null,
+    });
+
+    // caja de Surco consulta el código; el admin de San Borja no puede
+    const cajera = {
+      Authorization: `Bearer ${await login('maribel@anycolor.pe')}`,
+    };
+    const consulta = await http
+      .get(`/api/v1/ventas/atencion/${codigo}`)
+      .set(cajera)
+      .expect(200);
+    expect(consulta.body).toMatchObject({
+      cita: {
+        id: cita.body.id,
+        servicioId: CORTE,
+        estado: 'confirmada',
+        sede: 'AnyColor Surco',
+      },
+      pago: { codigo, monto: 40, estado: 'aprobado' },
+      yaAtendida: false,
+    });
+    await http.get('/api/v1/ventas/atencion/AC-ZZZZZZ').set(cajera).expect(404);
+    await http.get('/api/v1/ventas/atencion/xx').set(cajera).expect(400);
+    await http.get(`/api/v1/ventas/atencion/${codigo}`).set(jorge).expect(403);
+    await http.get(`/api/v1/ventas/atencion/${codigo}`).set(auth).expect(403);
+
+    // venta con citaId: servicio (40) + producto (55); el adelanto de 40 se descuenta
+    const venta = {
+      citaId: cita.body.id,
+      metodoPago: 'yape',
+      items: [
+        { tipo: 'servicio', servicioId: CORTE, cantidad: 1 },
+        { tipo: 'producto', productoId: SHAMPOO, cantidad: 1 },
+      ],
+    };
+    const v = await http
+      .post('/api/v1/ventas')
+      .set(cajera)
+      .send(venta)
+      .expect(201);
+    expect(v.body).toMatchObject({ total: 95, adelanto: 40, saldo: 55 });
+
+    // repetir: la cita ya fue atendida
+    const repetida = await http
+      .post('/api/v1/ventas')
+      .set(cajera)
+      .send(venta)
+      .expect(409);
+    expect(repetida.body.message).toBe('Esta cita ya fue atendida');
+    expect(
+      (await http.get(`/api/v1/ventas/atencion/${codigo}`).set(cajera)).body
+        .yaAtendida,
+    ).toBe(true);
+
+    const despues = await http.get('/api/v1/citas/mias').set(auth).expect(200);
+    expect(despues.body[0].estado).toBe('finalizada');
+    expect(despues.body[0].atencion).toMatchObject({
+      ventaId: v.body.id,
+      total: 95,
+      adelanto: 40,
+      saldo: 55,
+      metodoPago: 'yape',
+    });
+    expect(despues.body[0].atencion.items).toHaveLength(2);
+    expect(despues.body[0].atencion.items[0]).toHaveProperty('precioUnitario');
+  });
 });

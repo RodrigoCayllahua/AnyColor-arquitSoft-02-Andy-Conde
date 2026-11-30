@@ -16,6 +16,29 @@ const TRANSICIONES: Record<EstadoCita, ReadonlyArray<EstadoCita>> = {
   cancelada: [],
 };
 
+/**
+ * Pasos válidos (según la máquina de estados) para dejar una cita en "finalizada"
+ * cuando se atiende en caja. Una cita cancelada no se puede atender.
+ */
+export function pasosHastaFinalizada(desde: EstadoCita): EstadoCita[] {
+  if (desde === 'cancelada')
+    throw new ReglaNegocioError('La cita está cancelada y no se puede atender');
+  const camino: EstadoCita[] = [
+    'pendiente',
+    'confirmada',
+    'en_atencion',
+    'finalizada',
+  ];
+  const pasos = camino.slice(camino.indexOf(desde) + 1);
+  let actual: EstadoCita = desde;
+  for (const paso of pasos) {
+    if (!TRANSICIONES[actual].includes(paso))
+      throw new ReglaNegocioError(`No se puede pasar de ${actual} a ${paso}`);
+    actual = paso;
+  }
+  return pasos;
+}
+
 export interface DatosCita {
   id: string;
   sedeId: string;

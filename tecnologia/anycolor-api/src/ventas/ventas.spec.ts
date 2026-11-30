@@ -1,13 +1,23 @@
 // PRUEBAS · Caso de uso de ventas (sin base de datos: repositorio falso en memoria).
-import { ReglaNegocioError } from '../citas/dominio/errores';
+import {
+  CitaYaAtendidaError,
+  NoEncontradoError,
+  PermisoDenegadoError,
+  ReglaNegocioError,
+} from '../citas/dominio/errores';
+import { pasosHastaFinalizada } from '../citas/dominio/modelos/cita.modelo';
+import { ConsultarAtencionCasoUso } from './aplicacion/consultar-atencion.caso-uso';
 import {
   juntarItems,
   RegistrarVentaCasoUso,
 } from './aplicacion/registrar-venta.caso-uso';
-import type {
-  PedidoVenta,
-  RepositorioVentas,
-  VentaRegistrada,
+import {
+  calcularSaldo,
+  exigirCitaSinAtender,
+  type AtencionPorCodigo,
+  type PedidoVenta,
+  type RepositorioVentas,
+  type VentaRegistrada,
 } from './dominio/venta';
 
 function repoFalso() {
@@ -19,11 +29,14 @@ function repoFalso() {
         id: 'v1',
         fecha: new Date().toISOString(),
         total: 0,
+        adelanto: 0,
+        saldo: 0,
         metodoPago: p.metodoPago,
         items: [],
       };
     },
     listar: async () => [],
+    atencionPorCodigo: async () => null,
   };
   return { repo, recibidos };
 }
@@ -108,5 +121,87 @@ describe('RegistrarVentaCasoUso', () => {
     ];
     juntarItems(original);
     expect(original[0].cantidad).toBe(1);
+  });
+});
+
+describe('atención con pago adelantado', () => {
+  it('calcula el saldo: total menos adelanto, nunca negativo', () => {
+    expect(calcularSaldo(95, 40)).toBe(55);
+    expect(calcularSaldo(40, 40)).toBe(0);
+    expect(calcularSaldo(30, 40)).toBe(0);
+    expect(calcularSaldo(100.1, 0.2)).toBe(99.9);
+  });
+
+  it('una cita ya atendida responde con el error de conflicto (409)', () => {
+    expect(() => exigirCitaSinAtender(true)).toThrow(CitaYaAtendidaError);
+    expect(() => exigirCitaSinAtender(true)).toThrow(
+      'Esta cita ya fue atendida',
+    );
+    expect(() => exigirCitaSinAtender(false)).not.toThrow();
+  });
+
+  it('la cita pasa a finalizada respetando la máquina de estados', () => {
+    expect(pasosHastaFinalizada('confirmada')).toEqual([
+      'en_atencion',
+      'finalizada',
+    ]);
+    expect(pasosHastaFinalizada('en_atencion')).toEqual(['finalizada']);
+    expect(pasosHastaFinalizada('finalizada')).toEqual([]);
+    expect(() => pasosHastaFinalizada('cancelada')).toThrow(ReglaNegocioError);
+  });
+
+  describe('ConsultarAtencionCasoUso', () => {
+    const atencion: AtencionPorCodigo = {
+      cita: {
+        id: 'c1',
+        cliente: 'Ana',
+        servicio: 'Corte Dama',
+        servicioId: 's1',
+        estilista: 'Esther',
+        inicio: new Date().toISOString(),
+        estado: 'confirmada',
+        sede: 'Surco',
+        sedeId: 'sede-A',
+      },
+      pago: { codigo: 'AC-DEMO01', monto: 40, estado: 'aprobado' },
+      yaAtendida: false,
+    };
+    const caso = (devuelve: AtencionPorCodigo | null) =>
+      new ConsultarAtencionCasoUso({
+        ...repoFalso().repo,
+        atencionPorCodigo: async () => devuelve,
+      });
+
+    it('rechaza un código con formato inválido (400)', async () => {
+      await expect(
+        caso(atencion).ejecutar('hola', { rol: 'CAJERO', sedeId: 'sede-A' }),
+      ).rejects.toThrow(ReglaNegocioError);
+    });
+
+    it('código inexistente: 404', async () => {
+      await expect(
+        caso(null).ejecutar('ac-zzzzzz', { rol: 'CAJERO', sedeId: 'sede-A' }),
+      ).rejects.toThrow(NoEncontradoError);
+    });
+
+    it('el cajero de otra sede recibe 403; el de su sede y el SUPER_ADMIN, la cita', async () => {
+      await expect(
+        caso(atencion).ejecutar('AC-DEMO01', {
+          rol: 'CAJERO',
+          sedeId: 'sede-B',
+        }),
+      ).rejects.toThrow(PermisoDenegadoError);
+      const propia = await caso(atencion).ejecutar(' ac-demo01 ', {
+        rol: 'CAJERO',
+        sedeId: 'sede-A',
+      });
+      expect(propia.pago.monto).toBe(40);
+      await expect(
+        caso(atencion).ejecutar('AC-DEMO01', {
+          rol: 'SUPER_ADMIN',
+          sedeId: null,
+        }),
+      ).resolves.toBeDefined();
+    });
   });
 });
