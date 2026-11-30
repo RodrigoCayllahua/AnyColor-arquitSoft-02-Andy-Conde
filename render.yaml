@@ -47,6 +47,10 @@ services:
         value: "1000"
       - key: LIMITE_LOGIN
         value: "100"
+      - key: LIMITE_REGISTRO # toda la clase se registra desde la misma red
+        value: "300"
+      - key: LIMITE_BLOQUEOS
+        value: "300"
 
   # Redis gratis de Render (bloqueos de 5 min, caché y límite de peticiones)
   - type: keyvalue

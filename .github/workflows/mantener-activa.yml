@@ -1,0 +1,15 @@
+# El plan gratis de Render apaga la API tras 15 minutos sin uso y la primera
+# visita tarda unos 50 segundos en despertarla. Esta tarea la consulta cada 10 minutos.
+name: Mantener la API activa
+
+on:
+  schedule:
+    - cron: '*/10 * * * *'
+  workflow_dispatch:
+
+jobs:
+  despertar:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Consultar la API
+        run: curl -fsS --max-time 120 https://anycolor-api.onrender.com/api/v1/catalogo/sedes > /dev/null
