@@ -9,7 +9,7 @@ import { check, sleep } from 'k6';
 
 const BASE = __ENV.BASE || 'http://balanceador/api/v1';
 const CORTE = '44444444-1111-4111-8111-000000000001';
-const CARLA = '33333333-1111-4111-8111-000000000004';
+const ESTHER = '33333333-1111-4111-8111-000000000004';
 
 export const options = {
   stages: [
@@ -41,7 +41,7 @@ export default function () {
   check(estilistas, { 'estilistas 200': (r) => r.status === 200 });
 
   const dia = fecha(1 + Math.floor(Math.random() * 14));
-  const disp = http.get(`${BASE}/citas/disponibilidad?servicioId=${CORTE}&estilistaId=${CARLA}&fecha=${dia}`, {
+  const disp = http.get(`${BASE}/citas/disponibilidad?servicioId=${CORTE}&estilistaId=${ESTHER}&fecha=${dia}`, {
     tags: { tipo: 'disponibilidad' },
   });
   check(disp, { 'disponibilidad 200': (r) => r.status === 200 });

@@ -17,9 +17,19 @@ import { CambiarEstadoCitaCasoUso } from './cambiar-estado-cita.caso-uso';
 import { ConsultarDisponibilidadCasoUso } from './consultar-disponibilidad.caso-uso';
 import { prepararReserva } from './preparar-reserva';
 
-const manana = new Date(Date.now() + 86_400_000).toLocaleDateString('en-CA', {
-  timeZone: 'America/Lima',
-});
+// Primer día futuro (desde mañana) que cumple el filtro, en formato AAAA-MM-DD (hora de Lima)
+function proximoDia(sirve: (diaSemana: number) => boolean): string {
+  for (let d = 1; d <= 8; d++) {
+    const fecha = new Date(Date.now() + d * 86_400_000).toLocaleDateString(
+      'en-CA',
+      { timeZone: 'America/Lima' },
+    );
+    if (sirve(new Date(`${fecha}T12:00:00-05:00`).getUTCDay())) return fecha;
+  }
+  throw new Error('sin fecha');
+}
+const manana = proximoDia((d) => d !== 0); // lunes a sábado: 10:00 a 20:00
+const domingo = proximoDia((d) => d === 0); // domingo: 10:00 a 17:00
 
 function nuevaCita(
   id = 'c1',
@@ -84,11 +94,25 @@ describe('Consultar disponibilidad', () => {
       turnos.find(
         (t) => t.inicio === fechaHoraLocal(manana, h, m).toISOString(),
       )?.estado;
-    expect(turnos.length).toBe(19); // 9:00 a 18:00 cada 30 min (el servicio dura 45)
+    expect(turnos.length).toBe(19); // 10:00 a 19:00 cada 30 min (el servicio dura 45 y cierra a las 20:00)
     expect(estado(10)).toBe('ocupado');
-    expect(estado(9, 30)).toBe('ocupado'); // 9:30–10:15 se cruza con 10:00
+    expect(estado(10, 30)).toBe('ocupado'); // 10:30–11:15 se cruza con la cita de 10:00–10:45
+    expect(estado(9)).toBeUndefined(); // antes de la apertura no hay turnos
+    expect(estado(19, 30)).toBeUndefined(); // terminaría después del cierre
     expect(estado(14)).toBe('en_proceso');
     expect(estado(16)).toBe('libre');
+  });
+
+  it('el domingo se atiende de 10:00 a 17:00', async () => {
+    const uc = new ConsultarDisponibilidadCasoUso(
+      repoCitas([]),
+      catalogo,
+      new ServicioBloqueosMemoria(),
+    );
+    const { turnos } = await uc.ejecutar('srv', 'est', domingo);
+    expect(turnos.length).toBe(13); // 10:00 a 16:00 (el último termina a las 16:45)
+    expect(turnos[0].inicio).toBe(fechaHoraLocal(domingo, 10).toISOString());
+    expect(turnos[12].inicio).toBe(fechaHoraLocal(domingo, 16).toISOString());
   });
 
   it('servicio o estilista inexistente → error 404', async () => {

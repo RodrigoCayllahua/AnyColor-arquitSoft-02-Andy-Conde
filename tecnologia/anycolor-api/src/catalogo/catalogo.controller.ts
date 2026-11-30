@@ -25,7 +25,8 @@ export class CatalogoController {
   sedes() {
     return leerConCache(this.cache, 'catalogo:sedes', TTL_SEG, async () => {
       const { rows } = await this.pool.query(
-        'SELECT id, nombre, direccion FROM sedes ORDER BY nombre',
+        `SELECT id, nombre, direccion, distrito, maps_url AS "mapsUrl", telefono
+         FROM sedes ORDER BY (telefono IS NULL), nombre`,
       );
       return rows;
     });
@@ -36,7 +37,8 @@ export class CatalogoController {
   servicios() {
     return leerConCache(this.cache, 'catalogo:servicios', TTL_SEG, async () => {
       const { rows } = await this.pool.query(
-        `SELECT id, nombre, categoria, duracion_min AS "duracionMin", precio::float AS precio
+        `SELECT id, nombre, categoria, duracion_min AS "duracionMin", precio::float AS precio,
+                precio_oferta::float AS "precioOferta", destacado, descripcion
          FROM servicios WHERE activo ORDER BY categoria, nombre`,
       );
       return rows;

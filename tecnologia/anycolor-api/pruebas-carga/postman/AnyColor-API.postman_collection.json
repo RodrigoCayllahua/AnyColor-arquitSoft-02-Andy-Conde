@@ -15,7 +15,7 @@
       "event": [{ "listen": "test", "script": { "exec": [
         "pm.test('200 OK', () => pm.response.to.have.status(200));",
         "pm.test('Responde en menos de 500 ms (el p95 < 200 ms se mide con k6)', () => pm.expect(pm.response.responseTime).to.be.below(500));",
-        "pm.test('Trae los 4 servicios', () => pm.expect(pm.response.json()).to.have.lengthOf(4));"
+        "pm.test('Trae los 10 servicios', () => pm.expect(pm.response.json()).to.have.lengthOf(10));"
       ] } }],
       "request": { "method": "GET", "url": "{{base}}/catalogo/servicios" }
     },
@@ -93,13 +93,13 @@
         "pm.collectionVariables.set('tokenAdmin', pm.response.json().token);"
       ] } }],
       "request": { "method": "POST", "url": "{{base}}/auth/login", "header": [{ "key": "Content-Type", "value": "application/json" }],
-        "body": { "mode": "raw", "raw": "{ \"email\": \"admin.centro@anycolor.pe\", \"clave\": \"AnyColor2026\" }" } }
+        "body": { "mode": "raw", "raw": "{ \"email\": \"linda@anycolor.pe\", \"clave\": \"AnyColor2026\" }" } }
     },
     {
       "name": "10 EQ-04 · El admin ve solo la agenda de su sede",
       "event": [{ "listen": "test", "script": { "exec": [
         "pm.test('200 OK', () => pm.response.to.have.status(200));",
-        "pm.test('Todas las citas son de su sede', () => pm.response.json().forEach(c => pm.expect(c.sede).to.eql('AnyColor Centro')));"
+        "pm.test('Todas las citas son de su sede', () => pm.response.json().forEach(c => pm.expect(c.sede).to.eql('AnyColor Surco')));"
       ] } }],
       "request": { "method": "GET", "url": "{{base}}/citas/agenda?fecha={{fecha}}", "header": [{ "key": "Authorization", "value": "Bearer {{tokenAdmin}}" }] }
     }

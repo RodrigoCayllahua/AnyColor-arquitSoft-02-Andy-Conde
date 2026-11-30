@@ -26,7 +26,7 @@ npm install
 npm run dev                   # http://localhost:3000
 ```
 
-Usuarios de prueba (clave `AnyColor2026`): `ana@correo.com` (clienta), `admin.centro@anycolor.pe` (administrador de sede). Lista completa en `db/02-datos.sql`.
+Usuarios de prueba (clave `AnyColor2026`): `ana@correo.com` (clienta), `linda@anycolor.pe` (administradora de la sede Surco). Lista completa en `db/02-datos.sql`.
 
 ## Opción B: como en producción (3 réplicas + balanceador)
 

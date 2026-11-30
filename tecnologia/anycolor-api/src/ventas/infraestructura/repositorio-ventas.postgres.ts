@@ -75,7 +75,7 @@ export class RepositorioVentasPostgres implements RepositorioVentas {
       for (const it of ordenados) {
         if (it.tipo === 'servicio') {
           const { rows } = await client.query<FilaPrecio>(
-            'SELECT nombre, precio FROM servicios WHERE id = $1 AND activo',
+            'SELECT nombre, COALESCE(precio_oferta, precio) AS precio FROM servicios WHERE id = $1 AND activo',
             [it.servicioId],
           );
           if (!rows[0]) throw new NoEncontradoError('Un servicio no existe');

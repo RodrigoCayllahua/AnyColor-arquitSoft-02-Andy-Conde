@@ -10,7 +10,7 @@ import { Counter } from 'k6/metrics';
 const BASE = __ENV.BASE || 'http://balanceador/api/v1';
 const CLIENTAS = Number(__ENV.CLIENTAS || 300);
 const CORTE = '44444444-1111-4111-8111-000000000001';
-const CARLA = '33333333-1111-4111-8111-000000000004';
+const ESTHER = '33333333-1111-4111-8111-000000000004';
 const JSON_H = { headers: { 'Content-Type': 'application/json' } };
 
 const bloqueosOk = new Counter('bloqueos_ganados');
@@ -42,7 +42,7 @@ export function setup() {
     );
     tokens.push(r.json('token'));
   }
-  return { tokens, pedido: { servicioId: CORTE, estilistaId: CARLA, inicio: `${fecha}T10:00:00-05:00` }, fecha };
+  return { tokens, pedido: { servicioId: CORTE, estilistaId: ESTHER, inicio: `${fecha}T10:00:00-05:00` }, fecha };
 }
 
 export default function (datos) {
@@ -65,12 +65,12 @@ export function teardown(datos) {
   // Verificación final en la base de datos a través de la agenda del administrador
   const login = http.post(
     `${BASE}/auth/login`,
-    JSON.stringify({ email: 'admin.centro@anycolor.pe', clave: 'AnyColor2026' }),
+    JSON.stringify({ email: 'linda@anycolor.pe', clave: 'AnyColor2026' }),
     JSON_H,
   );
   const agenda = http.get(`${BASE}/citas/agenda?fecha=${datos.fecha}`, {
     headers: { Authorization: `Bearer ${login.json('token')}` },
   });
   const enEseHorario = agenda.json().filter((c) => c.estado !== 'cancelada').length;
-  console.log(`Citas guardadas para Carla el ${datos.fecha} a las 10:00 → ${enEseHorario} (esperado: 1)`);
+  console.log(`Citas guardadas para Esther el ${datos.fecha} a las 10:00 → ${enEseHorario} (esperado: 1)`);
 }

@@ -101,4 +101,4 @@ API y base de datos están en la misma región (Ohio) para responder más rápid
 
 ### Usuarias de prueba
 
-Clave `AnyColor2026`: `ana@correo.com`, `bea@correo.com` (clientas) y `admin.centro@anycolor.pe` (administrador de sede).
+Clave `AnyColor2026`: `ana@correo.com`, `bea@correo.com` (clientas) y `linda@anycolor.pe` (administradora de la sede Surco).

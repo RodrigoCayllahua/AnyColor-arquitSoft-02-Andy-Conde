@@ -1,3 +1,4 @@
+import { fechaHoraLocal } from './dominio/modelos/reglas-agenda';
 // =============================================================
 // PRUEBAS · Reglas del dominio y casos de uso, sin base de datos ni Redis.
 // Ejecutar: npm test
@@ -62,7 +63,11 @@ const catalogo: RepositorioCatalogo = {
   estilistaHaceServicio: async () => true,
 };
 const notificador = { citaConfirmada: jest.fn(async () => undefined) };
-const manana = new Date(Date.now() + 24 * 3600_000);
+// Mañana a las 11:00 (hora de Lima), dentro del horario del salón
+const manana = fechaHoraLocal(
+  new Date(Date.now() + 19 * 3600_000).toISOString().slice(0, 10),
+  11,
+);
 manana.setUTCMinutes(0, 0, 0);
 
 function armar() {

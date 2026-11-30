@@ -9,7 +9,10 @@ DROP TABLE IF EXISTS auditoria, venta_items, ventas, movimientos_inventario, inv
 CREATE TABLE sedes (
   id         uuid PRIMARY KEY DEFAULT gen_random_uuid(),
   nombre     text NOT NULL,
-  direccion  text
+  direccion  text,
+  distrito   text,
+  maps_url   text,
+  telefono   text
 );
 
 CREATE TABLE sillones (
@@ -37,7 +40,11 @@ CREATE TABLE servicios (
   categoria     text NOT NULL,
   duracion_min  integer NOT NULL CHECK (duracion_min > 0),
   precio        numeric(10,2) NOT NULL CHECK (precio >= 0),
-  activo        boolean NOT NULL DEFAULT true
+  activo        boolean NOT NULL DEFAULT true,
+  descripcion   text,
+  -- Precio de oferta: si existe, es el que se cobra (siempre menor al precio normal)
+  precio_oferta numeric(10,2) CHECK (precio_oferta >= 0 AND precio_oferta < precio),
+  destacado     boolean NOT NULL DEFAULT false
 );
 
 -- Qué estilista puede hacer qué servicio

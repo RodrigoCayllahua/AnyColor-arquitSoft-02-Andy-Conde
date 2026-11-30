@@ -64,6 +64,11 @@ export class VentaDto {
   @IsOptional()
   @IsUUID('4', { message: 'citaId no es válido' })
   citaId?: string;
+
+  /** Solo el SUPER_ADMIN la envía (obligatoria para él); los demás usan su sede. */
+  @IsOptional()
+  @IsUUID('4', { message: 'sedeId no es válido' })
+  sedeId?: string;
 }
 
 @ApiTags('Ventas')
@@ -77,10 +82,10 @@ export class VentasController {
 
   /** Registrar una venta de caja: descuenta el stock de la sede y devuelve el comprobante */
   @Post()
-  @Roles('CAJERO', 'ADMIN_SEDE')
+  @Roles('CAJERO', 'ADMIN_SEDE', 'SUPER_ADMIN')
   vender(@Body() dto: VentaDto, @UsuarioActual() u: UsuarioToken) {
     return this.registrar.ejecutar({
-      sedeId: sedeParaEscribir(u),
+      sedeId: sedeParaEscribir(u, dto.sedeId),
       cajeroId: u.sub,
       metodoPago: dto.metodoPago,
       citaId: dto.citaId,

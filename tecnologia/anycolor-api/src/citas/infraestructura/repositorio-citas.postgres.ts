@@ -20,7 +20,7 @@ interface FilaCita {
 }
 
 const SELECT_VISTA = `
-  SELECT c.id, c.inicio, c.fin, c.estado, s.nombre AS servicio, s.precio,
+  SELECT c.id, c.inicio, c.fin, c.estado, s.nombre AS servicio, COALESCE(s.precio_oferta, s.precio) AS precio,
          e.nombre AS estilista, u.nombre AS cliente, se.nombre AS sede,
          (SELECT p.estado FROM pagos p WHERE p.cita_id = c.id
           ORDER BY (p.estado = 'aprobado') DESC, p.creado_en DESC LIMIT 1) AS pago

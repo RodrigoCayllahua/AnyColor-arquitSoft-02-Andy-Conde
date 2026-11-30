@@ -28,7 +28,7 @@ export class RepositorioPagosPostgres implements RepositorioPagos {
       servicio: string;
       precio: string;
     }>(
-      `SELECT c.id, c.cliente_id, c.estado, s.nombre AS servicio, s.precio
+      `SELECT c.id, c.cliente_id, c.estado, s.nombre AS servicio, COALESCE(s.precio_oferta, s.precio) AS precio
        FROM citas c JOIN servicios s ON s.id = c.servicio_id WHERE c.id = $1`,
       [citaId],
     );

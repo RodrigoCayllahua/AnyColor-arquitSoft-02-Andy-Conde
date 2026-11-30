@@ -19,7 +19,7 @@ Content-Type: application/json
 ### Guarda el token automáticamente para las siguientes peticiones
 @token = {{login.response.body.token}}
 
-### 4. Horarios libres de Carla para un día (cambia la fecha por una futura)
+### 4. Horarios libres de Esther para un día (cambia la fecha por una futura)
 GET {{api}}/citas/disponibilidad?servicioId=44444444-1111-4111-8111-000000000001&estilistaId=33333333-1111-4111-8111-000000000004&fecha=2026-12-15
 
 ### 5. Bloquear 5 minutos el horario de las 10:00

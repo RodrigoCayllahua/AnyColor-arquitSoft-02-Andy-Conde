@@ -55,7 +55,7 @@ SDD (*Spec-Driven Development*, desarrollo guiado por especificaciones): antes d
 
 **Criterios de aceptación**
 
-1. **Dado** un día laborable, **cuando** se consulta, **entonces** se devuelven los turnos cada 30 minutos desde las 9:00 hasta que el servicio termine antes del cierre (19:00) con estado `libre`, `ocupado`, `en_proceso` o `pasado`.
+1. **Dado** un día laborable, **cuando** se consulta, **entonces** se devuelven los turnos cada 30 minutos desde las 10:00 hasta que el servicio termine antes del cierre (20:00 de lunes a sábado; 17:00 los domingos) con estado `libre`, `ocupado`, `en_proceso` o `pasado`.
 2. **Dado** una cita confirmada a las 9:30 de 60 minutos, **cuando** se consulta, **entonces** los turnos de 9:30 y 10:00 aparecen como `ocupado`.
 3. **Dado** que otra clienta tiene bloqueado un horario, **cuando** se consulta, **entonces** ese turno aparece `en_proceso`.
 4. **Dado** un servicio o estilista que no existe, **entonces** se responde 404.

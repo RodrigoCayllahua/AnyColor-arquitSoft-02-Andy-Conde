@@ -11,8 +11,7 @@ import { RangoHorario } from '../dominio/modelos/rango-horario';
 import {
   claveBloqueo,
   fechaHoraLocal,
-  HORA_APERTURA,
-  HORA_CIERRE,
+  horarioDelDia,
   INTERVALO_TURNOS_MIN,
 } from '../dominio/modelos/reglas-agenda';
 
@@ -31,9 +30,10 @@ export class ConsultarDisponibilidadCasoUso {
     if (!servicio || !estilista)
       throw new NoEncontradoError('Servicio o estilista no encontrado');
 
+    const horario = horarioDelDia(fecha);
     const dia = RangoHorario.crear(
-      fechaHoraLocal(fecha, HORA_APERTURA),
-      fechaHoraLocal(fecha, HORA_CIERRE),
+      fechaHoraLocal(fecha, horario.apertura),
+      fechaHoraLocal(fecha, horario.cierre),
     );
     const citasDelDia = await this.citas.buscarSolapadas(
       { estilistaId: estilista.id, sillonId: estilista.sillonId },

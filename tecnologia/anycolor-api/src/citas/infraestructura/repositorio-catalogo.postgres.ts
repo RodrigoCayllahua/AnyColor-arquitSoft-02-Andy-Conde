@@ -13,7 +13,7 @@ export class RepositorioCatalogoPostgres implements RepositorioCatalogo {
 
   async obtenerServicio(id: string): Promise<Servicio | null> {
     const { rows } = await this.pool.query(
-      'SELECT id, nombre, duracion_min, precio FROM servicios WHERE id = $1 AND activo',
+      'SELECT id, nombre, duracion_min, COALESCE(precio_oferta, precio) AS precio FROM servicios WHERE id = $1 AND activo',
       [id],
     );
     const f = rows[0];

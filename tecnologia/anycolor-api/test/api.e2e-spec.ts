@@ -26,7 +26,7 @@ async function limpiarContadores(redis: Redis) {
 }
 
 const CORTE = '44444444-1111-4111-8111-000000000001';
-const CARLA = '33333333-1111-4111-8111-000000000004';
+const ESTHER = '33333333-1111-4111-8111-000000000004';
 const CLAVE = 'AnyColor2026';
 const dentroDe = (dias: number) =>
   new Date(Date.now() + dias * 86_400_000).toLocaleDateString('en-CA', {
@@ -84,10 +84,35 @@ describe('API AnyColor (e2e)', () => {
 
   it('catálogo y disponibilidad responden con datos', async () => {
     const servicios = await http.get('/api/v1/catalogo/servicios').expect(200);
-    expect(servicios.body).toHaveLength(4);
+    expect(servicios.body).toHaveLength(10);
+    const balayage = (
+      servicios.body as {
+        nombre: string;
+        precio: number;
+        precioOferta: number | null;
+        destacado: boolean;
+      }[]
+    ).find((x) => x.nombre === 'Balayage color Miel')!;
+    expect(balayage).toMatchObject({
+      precio: 250,
+      precioOferta: 220,
+      destacado: true,
+    });
+    const sedes = await http.get('/api/v1/catalogo/sedes').expect(200);
+    expect(sedes.body).toHaveLength(3);
+    expect(sedes.body[0]).toMatchObject({
+      nombre: 'AnyColor Miraflores',
+      distrito: 'Miraflores',
+    });
+    expect(
+      sedes.body.find((x: { nombre: string }) => x.nombre === 'AnyColor Surco'),
+    ).toMatchObject({
+      telefono: '991 441 340',
+      mapsUrl: expect.stringContaining('maps.app.goo.gl'),
+    });
     const disp = await http
       .get(
-        `/api/v1/citas/disponibilidad?servicioId=${CORTE}&estilistaId=${CARLA}&fecha=${fecha}`,
+        `/api/v1/citas/disponibilidad?servicioId=${CORTE}&estilistaId=${ESTHER}&fecha=${fecha}`,
       )
       .expect(200);
     expect(disp.body.turnos.length).toBeGreaterThan(10);
@@ -105,7 +130,7 @@ describe('API AnyColor (e2e)', () => {
     }
     const pedido = {
       servicioId: CORTE,
-      estilistaId: CARLA,
+      estilistaId: ESTHER,
       inicio: `${fecha}T10:00:00-05:00`,
     };
     const respuestas = await Promise.all(
@@ -138,7 +163,7 @@ describe('API AnyColor (e2e)', () => {
   it('EQ-05 · guardia final: PostgreSQL rechaza una cita cruzada aunque no haya bloqueo (EXCLUDE)', async () => {
     const { rows } = await pool.query(
       `SELECT * FROM citas WHERE estilista_id = $1 AND estado <> 'cancelada' ORDER BY creado_en DESC LIMIT 1`,
-      [CARLA],
+      [ESTHER],
     );
     const c = rows[0];
     await expect(
@@ -159,22 +184,22 @@ describe('API AnyColor (e2e)', () => {
   });
 
   it('el personal ve la agenda de su sede y cambia los estados', async () => {
-    const admin = await login('admin.centro@anycolor.pe');
+    const admin = await login('linda@anycolor.pe');
     const agenda = await http
       .get(`/api/v1/citas/agenda?fecha=${fecha}`)
       .set('Authorization', `Bearer ${admin}`)
       .expect(200);
     expect(agenda.body.length).toBeGreaterThanOrEqual(1);
-    const carla = await login('carla@anycolor.pe');
+    const esther = await login('esther@anycolor.pe');
     const id = agenda.body[0].id as string;
     await http
       .patch(`/api/v1/citas/${id}/estado`)
-      .set('Authorization', `Bearer ${carla}`)
+      .set('Authorization', `Bearer ${esther}`)
       .send({ accion: 'finalizar' })
       .expect(400);
     const r = await http
       .patch(`/api/v1/citas/${id}/estado`)
-      .set('Authorization', `Bearer ${carla}`)
+      .set('Authorization', `Bearer ${esther}`)
       .send({ accion: 'iniciar' })
       .expect(200);
     expect(r.body.estado).toBe('en_atencion');
@@ -242,7 +267,7 @@ describe('API AnyColor (e2e)', () => {
     // fecha imposible → 400
     await http
       .get(
-        `/api/v1/citas/disponibilidad?servicioId=${CORTE}&estilistaId=${CARLA}&fecha=2026-13-45`,
+        `/api/v1/citas/disponibilidad?servicioId=${CORTE}&estilistaId=${ESTHER}&fecha=2026-13-45`,
       )
       .expect(400);
   });
@@ -309,7 +334,7 @@ describe('API AnyColor (e2e)', () => {
     ).body.token as string;
     const pedido = {
       servicioId: CORTE,
-      estilistaId: CARLA,
+      estilistaId: ESTHER,
       inicio: `${fecha}T16:00:00-05:00`,
     };
     const auth = { Authorization: `Bearer ${token}` };
@@ -337,7 +362,7 @@ describe('API AnyColor (e2e)', () => {
       .set(auth)
       .send({ citaId: cita.body.id })
       .expect(201);
-    expect(pago.body.monto).toBe(35);
+    expect(pago.body.monto).toBe(40);
     expect(pago.body.urlPago).toContain('/pago/simulado?pagoId=');
 
     const aprobado = await http
@@ -371,7 +396,7 @@ describe('API AnyColor (e2e)', () => {
     };
 
     it('el cajero vende 2 productos y baja el stock; sin stock → 409; la clienta no puede vender', async () => {
-      const cajero = await login('cajero.centro@anycolor.pe');
+      const cajero = await login('maribel@anycolor.pe');
       const auth = { Authorization: `Bearer ${cajero}` };
       const antes = await stockDe(cajero, SHAMPOO);
 
@@ -386,7 +411,7 @@ describe('API AnyColor (e2e)', () => {
           ],
         })
         .expect(201);
-      expect(venta.body.total).toBe(88); // 2 x 38 + 12, con precios del servidor
+      expect(venta.body.total).toBe(158); // 2 x 55 + 48, con precios del servidor
       expect(venta.body.items).toHaveLength(2);
       expect(await stockDe(cajero, SHAMPOO)).toBe(antes - 2);
 
@@ -415,8 +440,48 @@ describe('API AnyColor (e2e)', () => {
         .expect(403);
     });
 
+    it('la super admin vende indicando la sede (sin sedeId → 400)', async () => {
+      const anita = await login('anita@anycolor.pe');
+      const auth = { Authorization: `Bearer ${anita}` };
+      const items = [{ tipo: 'producto', productoId: ESMALTE, cantidad: 1 }];
+      await http
+        .post('/api/v1/ventas')
+        .set(auth)
+        .send({ metodoPago: 'tarjeta', items })
+        .expect(400);
+      const venta = await http
+        .post('/api/v1/ventas')
+        .set(auth)
+        .send({
+          metodoPago: 'tarjeta',
+          sedeId: '11111111-1111-4111-8111-000000000003',
+          items,
+        })
+        .expect(201);
+      expect(venta.body.total).toBe(48);
+    });
+
+    it('un servicio en oferta se cobra con el precio de oferta', async () => {
+      const cajero = await login('maribel@anycolor.pe');
+      const venta = await http
+        .post('/api/v1/ventas')
+        .set('Authorization', `Bearer ${cajero}`)
+        .send({
+          metodoPago: 'yape',
+          items: [
+            {
+              tipo: 'servicio',
+              servicioId: '44444444-1111-4111-8111-000000000004',
+              cantidad: 1,
+            },
+          ],
+        })
+        .expect(201);
+      expect(venta.body.total).toBe(220);
+    });
+
     it('el dashboard responde con los números del día', async () => {
-      const admin = await login('admin.centro@anycolor.pe');
+      const admin = await login('linda@anycolor.pe');
       const r = await http
         .get('/api/v1/reportes/resumen')
         .set('Authorization', `Bearer ${admin}`)
@@ -427,7 +492,7 @@ describe('API AnyColor (e2e)', () => {
     });
 
     it('la auditoría registra la venta', async () => {
-      const admin = await login('admin.centro@anycolor.pe');
+      const admin = await login('linda@anycolor.pe');
       const r = await http
         .get('/api/v1/auditoria')
         .set('Authorization', `Bearer ${admin}`)
