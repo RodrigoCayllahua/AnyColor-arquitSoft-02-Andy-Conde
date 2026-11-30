@@ -161,3 +161,23 @@ END $$;
 -- Bitácora inicial (las ventas de ejemplo no pasan por la API, así que se anota una entrada de arranque)
 INSERT INTO auditoria (sede_id, usuario_id, accion, entidad, entidad_id, detalle) VALUES
   ('11111111-1111-4111-8111-000000000001', '33333333-1111-4111-8111-000000000002', 'inventario.movimiento', 'producto', '55555555-1111-4111-8111-000000000001', '{"cantidad": 40, "motivo": "Stock inicial"}');
+
+-- Contenido de la página web: textos iniciales y galería con los archivos estáticos de la web.
+-- No se cargan testimonios: los registra la dueña desde el panel.
+INSERT INTO contenido_sitio (clave, valor) VALUES
+  ('hero_titulo', 'Tu mejor versión, en manos expertas'),
+  ('hero_subtitulo', 'Color, mechas, uñas y peinados en Santiago de Surco. Reserva tu cita en línea y elige la hora que te acomode.'),
+  ('mensaje_presentacion', 'En AnyColor cuidamos cada detalle para que salgas sintiéndote como tú misma, pero en tu mejor día. Escuchamos lo que quieres, te asesoramos con honestidad y trabajamos con productos de calidad. Te esperamos en nuestra sede de Surco.');
+
+INSERT INTO medios (tipo, categoria, titulo, url, portada_url, mime, orden) VALUES
+  ('imagen', 'unas',     'Diseño de uñas 1',  '/resultados/unas-1.jpg',    NULL, 'image/jpeg', 1),
+  ('imagen', 'unas',     'Diseño de uñas 2',  '/resultados/unas-2.jpg',    NULL, 'image/jpeg', 2),
+  ('imagen', 'unas',     'Diseño de uñas 3',  '/resultados/unas-3.jpg',    NULL, 'image/jpeg', 3),
+  ('imagen', 'unas',     'Diseño de uñas 4',  '/resultados/unas-4.jpg',    NULL, 'image/jpeg', 4),
+  ('imagen', 'unas',     'Diseño de uñas 5',  '/resultados/unas-5.jpg',    NULL, 'image/jpeg', 5),
+  ('imagen', 'mechas',   'Mechas luminosas',  '/resultados/mechas-1.jpg',  NULL, 'image/jpeg', 6),
+  ('video',  'mechas',   'Mechas en proceso', '/resultados/mechas-2.mp4',  '/resultados/mechas-2-portada.jpg', 'video/mp4', 7),
+  ('video',  'mechas',   'Antes y después',   '/resultados/mechas-3.mp4',  '/resultados/mechas-3-portada.jpg', 'video/mp4', 8),
+  ('video',  'mechas',   'Resultado final',   '/resultados/mechas-4.mp4',  '/resultados/mechas-4-portada.jpg', 'video/mp4', 9),
+  ('video',  'peinados', 'Peinado de evento', '/resultados/peinados-1.mp4','/resultados/peinados-1-portada.jpg', 'video/mp4', 10);
+

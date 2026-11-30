@@ -31,7 +31,7 @@ export function configurarApp(app: NestExpressApplication) {
       .get<string>('URL_FRONTEND', 'http://localhost:3000')
       .split(',')
       .map((o) => o.trim()),
-    methods: ['GET', 'POST', 'PATCH'],
+    methods: ['GET', 'POST', 'PATCH', 'PUT', 'DELETE'],
     allowedHeaders: ['Content-Type', 'Authorization'],
     credentials: false, // el token viaja en la cabecera Authorization, no en cookies
     maxAge: 600,
