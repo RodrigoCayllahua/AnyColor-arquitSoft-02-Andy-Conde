@@ -2,8 +2,8 @@ import { useId } from 'react';
 import { cn } from '@/lib/cn';
 
 const base =
-  'h-10 w-full rounded-lg border bg-superficie px-3 text-sm text-texto placeholder:text-suave/70 ' +
-  'transition-colors disabled:bg-fondo';
+  'h-11 w-full rounded-xl border bg-white/5 px-3.5 text-sm text-texto placeholder:text-suave/70 ' +
+  'transition-colors focus:border-marino-600 focus:bg-white/8 disabled:opacity-60';
 
 interface Comun { etiqueta: string; error?: string; ayuda?: string }
 

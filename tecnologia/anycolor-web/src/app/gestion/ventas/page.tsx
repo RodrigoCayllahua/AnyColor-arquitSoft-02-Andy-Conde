@@ -1,8 +1,9 @@
 'use client';
 // Caja: arma el carrito con productos de la sede y servicios, cobra y muestra el recibo.
-import { Banknote, CreditCard, Minus, Plus, Receipt, Search, ShoppingCart, Smartphone, Trash2 } from 'lucide-react';
+import { Banknote, CreditCard, Minus, Plus, QrCode, Receipt, Search, ShoppingCart, Smartphone, Trash2, X } from 'lucide-react';
 import { useCallback, useEffect, useMemo, useState } from 'react';
 import { useGestion } from '@/components/gestion/contexto';
+import { AtenderCita } from '@/components/gestion/atender-cita';
 import { AvisoError, EncabezadoPagina } from '@/components/gestion/encabezado-pagina';
 import { Button } from '@/components/ui/button';
 import { Card, CardHeader } from '@/components/ui/card';
@@ -13,7 +14,7 @@ import { Skeleton } from '@/components/ui/skeleton';
 import { useToast } from '@/components/ui/toast';
 import {
   api, fechaHora, hoyEnLima, soles,
-  type ItemInventario, type ItemNuevaVenta, type MetodoPago, type Servicio, type Venta, type VentaDelDia,
+  type AtencionPorCodigo, type ItemInventario, type ItemNuevaVenta, type MetodoPago, type Servicio, type Venta, type VentaDelDia,
 } from '@/lib/api';
 import { cn } from '@/lib/cn';
 
@@ -25,6 +26,8 @@ interface LineaCarrito {
   precio: number;
   cantidad: number;
   maximo: number;
+  /** Servicio de la cita con pago adelantado: se quita soltando la cita. */
+  deCita?: boolean;
 }
 
 const METODOS: { valor: MetodoPago; texto: string; icono: typeof Banknote }[] = [
@@ -46,6 +49,8 @@ export default function Ventas() {
   const [metodo, setMetodo] = useState<MetodoPago>('efectivo');
   const [cobrando, setCobrando] = useState(false);
   const [recibo, setRecibo] = useState<Venta | null>(null);
+  const [escaneando, setEscaneando] = useState(false);
+  const [atencion, setAtencion] = useState<AtencionPorCodigo | null>(null);
 
   const cargarVentas = useCallback(() => {
     api.ventas(hoyEnLima()).then(setVentas).catch(() => setVentas([]));
@@ -61,6 +66,8 @@ export default function Ventas() {
   useEffect(cargarInventario, [cargarInventario]);
 
   const total = carrito.reduce((t, l) => t + l.precio * l.cantidad, 0);
+  const adelanto = atencion ? Math.min(total, Number(atencion.pago.monto)) : 0;
+  const saldo = Math.max(0, total - adelanto);
   const texto = busqueda.trim().toLowerCase();
   const listaProductos = useMemo(
     () => (productos ?? []).filter((p) => p.nombre.toLowerCase().includes(texto) || p.categoria.toLowerCase().includes(texto)),
@@ -84,6 +91,21 @@ export default function Ventas() {
       .map((l) => (l.clave === clave ? { ...l, cantidad: Math.min(l.maximo, l.cantidad + delta) } : l))
       .filter((l) => l.cantidad > 0));
 
+  /** Precarga el servicio de la cita en el carrito; la cajera puede sumar servicios o productos extra. */
+  function cargarCita(a: AtencionPorCodigo) {
+    const servicio = (servicios ?? []).find((s) => s.id === a.cita.servicioId);
+    setAtencion(a);
+    setCarrito((c) => [
+      { clave: 'servicio:' + a.cita.servicioId, tipo: 'servicio', id: a.cita.servicioId, nombre: a.cita.servicio, precio: servicio?.precio ?? Number(a.pago.monto), cantidad: 1, maximo: 1, deCita: true },
+      ...c.filter((l) => l.clave !== 'servicio:' + a.cita.servicioId),
+    ]);
+    setEscaneando(false);
+  }
+  function soltarCita() {
+    setCarrito((c) => c.filter((l) => !l.deCita));
+    setAtencion(null);
+  }
+
   async function cobrar() {
     setCobrando(true);
     setError('');
@@ -92,12 +114,15 @@ export default function Ventas() {
         ? { tipo: 'producto', productoId: l.id, cantidad: l.cantidad }
         : { tipo: 'servicio', servicioId: l.id, cantidad: l.cantidad });
     try {
-      setRecibo(await api.vender(items, metodo, undefined, esSuper ? sedeId : undefined));
+      const venta = await api.vender(items, metodo, atencion?.cita.id, esSuper ? (atencion?.cita.sedeId ?? sedeId) : undefined);
+      setRecibo({ ...venta, adelanto: venta.adelanto ?? adelanto, saldo: venta.saldo ?? saldo });
       setCarrito([]);
+      setAtencion(null);
       cargarVentas();
       cargarInventario();
     } catch (e) {
       toast((e as Error).message, 'error');
+      if ((e as { estado?: number }).estado === 409) soltarCita();
     } finally {
       setCobrando(false);
     }
@@ -114,6 +139,9 @@ export default function Ventas() {
   return (
     <>
       <EncabezadoPagina titulo="Ventas" descripcion={esSuper && !sedeId ? 'Elige una sede en el encabezado para cobrar' : 'Caja de la sede'} />
+      <div className="mb-4">
+        <Button variante="secundario" onClick={() => setEscaneando(true)}><QrCode className="size-4" aria-hidden />Atender cita con código</Button>
+      </div>
       {error && <AvisoError texto={error} />}
 
       <div className="grid gap-4 lg:grid-cols-[1fr_22rem]">
@@ -126,7 +154,7 @@ export default function Ventas() {
                   role="tab"
                   aria-selected={pestana === p}
                   onClick={() => setPestana(p)}
-                  className={cn('rounded-md px-3 py-1.5 text-sm font-semibold capitalize', pestana === p ? 'bg-superficie text-marino-700 shadow-tarjeta' : 'text-suave')}
+                  className={cn('rounded-lg px-3 py-1.5 text-sm font-semibold capitalize', pestana === p ? 'bg-white/12 text-marino-800 shadow-tarjeta' : 'text-suave')}
                 >
                   {p}
                 </button>
@@ -160,7 +188,7 @@ export default function Ventas() {
                       >
                         <span>
                           <span className="block font-medium">{p.nombre}</span>
-                          <span className={cn('text-xs', p.bajo ? 'font-semibold text-carmesi-700' : 'text-suave')}>
+                          <span className={cn('text-xs', p.bajo ? 'font-semibold text-rosa' : 'text-suave')}>
                             {p.stock <= 0 ? 'Sin stock' : `Stock: ${p.stock}`}
                           </span>
                         </span>
@@ -194,7 +222,14 @@ export default function Ventas() {
         </Card>
 
         <Card className="flex flex-col lg:sticky lg:top-20 lg:self-start">
-          <CardHeader titulo="Carrito" accion={carrito.length > 0 && <button className="text-xs text-suave underline" onClick={() => setCarrito([])}>Vaciar</button>} />
+          <CardHeader titulo="Carrito" accion={carrito.length > 0 && <button className="text-xs text-suave underline" onClick={() => { setCarrito([]); setAtencion(null); }}>Vaciar</button>} />
+          {atencion && (
+            <div className="mx-4 mt-3 flex items-start gap-2 rounded-xl bg-carmesi-50 p-3 text-xs">
+              <QrCode className="mt-0.5 size-4 shrink-0 text-marino-700" aria-hidden />
+              <p className="min-w-0 flex-1"><span className="block font-semibold text-texto">Cita de {atencion.cita.cliente}</span><span className="text-suave">Adelanto pagado en línea: {soles(Number(atencion.pago.monto))}</span></p>
+              <button type="button" onClick={soltarCita} aria-label="Soltar la cita" className="rounded-md p-0.5 text-suave hover:text-texto"><X className="size-4" aria-hidden /></button>
+            </div>
+          )}
           {carrito.length === 0 ? (
             <EmptyState icono={ShoppingCart} titulo="El carrito está vacío" texto="Toca un producto o servicio para agregarlo." />
           ) : (
@@ -206,7 +241,7 @@ export default function Ventas() {
                     <p className="text-xs tabular-nums text-suave">{soles(l.precio)} c/u</p>
                   </div>
                   <div className="flex items-center gap-1">
-                    <button aria-label={`Quitar uno de ${l.nombre}`} className="rounded-md border border-borde p-1 hover:bg-fondo" onClick={() => cambiarCantidad(l.clave, -1)}>
+                    <button aria-label={`Quitar uno de ${l.nombre}`} className="rounded-md border border-borde p-1 hover:bg-fondo" onClick={() => (l.deCita ? soltarCita() : cambiarCantidad(l.clave, -1))}>
                       {l.cantidad === 1 ? <Trash2 className="size-3.5" aria-hidden /> : <Minus className="size-3.5" aria-hidden />}
                     </button>
                     <span className="w-6 text-center font-semibold tabular-nums">{l.cantidad}</span>
@@ -241,7 +276,13 @@ export default function Ventas() {
               <span className="text-sm text-suave">Total</span>
               <span className="text-2xl font-semibold tabular-nums text-marino-800">{soles(total)}</span>
             </div>
-            <Button variante="primario" tamano="lg" className="mt-3 w-full" disabled={carrito.length === 0 || (esSuper && !sedeId)} cargando={cobrando} onClick={cobrar}>Cobrar</Button>
+            {atencion && (
+              <dl className="mt-2 space-y-1 text-sm">
+                <div className="flex justify-between"><dt className="text-suave">Adelanto</dt><dd className="tabular-nums text-ok-700">− {soles(adelanto)}</dd></div>
+                <div className="flex justify-between font-semibold"><dt>Saldo a cobrar</dt><dd className="tabular-nums">{soles(saldo)}</dd></div>
+              </dl>
+            )}
+            <Button variante="primario" tamano="lg" className="mt-4 w-full" disabled={carrito.length === 0 || (esSuper && !sedeId)} cargando={cobrando} onClick={cobrar}>Cobrar</Button>
           </div>
         </Card>
       </div>
@@ -254,6 +295,8 @@ export default function Ventas() {
           <DataTable columnas={columnas} filas={ventas} clave={(v) => v.id} />
         )}
       </Card>
+
+      <AtenderCita abierto={escaneando} onCerrar={() => setEscaneando(false)} onConfirmar={cargarCita} />
 
       <Dialog abierto={!!recibo} onCerrar={() => setRecibo(null)} titulo="Recibo de venta">
         {recibo && (
@@ -268,6 +311,12 @@ export default function Ventas() {
               ))}
             </ul>
             <p className="mt-3 flex justify-between text-base font-semibold"><span>Total</span><span className="tabular-nums">{soles(recibo.total)}</span></p>
+            {!!recibo.adelanto && recibo.adelanto > 0 && (
+              <>
+                <p className="mt-1 flex justify-between text-suave"><span>Adelanto pagado en línea</span><span className="tabular-nums text-ok-700">− {soles(recibo.adelanto)}</span></p>
+                <p className="mt-1 flex justify-between text-base font-semibold"><span>Saldo cobrado</span><span className="tabular-nums">{soles(recibo.saldo ?? Math.max(0, recibo.total - recibo.adelanto))}</span></p>
+              </>
+            )}
             <p className="mt-1 text-suave">Pagó con {recibo.metodoPago}</p>
             <Button variante="marino" className="mt-5 w-full" onClick={() => setRecibo(null)}>Listo</Button>
           </div>

@@ -15,10 +15,25 @@ export interface Servicio {
 }
 export interface Estilista { id: string; nombre: string; sede: string }
 export interface Turno { inicio: string; fin: string; estado: 'libre' | 'ocupado' | 'en_proceso' | 'pasado' }
+/** Lo que se le atendió a la clienta (viene con la cita cuando ya se cobró en caja). */
+export interface AtencionCita {
+  ventaId: string; fecha: string; items: ItemVenta[]; total: number; adelanto: number; saldo: number; metodoPago: MetodoPago;
+}
 export interface CitaVista {
   id: string; inicio: string; fin: string; estado: string;
   servicio: string; precio: number; estilista: string; cliente: string; sede: string;
   pago?: EstadoPago | null;
+  /** Solo en /citas/mias: datos del pago adelantado y de la atención, si existen. */
+  pagoId?: string | null; pagoCodigo?: string | null; atencion?: AtencionCita | null;
+}
+export interface ReciboPago {
+  pagoId: string; codigo: string; monto: number; fecha: string; estado: string;
+  cita: { id: string; servicio: string; estilista: string; sede: string; inicio: string };
+}
+export interface AtencionPorCodigo {
+  cita: { id: string; cliente: string; servicio: string; servicioId: string; estilista: string; inicio: string; estado: string; sede: string; sedeId: string };
+  pago: { codigo: string; monto: number; estado: string };
+  yaAtendida: boolean;
 }
 export type EstadoPago = 'pendiente' | 'aprobado' | 'rechazado';
 export interface InfoPago { pagoId: string; citaId: string; monto: number; estado: EstadoPago }
@@ -40,7 +55,7 @@ export type ItemNuevaVenta =
   | { tipo: 'producto'; productoId: string; cantidad: number }
   | { tipo: 'servicio'; servicioId: string; cantidad: number };
 export interface ItemVenta { descripcion: string; cantidad: number; precioUnitario: number; subtotal: number }
-export interface Venta { id: string; fecha: string; total: number; metodoPago: MetodoPago; items: ItemVenta[] }
+export interface Venta { id: string; fecha: string; total: number; metodoPago: MetodoPago; items: ItemVenta[]; adelanto?: number; saldo?: number }
 export interface VentaDelDia extends Venta { cajero: string; sede: string }
 export type EstadoCita = 'pendiente' | 'confirmada' | 'en_atencion' | 'finalizada' | 'cancelada';
 export interface ResumenGestion {
@@ -129,6 +144,8 @@ export const api = {
     pedir<{ pagoId: string; urlPago: string; monto: number; proveedor: 'simulado' | 'mercadopago' }>('POST', '/pagos', { citaId }),
   verificarPago: (pagoId: string, idPagoProveedor?: string) =>
     pedir<InfoPago>('POST', '/pagos/verificar', { pagoId, idPagoProveedor }),
+  recibo: (pagoId: string) => pedir<ReciboPago>('GET', `/pagos/${encodeURIComponent(pagoId)}/recibo`),
+  atencionPorCodigo: (codigo: string) => pedir<AtencionPorCodigo>('GET', `/ventas/atencion/${encodeURIComponent(codigo.trim())}`),
   simularPago: (pagoId: string, resultado: 'aprobado' | 'rechazado') =>
     pedir<InfoPago>('POST', `/pagos/simulado/${encodeURIComponent(pagoId)}`, { resultado }),
 

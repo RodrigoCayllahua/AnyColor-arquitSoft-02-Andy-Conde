@@ -5,11 +5,11 @@ type Variante = 'primario' | 'marino' | 'secundario' | 'fantasma' | 'peligro';
 type Tamano = 'sm' | 'md' | 'lg';
 
 const variantes: Record<Variante, string> = {
-  primario: 'bg-carmesi-600 text-white hover:bg-carmesi-700',
-  marino: 'bg-tinta text-white hover:bg-tinta-2',
-  secundario: 'border border-borde bg-superficie text-texto hover:bg-fondo',
+  primario: 'boton-brillo bg-boton text-sobre-boton hover:bg-white',
+  marino: 'border border-borde bg-tinta text-texto hover:bg-tinta-2',
+  secundario: 'border border-white/20 bg-white/5 text-texto backdrop-blur-md hover:bg-white/12',
   fantasma: 'text-texto hover:bg-marino-50',
-  peligro: 'bg-error-50 text-error-700 hover:brightness-95',
+  peligro: 'bg-error-50 text-error-700 hover:brightness-125',
 };
 const tamanos: Record<Tamano, string> = {
   sm: 'h-8 px-3 text-sm',
@@ -26,7 +26,7 @@ interface Props extends React.ButtonHTMLAttributes<HTMLButtonElement> {
 /** Clases de botón, para reutilizarlas en enlaces. */
 export function estiloBoton(variante: Variante = 'primario', tamano: Tamano = 'md', extra?: string) {
   return cn(
-    'presiona inline-flex items-center justify-center gap-2 rounded-lg font-semibold',
+    'presiona inline-flex items-center justify-center gap-2 rounded-full font-semibold',
     'disabled:cursor-not-allowed disabled:opacity-50 disabled:active:scale-100',
     variantes[variante], tamanos[tamano], extra,
   );

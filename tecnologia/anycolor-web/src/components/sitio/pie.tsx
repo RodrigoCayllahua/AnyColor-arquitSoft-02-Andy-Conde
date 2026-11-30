@@ -8,7 +8,7 @@ export function Pie() {
   const sedes = useSedes();
   const principal = sedes?.find((s) => s.principal);
   return (
-    <footer className="mt-10 border-t border-borde bg-white pb-24 md:pb-0">
+    <footer className="mt-10 border-t border-borde bg-[#040a18]/50 pb-24 md:pb-0">
       <div className="mx-auto grid max-w-6xl gap-8 px-4 py-10 sm:px-6 md:grid-cols-[1.3fr_1fr_1fr]">
         <div>
           <Marca />

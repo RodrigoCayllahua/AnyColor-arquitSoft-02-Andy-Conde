@@ -10,6 +10,8 @@ import { ahorro, enOferta, Precio } from '@/components/sitio/precio';
 import { EstadoHorario } from '@/components/sitio/seccion-sedes';
 import { ServiciosEstrella } from '@/components/sitio/servicios-estrella';
 import { Acordeon } from '@/components/ui/acordeon';
+import { FocoLuz, EsferaPuntos, AnillosLuz } from '@/components/sitio/formas';
+import { HeroFigura } from '@/components/sitio/hero-figura';
 import { estiloBoton } from '@/components/ui/button';
 import { Card } from '@/components/ui/card';
 import { EmptyState } from '@/components/ui/empty-state';
@@ -26,50 +28,49 @@ const PASOS = [
   { icono: CalendarCheck, titulo: 'Confirma y paga', texto: 'Guardamos tu turno 5 minutos.' },
 ];
 
-function Seccion({ id, titulo, texto, children, oscura }: {
-  id: string; titulo: string; texto?: string; children: React.ReactNode; oscura?: boolean;
+const ETIQUETAS: Record<string, string> = {
+  destacados: 'Servicios', resultados: 'Resultados', 'como-funciona': 'Cómo funciona', ofertas: 'Ofertas', resenas: 'Reseñas', contacto: 'Sedes y contacto',
+};
+
+function Seccion({ id, numero, titulo, texto, children, decorado }: {
+  id: string; numero: string; titulo: string; texto?: string; children: React.ReactNode; decorado?: React.ReactNode;
 }) {
   return (
-    <section id={id} className={`scroll-mt-20 py-14 sm:py-20 ${oscura ? 'tema-glass fondo-glass' : ''}`}>
-      <div className="mx-auto max-w-6xl px-4 sm:px-6">
+    <section id={id} className="relative scroll-mt-20 overflow-x-clip py-14 sm:py-24">
+      {decorado}
+      <div className="relative mx-auto max-w-6xl px-4 sm:px-6">
         <Reveal>
-          <h2 className="font-serif text-3xl font-semibold tracking-tight sm:text-5xl">{titulo}</h2>
-          {texto && <p className={`mt-3 max-w-xl text-base text-suave`}>{texto}</p>}
+          <p className="text-xs font-semibold uppercase tracking-[0.22em] text-marino-700">{numero} — {ETIQUETAS[id]}</p>
+          <h2 className="display mt-3 font-serif text-4xl sm:text-6xl">{titulo}</h2>
+          {texto && <p className="mt-4 max-w-xl text-base text-suave sm:text-lg">{texto}</p>}
         </Reveal>
-        <div className="mt-8">{children}</div>
+        <div className="mt-9 sm:mt-12">{children}</div>
       </div>
     </section>
   );
 }
 
-function Hero({ titulo, subtitulo }: { titulo: string; subtitulo: string }) {
+function Hero({ titulo, subtitulo, hayModelo }: { titulo: string; subtitulo: string; hayModelo: boolean }) {
   return (
-    <section className="relative overflow-hidden border-b border-borde bg-white">
-      <div aria-hidden className="absolute -right-24 -top-24 size-[28rem] rounded-full bg-carmesi-600/10 blur-3xl" />
-      <div className="relative mx-auto grid max-w-6xl items-center gap-10 px-4 pb-14 pt-10 sm:px-6 md:grid-cols-[1.15fr_1fr] md:pb-24 md:pt-20">
+    <section className="relative overflow-hidden">
+      <FocoLuz className="left-[30%] top-0 h-[85%] w-[80%] md:left-[40%]" />
+      <div className="relative mx-auto grid max-w-6xl items-center gap-10 px-4 pb-16 pt-10 sm:px-6 md:min-h-[calc(100svh-4rem)] md:grid-cols-[1.15fr_0.85fr] md:py-16">
         <div>
-          <p className="inline-flex items-center gap-2 rounded-full border border-borde px-3 py-1 text-xs font-semibold tracking-wide text-suave">
-            <span className="size-1.5 rounded-full bg-carmesi-600" aria-hidden />Surco · San Borja · Miraflores
+          <p className="vidrio inline-flex items-center gap-2 rounded-full px-3.5 py-1.5 text-xs font-medium tracking-wide text-suave">
+            <span className="size-1.5 rounded-full bg-marino-600 shadow-[0_0_10px_#7aa7ff]" aria-hidden />Surco · San Borja · Miraflores
           </p>
-          <h1 className="mt-5 font-serif text-[2.6rem] font-semibold leading-[1.02] tracking-tight sm:text-6xl lg:text-7xl">{titulo}</h1>
-          <p className="mt-5 max-w-lg text-lg text-suave">{subtitulo}</p>
-          <div className="mt-8 flex flex-wrap gap-3">
-            <Link href="/reservar" className={estiloBoton('primario', 'lg', 'shadow-[0_10px_30px_rgb(220_50_74/0.35)]')}>Reservar cita</Link>
-            <Link href="/#resultados" className={estiloBoton('secundario', 'lg')}>Ver resultados</Link>
+          <h1 className="display mt-6 font-serif text-[2.9rem] sm:text-7xl lg:text-[5.4rem]">{titulo}</h1>
+          <p className="mt-6 max-w-lg text-base text-suave sm:text-lg">{subtitulo}</p>
+          <div className="mt-9 flex flex-wrap gap-3">
+            <Link href="/reservar" className={estiloBoton('primario', 'lg', 'px-8')}>Reservar cita</Link>
+            <Link href="/#resultados" className={estiloBoton('secundario', 'lg', 'px-7')}>Ver resultados</Link>
           </div>
-          <p className="mt-6 flex flex-wrap items-center gap-x-4 gap-y-1 text-sm text-suave">
+          <p className="mt-7 flex flex-wrap items-center gap-x-4 gap-y-1 text-sm text-suave">
             <span>Lun a sáb 10:00 – 20:00 · Dom 10:00 – 17:00</span>
             <EstadoHorario />
           </p>
         </div>
-
-        <div className="relative mx-auto grid w-full max-w-sm grid-cols-5 grid-rows-6 gap-3 md:max-w-none" aria-hidden>
-          {/* eslint-disable @next/next/no-img-element */}
-          <img src="/resultados/mechas-2-portada.jpg" alt="" className="col-span-3 row-span-6 aspect-[3/5] size-full rounded-t-[999px] rounded-b-3xl object-cover shadow-flota" />
-          <img src="/resultados/unas-1.jpg" alt="" className="col-span-2 row-span-3 size-full rounded-3xl object-cover shadow-flota" />
-          <img src="/resultados/peinados-1-portada.jpg" alt="" className="col-span-2 row-span-3 size-full rounded-3xl object-cover shadow-flota" />
-          <p className="absolute -left-2 bottom-8 rounded-full border border-white/20 bg-black/70 px-3.5 py-1.5 text-xs font-semibold text-white backdrop-blur-md sm:-left-6">3 sedes en Lima</p>
-        </div>
+        <HeroFigura hayModelo={hayModelo} />
       </div>
     </section>
   );
@@ -78,12 +79,12 @@ function Hero({ titulo, subtitulo }: { titulo: string; subtitulo: string }) {
 function Estrellas({ n }: { n: number }) {
   return (
     <span className="flex gap-0.5" role="img" aria-label={`${n} de 5 estrellas`}>
-      {[1, 2, 3, 4, 5].map((i) => <Star key={i} className={`size-4 ${i <= n ? 'fill-carmesi-600 text-carmesi-600' : 'text-borde'}`} aria-hidden />)}
+      {[1, 2, 3, 4, 5].map((i) => <Star key={i} className={`size-4 ${i <= n ? 'fill-aviso-700 text-aviso-700' : 'text-borde'}`} aria-hidden />)}
     </span>
   );
 }
 
-export default function Inicio() {
+export function Inicio({ hayModelo }: { hayModelo: boolean }) {
   const contenido = useContenido();
   const [servicios, setServicios] = useState<Servicio[] | null>(null);
   const [productos, setProductos] = useState<Producto[] | null>(null);
@@ -107,15 +108,15 @@ export default function Inicio() {
 
   return (
     <>
-      <Hero titulo={textos.heroTitulo} subtitulo={textos.heroSubtitulo} />
+      <Hero titulo={textos.heroTitulo} subtitulo={textos.heroSubtitulo} hayModelo={hayModelo} />
 
-      <Seccion id="destacados" titulo="Lo que más reservan" texto={textos.mensajePresentacion}>
+      <Seccion id="destacados" numero="01" titulo="Lo que más reservan" texto={textos.mensajePresentacion}>
         {servicios === null ? (
           <div className="grid grid-cols-2 gap-3 lg:grid-cols-4">{[0, 1, 2, 3].map((i) => <Skeleton key={i} className="aspect-[3/4] rounded-2xl" />)}</div>
         ) : destacados.length > 0 && <ServiciosEstrella servicios={destacados} />}
 
         <div className="mt-8">
-          <Acordeon titulo="Ver todos los servicios" resumen="Catálogo completo por categoría, con precios y duración" icono={ScissorsLineDashed} className="bg-superficie">
+          <Acordeon titulo="Ver todos los servicios" resumen="Catálogo completo por categoría, con precios y duración" icono={ScissorsLineDashed} className="">
             <div id="servicios" className="scroll-mt-24 space-y-3">
               {errorServicios && <p role="alert" className="rounded-lg bg-error-50 p-3 text-sm text-error-700">No se pudo cargar el catálogo: {errorServicios}</p>}
               {servicios === null ? <Skeleton className="h-16" /> : servicios.length === 0 ? (
@@ -158,16 +159,16 @@ export default function Inicio() {
         </div>
       </Seccion>
 
-      <Seccion id="resultados" titulo="Resultados reales" texto="Trabajos hechos en nuestras sedes. Toca cualquiera para verla en grande." oscura>
-        <GaleriaResultados medios={medios} />
+      <Seccion id="resultados" numero="02" titulo="Resultados reales" texto="Trabajos hechos en nuestras sedes. Toca cualquiera para verla en grande.">
+        <div className="vidrio rounded-[2rem] p-4 sm:p-8"><GaleriaResultados medios={medios} /></div>
       </Seccion>
 
-      <Seccion id="como-funciona" titulo="Reservar es simple">
+      <Seccion id="como-funciona" numero="03" titulo="Reservar es simple" decorado={<><AnillosLuz className="-right-32 top-4 hidden size-[26rem] md:block" /><EsferaPuntos className="absolute -right-10 top-20 hidden w-64 opacity-70 md:block" /></>}>
         <ol className="grid gap-3 md:grid-cols-3">
           {PASOS.map((p, i) => (
             <li key={p.titulo}>
               <Reveal retraso={i * 0.08} className="h-full">
-                <Card className="flex h-full items-center gap-4 p-4">
+                <Card className="vidrio-hover flex h-full items-center gap-4 p-5">
                   <span className="flex size-11 shrink-0 items-center justify-center rounded-xl bg-carmesi-50 text-carmesi-700"><p.icono className="size-5" aria-hidden /></span>
                   <div>
                     <h3 className="font-semibold"><span className="mr-1.5 font-serif text-carmesi-700">0{i + 1}</span>{p.titulo}</h3>
@@ -182,17 +183,17 @@ export default function Inicio() {
       </Seccion>
 
       {ofertas.length > 0 && (
-        <Seccion id="ofertas" titulo="Ofertas" texto="Precios rebajados por tiempo limitado.">
+        <Seccion id="ofertas" numero="04" titulo="Ofertas" texto="Precios rebajados por tiempo limitado.">
           <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
             {ofertas.map((s, i) => (
               <Reveal key={s.id} retraso={(i % 3) * 0.07} className="h-full">
                 <Link
                   href={`/reservar?servicio=${encodeURIComponent(s.id)}`}
-                  className="presiona group relative flex h-full flex-col overflow-hidden rounded-2xl border border-carmesi-100 bg-superficie p-5 shadow-tarjeta hover:border-carmesi-600/40 hover:shadow-flota"
+                  className="vidrio vidrio-hover group relative flex h-full flex-col overflow-hidden rounded-2xl p-5"
                 >
                   <span className="absolute right-0 top-0 rounded-bl-2xl bg-carmesi-600 px-3.5 py-2 text-sm font-bold text-white">−{ahorro(s)}%</span>
                   <p className="text-xs font-semibold uppercase tracking-wider text-carmesi-700">{s.categoria}</p>
-                  <h3 className="mt-2 max-w-[80%] font-serif text-xl font-semibold">{s.nombre}</h3>
+                  <h3 className="mt-2 max-w-[80%] font-serif text-xl">{s.nombre}</h3>
                   <p className="mt-1 flex items-center gap-1 text-sm text-suave"><Clock className="size-3.5" aria-hidden />{s.duracionMin} min</p>
                   <Precio servicio={s} className="mt-auto pt-5 text-2xl font-semibold text-carmesi-700" />
                   <p className="text-xs text-suave">Ahorras {soles(s.precio - (s.precioOferta ?? s.precio))}</p>
@@ -203,7 +204,7 @@ export default function Inicio() {
         </Seccion>
       )}
 
-      <Seccion id="resenas" titulo="Lo que dicen nuestras clientas">
+      <Seccion id="resenas" numero="05" titulo="Lo que dicen nuestras clientas">
         {testimonios.length > 0 ? (
           <>
             <ul className="grid gap-4 md:grid-cols-3">
@@ -232,7 +233,7 @@ export default function Inicio() {
         )}
       </Seccion>
 
-      <Seccion id="contacto" titulo="Visítanos">
+      <Seccion id="contacto" numero="06" titulo="Visítanos">
         <ContactoAcordeones />
       </Seccion>
     </>

@@ -36,7 +36,7 @@ function Pasarela() {
       <span className="flex size-11 items-center justify-center rounded-lg bg-aviso-50 text-aviso-700">
         <FlaskConical className="size-5" aria-hidden />
       </span>
-      <h1 className="mt-3 font-serif text-2xl font-semibold text-marino-800">Pasarela de prueba</h1>
+      <h1 className="mt-3 font-serif text-2xl text-marino-800">Pasarela de prueba</h1>
       <p className="mt-1 text-sm text-suave">Es un entorno de pruebas (sandbox): no se cobra dinero real. Elige el resultado que quieres simular.</p>
       {!pagoId && <p role="alert" className="mt-4 rounded-lg bg-error-50 p-3 text-sm text-error-700">Falta el identificador del pago.</p>}
       {error && <p role="alert" className="mt-4 rounded-lg bg-error-50 p-3 text-sm text-error-700">{error}</p>}

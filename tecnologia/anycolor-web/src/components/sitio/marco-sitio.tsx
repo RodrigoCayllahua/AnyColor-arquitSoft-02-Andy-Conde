@@ -4,6 +4,7 @@ import { usePathname } from 'next/navigation';
 import { BarraSuperior } from './barra-superior';
 import { BarraInferior } from './barra-inferior';
 import { Pie } from './pie';
+import { ProgresoScroll } from './progreso-scroll';
 import { BotonWhatsapp } from './whatsapp';
 
 export function MarcoSitio({ children }: { children: React.ReactNode }) {
@@ -11,6 +12,7 @@ export function MarcoSitio({ children }: { children: React.ReactNode }) {
   if (ruta === '/ingresar') return <main>{children}</main>;
   return (
     <>
+      <ProgresoScroll />
       <BarraSuperior />
       <main>{children}</main>
       <Pie />

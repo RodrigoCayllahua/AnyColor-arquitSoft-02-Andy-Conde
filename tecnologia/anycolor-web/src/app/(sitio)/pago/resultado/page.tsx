@@ -40,7 +40,7 @@ function Resultado() {
           <span className={`mx-auto flex size-14 items-center justify-center rounded-full ${vista.color}`}>
             <vista.Icono className="size-7" aria-hidden />
           </span>
-          <h1 className="mt-4 font-serif text-2xl font-semibold text-marino-800">{vista.titulo}</h1>
+          <h1 className="mt-4 font-serif text-2xl text-marino-800">{vista.titulo}</h1>
           <p className="mt-2 text-sm text-suave">{vista.texto}</p>
         </>
       ) : (

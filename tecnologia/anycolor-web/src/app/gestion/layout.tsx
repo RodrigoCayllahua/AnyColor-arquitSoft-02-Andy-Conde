@@ -8,6 +8,7 @@ import { useEffect, useMemo, useState } from 'react';
 import { GestionContexto } from '@/components/gestion/contexto';
 import { MODULOS, NOMBRE_ROL } from '@/components/gestion/modulos';
 import { Dialog } from '@/components/ui/dialog';
+import { Skeleton } from '@/components/ui/skeleton';
 import { NavVidrio, type ItemNav } from '@/components/ui/nav-vidrio';
 import { api, type Sede } from '@/lib/api';
 import { cn } from '@/lib/cn';
@@ -17,8 +18,8 @@ import { useSesion } from '@/lib/usar-sesion';
 function Logo({ compacto }: { compacto?: boolean }) {
   return (
     <Link href="/gestion" className="flex items-center gap-2.5" aria-label="AnyColor, inicio de gestión">
-      <Image src="/logo-anycolor.png" alt="" width={36} height={36} className="size-9 shrink-0 rounded-lg bg-superficie" />
-      {!compacto && <span className="font-serif text-lg font-semibold text-white">AnyColor</span>}
+      <span className="flex size-9 shrink-0 items-center justify-center rounded-xl bg-white"><Image src="/logo-anycolor.png" alt="" width={36} height={36} className="size-7 rounded-md" /></span>
+      {!compacto && <span className="font-serif text-lg text-white">AnyColor</span>}
     </Link>
   );
 }
@@ -50,7 +51,7 @@ export default function GestionLayout({ children }: Readonly<{ children: React.R
   }, []);
 
   if (!listo || !sesion || sesion.usuario.rol === 'CLIENTE' || !permitido) {
-    return <div className="tema-glass fondo-glass grid min-h-dvh place-items-center text-sm text-suave" role="status">Cargando…</div>;
+    return <div className="tema-glass grid min-h-dvh place-items-center text-sm text-suave" role="status"><Skeleton className="h-10 w-40" /><span className="sr-only">Cargando…</span></div>;
   }
 
   const esSuper = sesion.usuario.rol === 'SUPER_ADMIN';
@@ -83,8 +84,8 @@ export default function GestionLayout({ children }: Readonly<{ children: React.R
               title={alColapsar ? m.texto : undefined}
               aria-current={activo ? 'page' : undefined}
               className={cn(
-                'presiona relative flex h-10 items-center gap-3 rounded-lg px-3 text-sm font-medium',
-                activo ? 'bg-white/15 text-white before:absolute before:-left-3 before:top-2 before:h-6 before:w-1 before:rounded-r-full before:bg-carmesi-600' : 'text-marino-200 hover:bg-white/10 hover:text-white',
+                'presiona relative flex h-10 items-center gap-3 rounded-xl px-3 text-sm font-medium',
+                activo ? 'bg-white/12 text-white shadow-[inset_0_1px_0_rgb(255_255_255/0.1)] before:absolute before:-left-3 before:top-2 before:h-6 before:w-1 before:rounded-r-full before:bg-marino-600 before:shadow-[0_0_12px_#7aa7ff]' : 'text-marino-200 hover:bg-white/10 hover:text-white',
                 alColapsar && 'justify-center px-0',
               )}
             >
@@ -99,10 +100,10 @@ export default function GestionLayout({ children }: Readonly<{ children: React.R
 
   return (
     <GestionContexto.Provider value={{ sesion, sedes, sedeId, setSedeId, esSuper }}>
-      <div className="tema-glass fondo-glass flex min-h-dvh">
+      <div className="tema-glass flex min-h-dvh">
         <aside
           className={cn(
-            'sticky top-0 hidden h-dvh shrink-0 flex-col border-r border-borde bg-black/30 p-3 backdrop-blur-xl transition-[width] duration-200 ease-[var(--ease-out)] md:flex',
+            'sticky top-0 hidden h-dvh shrink-0 flex-col border-r border-borde bg-[#06101f]/55 p-3 backdrop-blur-xl transition-[width] duration-200 ease-[var(--ease-out)] md:flex',
             colapsada ? 'w-[4.5rem]' : 'w-60',
           )}
         >
@@ -118,9 +119,9 @@ export default function GestionLayout({ children }: Readonly<{ children: React.R
         </aside>
 
         <div className="flex min-w-0 flex-1 flex-col">
-          <header className="sticky top-0 z-30 flex h-14 items-center gap-3 border-b border-borde bg-black/30 px-4 backdrop-blur-xl">
+          <header className="sticky top-0 z-30 flex h-14 items-center gap-3 border-b border-borde bg-[#06101f]/55 px-4 backdrop-blur-xl">
             <Link href="/gestion" className="flex items-center gap-2 md:hidden" aria-label="AnyColor, inicio de gestión">
-              <Image src="/logo-anycolor.png" alt="" width={32} height={32} className="size-8 rounded-lg bg-white" />
+              <span className="flex size-8 items-center justify-center rounded-xl bg-white"><Image src="/logo-anycolor.png" alt="" width={32} height={32} className="size-6 rounded-md" /></span>
             </Link>
             <p className="hidden text-sm text-suave first-letter:uppercase sm:block">{hoy}</p>
             <div className="ml-auto flex items-center gap-3">

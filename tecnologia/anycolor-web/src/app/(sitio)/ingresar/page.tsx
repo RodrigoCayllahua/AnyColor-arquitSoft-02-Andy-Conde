@@ -6,6 +6,7 @@ import Image from 'next/image';
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import { useState } from 'react';
+import { FondoFacetas } from '@/components/sitio/fondo-facetas';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/field';
 import { api } from '@/lib/api';
@@ -53,7 +54,7 @@ function Formulario({ modo, form, errores, error, cargando, cambiar, enviar }: P
         ayuda={modo === 'registro' ? 'Mínimo 8 caracteres, con letras y números.' : undefined}
       />
       {error && <p role="alert" className="rounded-lg bg-error-50 p-3 text-sm text-error-700">{error}</p>}
-      <Button type="submit" variante="primario" tamano="lg" className="w-full shadow-[0_8px_28px_rgb(220_50_74/0.4)]" cargando={cargando}>
+      <Button type="submit" variante="primario" tamano="lg" className="w-full" cargando={cargando}>
         {modo === 'login' ? 'Ingresar' : 'Crear cuenta'}
       </Button>
     </form>
@@ -106,20 +107,21 @@ export default function Ingresar() {
 
   return (
     <MotionConfig reducedMotion="user">
-      <div className="tema-glass fondo-glass relative flex min-h-dvh flex-col items-center justify-center px-4 py-8">
-        <Link href="/" className="presiona absolute left-4 top-4 flex items-center gap-1.5 rounded-lg px-2 py-1.5 text-sm text-suave hover:text-texto">
+      <div className="tema-glass relative flex min-h-dvh flex-col items-center justify-center px-4 py-8">
+        <FondoFacetas />
+        <Link href="/" className="presiona absolute left-4 top-4 z-10 flex items-center gap-1.5 rounded-lg px-2 py-1.5 text-sm text-suave hover:text-texto">
           <ArrowLeft className="size-4" aria-hidden />Volver al sitio
         </Link>
 
         {/* Escritorio: dos formularios y un panel de bienvenida que se desliza entre ellos */}
-        <div className="vidrio relative hidden h-[34rem] w-full max-w-4xl overflow-hidden rounded-3xl md:block">
+        <div className="vidrio relative hidden h-[34rem] w-full max-w-4xl overflow-hidden rounded-[2rem] md:block">
           <div className={cn('absolute inset-y-0 left-0 flex w-1/2 flex-col justify-center px-10 transition-opacity duration-300', modo === 'login' ? 'opacity-100' : 'pointer-events-none opacity-0')} inert={modo !== 'login'}>
-            <h1 className="font-serif text-3xl font-semibold">{TITULOS.login.h}</h1>
+            <h1 className="display font-serif text-4xl">{TITULOS.login.h}</h1>
             <p className="mb-6 mt-1 text-sm text-suave">{TITULOS.login.p}</p>
             <Formulario modo="login" errores={modo === 'login' ? errores : {}} error={modo === 'login' ? error : ''} {...comun} />
           </div>
           <div className={cn('absolute inset-y-0 right-0 flex w-1/2 flex-col justify-center px-10 transition-opacity duration-300', modo === 'registro' ? 'opacity-100' : 'pointer-events-none opacity-0')} inert={modo !== 'registro'}>
-            <h2 className="font-serif text-3xl font-semibold">{TITULOS.registro.h}</h2>
+            <h2 className="display font-serif text-4xl">{TITULOS.registro.h}</h2>
             <p className="mb-5 mt-1 text-sm text-suave">{TITULOS.registro.p}</p>
             <Formulario modo="registro" errores={modo === 'registro' ? errores : {}} error={modo === 'registro' ? error : ''} {...comun} />
           </div>
@@ -127,19 +129,19 @@ export default function Ingresar() {
           <motion.div
             animate={{ x: modo === 'login' ? '100%' : '0%' }}
             transition={entrada}
-            className="absolute inset-y-0 left-0 z-10 w-1/2 overflow-hidden bg-gradient-to-br from-carmesi-600 via-[#a51d33] to-[#3a0b14] text-white"
+            className="absolute inset-y-0 left-0 z-10 w-1/2 overflow-hidden border-x border-white/10 bg-[#0e2247]/70 text-texto shadow-[0_0_60px_rgb(2_8_23/0.6)] backdrop-blur-2xl"
           >
-            <div aria-hidden className="absolute -right-16 -top-16 size-64 rounded-full bg-white/10 blur-2xl" />
+            <svg aria-hidden viewBox="0 0 400 560" preserveAspectRatio="xMidYMid slice" className="absolute inset-0 size-full opacity-60"><polygon points="0,0 260,0 120,220" fill="#7aa7ff" fillOpacity="0.07" /><polygon points="400,120 400,560 150,560" fill="#7aa7ff" fillOpacity="0.06" /><polygon points="0,560 0,300 190,560" fill="#fff" fillOpacity="0.04" /></svg>
             <div className="relative flex h-full flex-col items-center justify-center px-10 text-center">
-              <Image src="/logo-anycolor.png" alt="" width={72} height={72} className="size-16 rounded-2xl bg-white p-1" />
-              <h2 className="mt-5 font-serif text-3xl font-semibold">{modo === 'login' ? '¿Primera vez aquí?' : '¿Ya tienes cuenta?'}</h2>
-              <p className="mt-2 max-w-xs text-sm text-white/85">
+              <span className="flex size-16 items-center justify-center rounded-2xl bg-white shadow-[0_0_30px_rgb(122_167_255/0.4)]"><Image src="/logo-anycolor.png" alt="" width={72} height={72} className="size-12 rounded-lg" /></span>
+              <h2 className="display mt-5 font-serif text-4xl">{modo === 'login' ? '¿Primera vez aquí?' : '¿Ya tienes cuenta?'}</h2>
+              <p className="mt-3 max-w-xs text-sm text-suave">
                 {modo === 'login' ? 'Crea tu cuenta y reserva tu turno en menos de un minuto.' : 'Ingresa para ver tus citas y reservar de nuevo.'}
               </p>
               <button
                 type="button"
                 onClick={() => elegirModo(modo === 'login' ? 'registro' : 'login')}
-                className="presiona mt-6 h-11 rounded-full border border-white/60 px-7 text-sm font-semibold hover:bg-white hover:text-carmesi-700"
+                className="presiona mt-7 h-11 rounded-full border border-white/30 bg-white/5 px-7 text-sm font-semibold hover:bg-white hover:text-sobre-boton"
               >
                 {modo === 'login' ? 'Crear cuenta' : 'Ingresar'}
               </button>
@@ -156,9 +158,9 @@ export default function Ingresar() {
                 role="tab"
                 aria-selected={modo === clave}
                 onClick={() => elegirModo(clave)}
-                className={cn('relative z-10 rounded-full py-2.5 text-sm font-semibold transition-colors', modo === clave ? 'text-white' : 'text-suave')}
+                className={cn('relative z-10 rounded-full py-2.5 text-sm font-semibold transition-colors', modo === clave ? 'text-sobre-boton' : 'text-suave')}
               >
-                {modo === clave && <motion.span layoutId="pestana-acceso" transition={{ type: 'spring', stiffness: 420, damping: 34 }} className="absolute inset-0 -z-10 rounded-full bg-carmesi-600 shadow-[0_0_20px_rgb(220_50_74/0.5)]" />}
+                {modo === clave && <motion.span layoutId="pestana-acceso" transition={{ type: 'spring', stiffness: 420, damping: 34 }} className="boton-brillo absolute inset-0 -z-10 rounded-full bg-boton" />}
                 {texto}
               </button>
             ))}
@@ -171,7 +173,7 @@ export default function Ingresar() {
               exit={{ opacity: 0, x: modo === 'login' ? 16 : -16 }}
               transition={{ duration: 0.2 }}
             >
-              <h1 className="font-serif text-2xl font-semibold">{TITULOS[modo].h}</h1>
+              <h1 className="display font-serif text-3xl">{TITULOS[modo].h}</h1>
               <p className="mb-5 mt-1 text-sm text-suave">{TITULOS[modo].p}</p>
               <Formulario modo={modo} errores={errores} error={error} {...comun} />
             </motion.div>

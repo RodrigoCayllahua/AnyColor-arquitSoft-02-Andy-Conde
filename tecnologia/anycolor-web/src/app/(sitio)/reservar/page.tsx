@@ -15,10 +15,10 @@ const PASOS = ['Servicio', 'Estilista', 'Horario', 'Confirmar'];
 const BLOQUEO_SEG = 300;
 
 const ESTILO_TURNO: Record<Turno['estado'], string> = {
-  libre: 'border-marino-200 bg-white text-marino-700 hover:border-marino-700 hover:bg-marino-50',
+  libre: 'border-white/20 bg-white/5 text-texto hover:border-marino-600 hover:bg-carmesi-50',
   ocupado: 'border-borde bg-fondo text-suave line-through',
   en_proceso: 'border-aviso-50 bg-aviso-50 text-aviso-700',
-  pasado: 'border-borde bg-white text-suave/60',
+  pasado: 'border-borde bg-transparent text-suave/50',
 };
 
 function Progreso({ actual }: { actual: number }) {
@@ -28,12 +28,12 @@ function Progreso({ actual }: { actual: number }) {
         <li key={p} className="flex flex-1 items-center gap-2 last:flex-none" aria-current={i === actual ? 'step' : undefined}>
           <span className={cn(
             'flex size-7 shrink-0 items-center justify-center rounded-full text-xs font-bold',
-            i < actual ? 'bg-marino-700 text-white' : i === actual ? 'bg-carmesi-600 text-white' : 'bg-marino-100 text-suave',
+            i < actual ? 'bg-ok-50 text-ok-700' : i === actual ? 'bg-carmesi-600 text-white' : 'bg-marino-100 text-suave',
           )}>
             {i < actual ? <Check className="size-4" aria-hidden /> : i + 1}
           </span>
           <span className={cn('hidden text-sm font-medium sm:inline', i === actual ? 'text-texto' : 'text-suave')}>{p}</span>
-          {i < PASOS.length - 1 && <span className={cn('h-px flex-1', i < actual ? 'bg-marino-700' : 'bg-borde')} />}
+          {i < PASOS.length - 1 && <span className={cn('h-px flex-1', i < actual ? 'bg-marino-600' : 'bg-borde')} />}
         </li>
       ))}
     </ol>
@@ -46,8 +46,8 @@ function Opcion({ activa, onClick, children }: { activa: boolean; onClick: () =>
       aria-pressed={activa}
       onClick={onClick}
       className={cn(
-        'rounded-lg border p-3 text-left text-sm transition-colors',
-        activa ? 'border-carmesi-600 bg-carmesi-50' : 'border-borde bg-white hover:border-marino-200 hover:bg-fondo',
+        'rounded-xl border p-3 text-left text-sm transition-colors',
+        activa ? 'border-carmesi-600 bg-carmesi-50' : 'border-borde bg-white/5 hover:border-white/25 hover:bg-white/10',
       )}
     >
       {children}
@@ -156,7 +156,7 @@ export default function Reservar() {
           <span className="mx-auto flex size-14 items-center justify-center rounded-full bg-ok-50 text-ok-700">
             <CheckCircle2 className="size-7" aria-hidden />
           </span>
-          <h1 className="mt-4 font-serif text-2xl font-semibold text-marino-800">Tu cita quedó confirmada</h1>
+          <h1 className="mt-4 display font-serif text-3xl">Tu cita quedó confirmada</h1>
           <p className="mt-2 text-sm text-suave">{mensaje}</p>
           <Button variante="marino" className="mt-6" onClick={() => router.push('/mis-citas')}>Ver mis citas</Button>
         </Card>
@@ -171,7 +171,7 @@ export default function Reservar() {
 
   return (
     <section className="mx-auto max-w-6xl px-4 py-8 sm:py-12">
-      <h1 className="font-serif text-3xl font-semibold text-marino-800">Reservar una cita</h1>
+      <h1 className="display font-serif text-4xl sm:text-5xl">Reservar una cita</h1>
       <div className="mt-5"><Progreso actual={paso} /></div>
 
       {error && <p role="alert" className="mt-5 rounded-lg bg-error-50 p-3 text-sm text-error-700">{error}</p>}
@@ -257,10 +257,10 @@ export default function Reservar() {
                 </div>
               )}
               <ul className="mt-4 flex flex-wrap gap-x-4 gap-y-1 text-xs text-suave">
-                <li className="flex items-center gap-1.5"><span className="size-3 rounded border border-marino-200 bg-white" />Libre</li>
+                <li className="flex items-center gap-1.5"><span className="size-3 rounded border border-white/30 bg-white/5" />Libre</li>
                 <li className="flex items-center gap-1.5"><span className="size-3 rounded border border-borde bg-fondo" />Ocupado</li>
                 <li className="flex items-center gap-1.5"><span className="size-3 rounded bg-aviso-50 ring-1 ring-aviso-700/30" />En proceso por otra persona</li>
-                <li className="flex items-center gap-1.5"><span className="size-3 rounded border border-borde bg-white" />Ya pasó</li>
+                <li className="flex items-center gap-1.5"><span className="size-3 rounded border border-borde" />Ya pasó</li>
               </ul>
             </Card>
           )}

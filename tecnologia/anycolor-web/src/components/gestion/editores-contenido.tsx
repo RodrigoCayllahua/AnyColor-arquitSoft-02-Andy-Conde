@@ -308,7 +308,7 @@ export function EditorTestimonios() {
               <Card className="flex h-full flex-col p-4">
                 <div className="flex items-center justify-between gap-2">
                   <span className="flex gap-0.5" role="img" aria-label={`${t.estrellas} de 5 estrellas`}>
-                    {[1, 2, 3, 4, 5].map((i) => <Star key={i} className={`size-4 ${i <= t.estrellas ? 'fill-carmesi-600 text-carmesi-600' : 'text-borde'}`} aria-hidden />)}
+                    {[1, 2, 3, 4, 5].map((i) => <Star key={i} className={`size-4 ${i <= t.estrellas ? 'fill-aviso-700 text-aviso-700' : 'text-borde'}`} aria-hidden />)}
                   </span>
                   {t.activo === false && <Badge tipo="neutro">Oculto</Badge>}
                 </div>

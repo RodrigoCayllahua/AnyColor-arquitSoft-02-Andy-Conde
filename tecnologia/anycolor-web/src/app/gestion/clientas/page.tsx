@@ -75,8 +75,8 @@ export default function Clientas() {
             className="h-11 w-full rounded-xl border border-borde bg-superficie pl-10 pr-3 text-sm placeholder:text-suave/80"
           />
         </label>
-        <div className="vidrio rounded-xl px-4 py-2"><p className="text-xs text-suave">Clientas</p><p className="font-serif text-xl font-semibold tabular-nums">{lista?.length ?? '—'}</p></div>
-        <div className="vidrio rounded-xl px-4 py-2"><p className="text-xs text-suave">Pagado en total</p><p className="font-serif text-xl font-semibold tabular-nums">{lista ? soles(resumen.pagado) : '—'}</p></div>
+        <div className="vidrio rounded-xl px-4 py-2"><p className="text-xs text-suave">Clientas</p><p className="font-serif text-xl tabular-nums">{lista?.length ?? '—'}</p></div>
+        <div className="vidrio rounded-xl px-4 py-2"><p className="text-xs text-suave">Pagado en total</p><p className="font-serif text-xl tabular-nums">{lista ? soles(resumen.pagado) : '—'}</p></div>
       </div>
 
       <Card className="overflow-hidden">

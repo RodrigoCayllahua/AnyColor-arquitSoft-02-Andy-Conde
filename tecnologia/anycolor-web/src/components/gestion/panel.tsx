@@ -9,11 +9,11 @@ import { hora, type CitaVista, type ItemInventario } from '@/lib/api';
 import { cn } from '@/lib/cn';
 
 const COLOR_ESTADO: Record<string, string> = {
-  pendiente: 'bg-[#d99a1b]',
+  pendiente: 'bg-aviso-700',
   confirmada: 'bg-marino-600',
-  en_atencion: 'bg-carmesi-600',
-  finalizada: 'bg-[#2e9b62]',
-  cancelada: 'bg-borde',
+  en_atencion: 'bg-violeta-700',
+  finalizada: 'bg-ok-700',
+  cancelada: 'bg-gris-700/60',
 };
 
 const ORDEN_ESTADOS = ['en_atencion', 'confirmada', 'pendiente', 'finalizada', 'cancelada'] as const;
@@ -57,10 +57,10 @@ export function LineaDelDia({ citas }: { citas: CitaVista[] | null }) {
             {i < ordenadas.length - 1 && <span className="absolute left-[4.5rem] top-5 h-full w-px bg-borde" aria-hidden />}
             <time className={cn('w-12 shrink-0 pt-0.5 text-right text-sm font-semibold tabular-nums', hecha && 'text-suave')}>{hora(c.inicio)}</time>
             <span
-              className={cn('relative z-10 mt-1 flex size-4 shrink-0 items-center justify-center rounded-full ring-4 ring-[#14141a]', COLOR_ESTADO[c.estado] ?? 'bg-borde')}
+              className={cn('relative z-10 mt-1 flex size-4 shrink-0 items-center justify-center rounded-full ring-4 ring-[#0c1d3d]', COLOR_ESTADO[c.estado] ?? 'bg-borde')}
               aria-hidden
             >
-              {c.estado === 'finalizada' && <Check className="size-2.5 text-white" strokeWidth={3} />}
+              {c.estado === 'finalizada' && <Check className="size-2.5 text-sobre-boton" strokeWidth={3} />}
             </span>
             <div className={cn('min-w-0 flex-1 rounded-lg px-3 py-2 -mt-1 -mb-1', c.id === siguiente && 'bg-marino-50')}>
               <div className="flex flex-wrap items-center gap-x-2 gap-y-1">
@@ -85,7 +85,7 @@ function Anillo({ porcentaje, alto }: { porcentaje: number; alto: boolean }) {
       <circle cx="24" cy="24" r={r} fill="none" strokeWidth="5" className="stroke-marino-100" />
       <circle
         cx="24" cy="24" r={r} fill="none" strokeWidth="5" strokeLinecap="round"
-        className={cn('transition-[stroke-dashoffset] duration-500 ease-[var(--ease-out)]', alto ? 'stroke-carmesi-600' : 'stroke-marino-700')}
+        className={cn('transition-[stroke-dashoffset] duration-500 ease-[var(--ease-out)]', alto ? 'stroke-rosa' : 'stroke-marino-600')}
         strokeDasharray={largo} strokeDashoffset={largo * (1 - Math.min(1, porcentaje / 100))}
       />
     </svg>

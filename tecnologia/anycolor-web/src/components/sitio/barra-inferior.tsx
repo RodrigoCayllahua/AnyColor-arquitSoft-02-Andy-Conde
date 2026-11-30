@@ -18,11 +18,11 @@ export function BarraInferior() {
   if (!sesion) {
     if (ruta === '/reservar') return null;
     return (
-      <div className="fixed inset-x-3 bottom-[max(0.75rem,env(safe-area-inset-bottom))] z-40 flex items-center gap-2 rounded-full border border-white/12 bg-[#0b0b0d]/75 p-1.5 shadow-[0_12px_40px_rgb(0_0_0/0.45)] backdrop-blur-xl md:hidden">
-        <Link href="/ingresar" className="presiona flex h-11 items-center gap-1.5 rounded-full px-4 text-sm font-medium text-white/85">
+      <div className="fixed inset-x-3 bottom-[max(0.75rem,env(safe-area-inset-bottom))] z-40 flex items-center gap-2 rounded-full border border-white/12 bg-[#081530]/70 p-1.5 shadow-[0_12px_40px_rgb(0_0_0/0.45)] backdrop-blur-xl md:hidden">
+        <Link href="/ingresar" className="presiona flex h-11 items-center gap-1.5 rounded-full px-4 text-sm font-medium text-texto">
           <UserRound className="size-4" aria-hidden />Ingresar
         </Link>
-        <Link href="/reservar" className="presiona flex h-11 flex-1 items-center justify-center gap-2 rounded-full bg-carmesi-600 text-sm font-semibold text-white shadow-[0_0_20px_rgb(220_50_74/0.55)]">
+        <Link href="/reservar" className="presiona flex h-11 flex-1 items-center justify-center gap-2 rounded-full boton-brillo bg-boton text-sm font-semibold text-sobre-boton">
           <CalendarCheck className="size-4" aria-hidden />Reservar cita
         </Link>
       </div>

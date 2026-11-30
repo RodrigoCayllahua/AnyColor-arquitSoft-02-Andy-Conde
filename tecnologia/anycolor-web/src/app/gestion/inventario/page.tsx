@@ -98,7 +98,7 @@ export default function Inventario() {
   const colMov: Columna<MovimientoInventario>[] = [
     { clave: 'producto', titulo: 'Producto', principal: true, render: (m) => <span className="font-medium">{m.producto}</span> },
     { clave: 'fecha', titulo: 'Fecha', render: (m) => <span className="tabular-nums">{fechaHora(m.fecha)}</span> },
-    { clave: 'cantidad', titulo: 'Cantidad', render: (m) => <span className={`font-semibold tabular-nums ${m.cantidad > 0 ? 'text-ok-700' : 'text-carmesi-700'}`}>{m.cantidad > 0 ? `+${m.cantidad}` : m.cantidad}</span> },
+    { clave: 'cantidad', titulo: 'Cantidad', render: (m) => <span className={`font-semibold tabular-nums ${m.cantidad > 0 ? 'text-ok-700' : 'text-rosa'}`}>{m.cantidad > 0 ? `+${m.cantidad}` : m.cantidad}</span> },
     { clave: 'motivo', titulo: 'Motivo', render: (m) => m.motivo },
     { clave: 'usuario', titulo: 'Usuario', render: (m) => m.usuario },
   ];

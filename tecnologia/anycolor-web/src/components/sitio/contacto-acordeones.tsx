@@ -44,7 +44,7 @@ export function ContactoAcordeones() {
           {HORARIO.map((h) => (
             <div key={h.dias}>
               <dt className="text-sm text-suave">{h.dias}</dt>
-              <dd className="font-serif text-2xl font-semibold tabular-nums">{h.horas}</dd>
+              <dd className="font-serif text-2xl tabular-nums">{h.horas}</dd>
             </div>
           ))}
         </dl>

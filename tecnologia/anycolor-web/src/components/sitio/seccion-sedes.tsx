@@ -14,7 +14,7 @@ function Triangulo() {
   return (
     <svg viewBox="0 0 120 96" aria-hidden className="h-20 w-28 text-white">
       <path d="M60 14 L14 78 L104 70 Z" fill="none" stroke="currentColor" strokeWidth="1" strokeDasharray="3 4" opacity="0.5" />
-      <circle cx="60" cy="14" r="5" className="fill-[#ff8a9b]" />
+      <circle cx="60" cy="14" r="5" className="fill-rosa" />
       <circle cx="14" cy="78" r="5" fill="currentColor" />
       <circle cx="104" cy="70" r="5" fill="currentColor" />
     </svg>
@@ -46,12 +46,12 @@ export function SeccionSedes() {
           ? [0, 1, 2].map((i) => <Skeleton key={i} className="h-60" />)
           : sedes.map((s, i) => (
             <Reveal key={s.id} retraso={i * 0.07} className="h-full">
-              <article className="flex h-full flex-col rounded-2xl border border-borde bg-white p-5 shadow-tarjeta">
+              <article className="vidrio flex h-full flex-col rounded-2xl p-5">
                 <div className="flex items-center justify-between gap-2">
                   <p className="text-xs font-semibold uppercase tracking-wider text-carmesi-700">{s.distrito}</p>
                   {s.principal && <span className="rounded-full bg-carmesi-50 px-2.5 py-0.5 text-xs font-semibold text-carmesi-700">Sede principal</span>}
                 </div>
-                <h3 className="mt-2 font-serif text-xl font-semibold text-marino-800">{s.nombre}</h3>
+                <h3 className="mt-2 font-serif text-xl text-marino-800">{s.nombre}</h3>
                 <p className="mt-1 text-sm text-suave">{s.direccion}</p>
                 <p className="mt-3 text-sm text-suave">Lun a sáb 10:00 – 20:00<br />Dom 10:00 – 17:00</p>
                 <div className="mt-auto flex flex-wrap gap-2 pt-5">
@@ -69,12 +69,12 @@ export function SeccionSedes() {
           ))}
       </div>
 
-      <section aria-labelledby="horario" className="grid items-center gap-5 rounded-2xl bg-marino-800 p-6 text-white sm:grid-cols-[auto_1fr_auto]">
+      <section aria-labelledby="horario" className="grid items-center gap-5 vidrio rounded-2xl p-6 text-texto sm:grid-cols-[auto_1fr_auto]">
         <Triangulo />
         <div>
-          <h3 id="horario" className="font-serif text-xl font-semibold">Horario de atención</h3>
+          <h3 id="horario" className="font-serif text-xl">Horario de atención</h3>
           <p className="mt-1 text-sm text-marino-200">Las tres sedes atienden igual.</p>
-          <EstadoHorario className="mt-3 !text-white [&>span:first-child]:!bg-emerald-300" />
+          <EstadoHorario className="mt-3 !text-texto [&>span:first-child]:!bg-emerald-300" />
         </div>
         <dl className="grid grid-cols-2 gap-6 text-sm sm:text-right">
           {HORARIO.map((h) => (
