@@ -7,6 +7,8 @@ import { AuthModule } from './auth/auth.module';
 import { AutorizacionGuard } from './auth/autorizacion';
 import { CatalogoModule } from './catalogo/catalogo.module';
 import { CitasModule } from './citas/citas.module';
+import { ClientasModule } from './clientas/clientas.module';
+import { ContenidoModule } from './contenido/contenido.module';
 import { PagosModule } from './pagos/pagos.module';
 import { AuditoriaModule } from './auditoria/auditoria.module';
 import { InventarioModule } from './inventario/inventario.module';
@@ -36,6 +38,8 @@ import { REDIS, RedisModule } from './compartido/redis.module';
     ReportesModule,
     PersonalModule,
     AuditoriaModule,
+    ContenidoModule,
+    ClientasModule,
   ],
   providers: [
     // 1.º límite de peticiones (frena bots y fuerza bruta antes de gastar en verificar tokens)

@@ -158,6 +158,58 @@ BEGIN
   END LOOP;
 END $$;
 
+-- Las ventas de ejemplo no llevan adelanto: lo que falta cobrar es todo el total
+UPDATE ventas SET saldo = total;
+
+-- Atención con pago adelantado (Ana, sede Surco, Corte Dama con Esther en el Sillón 1)
+-- 1) Cita futura ya pagada, lista para la demo: la clienta muestra el código AC-DEMO01 en caja.
+-- 2) Cita pasada ya atendida en caja (corte + shampoo, con el adelanto descontado) para su historial.
+INSERT INTO citas (id, sede_id, cliente_id, estilista_id, sillon_id, servicio_id, inicio, fin, estado) VALUES
+  ('66666666-1111-4111-8111-000000000001', '11111111-1111-4111-8111-000000000001', '33333333-1111-4111-8111-000000000007',
+   '33333333-1111-4111-8111-000000000004', '22222222-1111-4111-8111-000000000001', '44444444-1111-4111-8111-000000000001',
+   (date_trunc('day', now() AT TIME ZONE 'America/Lima') + interval '2 days 11 hours') AT TIME ZONE 'America/Lima',
+   (date_trunc('day', now() AT TIME ZONE 'America/Lima') + interval '2 days 11 hours 30 minutes') AT TIME ZONE 'America/Lima',
+   'confirmada'),
+  ('66666666-1111-4111-8111-000000000002', '11111111-1111-4111-8111-000000000001', '33333333-1111-4111-8111-000000000007',
+   '33333333-1111-4111-8111-000000000004', '22222222-1111-4111-8111-000000000001', '44444444-1111-4111-8111-000000000001',
+   (date_trunc('day', now() AT TIME ZONE 'America/Lima') - interval '3 days' + interval '10 hours') AT TIME ZONE 'America/Lima',
+   (date_trunc('day', now() AT TIME ZONE 'America/Lima') - interval '3 days' + interval '10 hours 30 minutes') AT TIME ZONE 'America/Lima',
+   'finalizada');
+
+INSERT INTO ventas (id, sede_id, cajero_id, cita_id, metodo_pago, total, adelanto, saldo, creado_en) VALUES
+  ('77777777-1111-4111-8111-000000000001', '11111111-1111-4111-8111-000000000001', '33333333-1111-4111-8111-000000000003',
+   '66666666-1111-4111-8111-000000000002', 'tarjeta', 95.00, 40.00, 55.00,
+   (date_trunc('day', now() AT TIME ZONE 'America/Lima') - interval '3 days' + interval '10 hours 45 minutes') AT TIME ZONE 'America/Lima');
+INSERT INTO venta_items (venta_id, tipo, servicio_id, producto_id, descripcion, cantidad, precio_unitario, subtotal) VALUES
+  ('77777777-1111-4111-8111-000000000001', 'servicio', '44444444-1111-4111-8111-000000000001', NULL, 'Corte Dama', 1, 40.00, 40.00),
+  ('77777777-1111-4111-8111-000000000001', 'producto', NULL, '55555555-1111-4111-8111-000000000001', 'Shampoo Argan Oil 400 ml - Hanna Caball', 1, 55.00, 55.00);
+
+INSERT INTO pagos (id, cita_id, cliente_id, monto, proveedor, estado, id_proveedor, codigo, venta_id) VALUES
+  ('88888888-1111-4111-8111-000000000001', '66666666-1111-4111-8111-000000000001', '33333333-1111-4111-8111-000000000007',
+   40.00, 'simulado', 'aprobado', 'SIM-DEMO0001', 'AC-DEMO01', NULL),
+  ('88888888-1111-4111-8111-000000000002', '66666666-1111-4111-8111-000000000002', '33333333-1111-4111-8111-000000000007',
+   40.00, 'simulado', 'aprobado', 'SIM-DEMO0002', 'AC-HIST01', '77777777-1111-4111-8111-000000000001');
+
 -- Bitácora inicial (las ventas de ejemplo no pasan por la API, así que se anota una entrada de arranque)
 INSERT INTO auditoria (sede_id, usuario_id, accion, entidad, entidad_id, detalle) VALUES
   ('11111111-1111-4111-8111-000000000001', '33333333-1111-4111-8111-000000000002', 'inventario.movimiento', 'producto', '55555555-1111-4111-8111-000000000001', '{"cantidad": 40, "motivo": "Stock inicial"}');
+
+-- Contenido de la página web: textos iniciales y galería con los archivos estáticos de la web.
+-- No se cargan testimonios: los registra la dueña desde el panel.
+INSERT INTO contenido_sitio (clave, valor) VALUES
+  ('hero_titulo', 'Tu mejor versión, en manos expertas'),
+  ('hero_subtitulo', 'Color, mechas, uñas y peinados en Santiago de Surco. Reserva tu cita en línea y elige la hora que te acomode.'),
+  ('mensaje_presentacion', 'En AnyColor cuidamos cada detalle para que salgas sintiéndote como tú misma, pero en tu mejor día. Escuchamos lo que quieres, te asesoramos con honestidad y trabajamos con productos de calidad. Te esperamos en nuestra sede de Surco.');
+
+INSERT INTO medios (tipo, categoria, titulo, url, portada_url, mime, orden) VALUES
+  ('imagen', 'unas',     'Diseño de uñas 1',  '/resultados/unas-1.jpg',    NULL, 'image/jpeg', 1),
+  ('imagen', 'unas',     'Diseño de uñas 2',  '/resultados/unas-2.jpg',    NULL, 'image/jpeg', 2),
+  ('imagen', 'unas',     'Diseño de uñas 3',  '/resultados/unas-3.jpg',    NULL, 'image/jpeg', 3),
+  ('imagen', 'unas',     'Diseño de uñas 4',  '/resultados/unas-4.jpg',    NULL, 'image/jpeg', 4),
+  ('imagen', 'unas',     'Diseño de uñas 5',  '/resultados/unas-5.jpg',    NULL, 'image/jpeg', 5),
+  ('imagen', 'mechas',   'Mechas luminosas',  '/resultados/mechas-1.jpg',  NULL, 'image/jpeg', 6),
+  ('video',  'mechas',   'Mechas en proceso', '/resultados/mechas-2.mp4',  '/resultados/mechas-2-portada.jpg', 'video/mp4', 7),
+  ('video',  'mechas',   'Antes y después',   '/resultados/mechas-3.mp4',  '/resultados/mechas-3-portada.jpg', 'video/mp4', 8),
+  ('video',  'mechas',   'Resultado final',   '/resultados/mechas-4.mp4',  '/resultados/mechas-4-portada.jpg', 'video/mp4', 9),
+  ('video',  'peinados', 'Peinado de evento', '/resultados/peinados-1.mp4','/resultados/peinados-1-portada.jpg', 'video/mp4', 10);
+

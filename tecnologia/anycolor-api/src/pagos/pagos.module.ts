@@ -9,6 +9,7 @@ import type { Pool } from 'pg';
 import { POOL } from '../compartido/base-datos.module';
 import {
   IniciarPagoCasoUso,
+  ObtenerReciboCasoUso,
   SimularPagoCasoUso,
   VerificarPagoCasoUso,
 } from './aplicacion/pagos.casos-uso';
@@ -65,6 +66,11 @@ const PASARELA = Symbol('PasarelaPagos');
       inject: [REPOSITORIO, PASARELA],
       useFactory: (r: RepositorioPagos, p: PasarelaPagos) =>
         new VerificarPagoCasoUso(r, p),
+    },
+    {
+      provide: ObtenerReciboCasoUso,
+      inject: [REPOSITORIO],
+      useFactory: (r: RepositorioPagos) => new ObtenerReciboCasoUso(r),
     },
     {
       provide: SimularPagoCasoUso,

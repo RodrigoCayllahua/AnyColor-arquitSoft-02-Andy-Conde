@@ -1,6 +1,7 @@
 // =============================================================
 // DOMINIO · Pagos de citas. Reglas y contratos: no conoce Mercado Pago ni PostgreSQL.
 // =============================================================
+import { randomInt } from 'node:crypto';
 
 export type EstadoPago = 'pendiente' | 'aprobado' | 'rechazado';
 export type Proveedor = 'simulado' | 'mercadopago';
@@ -13,6 +14,38 @@ export interface Pago {
   proveedor: Proveedor;
   estado: EstadoPago;
   idProveedor: string | null;
+  /** Código corto para caja (AC-XXXXXX); null hasta que el pago se aprueba. */
+  codigo: string | null;
+}
+
+/** Alfabeto del código: sin 0, O, 1 ni I para que se lea y dicte sin confundirse. */
+const ALFABETO_CODIGO = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
+
+/** Genera un código de pago corto y legible, por ejemplo AC-7K3M9Q. */
+export function generarCodigoPago(): string {
+  let c = '';
+  for (let i = 0; i < 6; i++)
+    c += ALFABETO_CODIGO[randomInt(ALFABETO_CODIGO.length)];
+  return `AC-${c}`;
+}
+
+/** Formato válido de un código de pago (incluye códigos fijos de demostración). */
+export const FORMATO_CODIGO_PAGO = /^AC-[A-Z0-9]{6}$/;
+
+/** Comprobante de pago para la clienta. */
+export interface ReciboPago {
+  pagoId: string;
+  codigo: string | null;
+  monto: number;
+  fecha: string;
+  estado: EstadoPago;
+  cita: {
+    id: string;
+    servicio: string;
+    estilista: string;
+    sede: string;
+    inicio: string;
+  };
 }
 
 /** Lo que se necesita saber de una cita para cobrarla. */
@@ -42,6 +75,8 @@ export interface RepositorioPagos {
   tienePagoAprobado(citaId: string): Promise<boolean>;
   crear(pago: Pago): Promise<void>;
   buscar(id: string): Promise<Pago | null>;
+  /** Recibo del pago junto con la dueña (para validar el permiso). */
+  recibo(id: string): Promise<(ReciboPago & { clienteId: string }) | null>;
   actualizarEstado(
     id: string,
     estado: EstadoPago,
@@ -70,4 +105,5 @@ export const vistaPago = (p: Pago) => ({
   citaId: p.citaId,
   monto: p.monto,
   estado: p.estado,
+  codigo: p.codigo ?? null,
 });

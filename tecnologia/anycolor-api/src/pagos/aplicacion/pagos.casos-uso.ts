@@ -15,6 +15,7 @@ import {
   type EstadoPago,
   type Pago,
   type PasarelaPagos,
+  type ReciboPago,
   type RepositorioPagos,
 } from '../dominio/pago';
 
@@ -42,6 +43,7 @@ export class IniciarPagoCasoUso {
       proveedor: this.pasarela.nombre,
       estado: 'pendiente',
       idProveedor: null,
+      codigo: null,
     };
     await this.repo.crear(pago);
     const { urlPago } = await this.pasarela.crearCobro({
@@ -87,6 +89,9 @@ export class VerificarPagoCasoUso {
     if (estado !== pago.estado) {
       await this.repo.actualizarEstado(pago.id, estado, info.idProveedor);
       pago.estado = estado;
+      // Al aprobarse se genera el código: se vuelve a leer para devolverlo
+      if (estado === 'aprobado')
+        return vistaPago((await this.repo.buscar(pago.id)) ?? pago);
     }
     return vistaPago(pago);
   }
@@ -123,7 +128,29 @@ export class SimularPagoCasoUso {
         `SIM-${pago.id.slice(0, 8)}`,
       );
       pago.estado = resultado;
+      if (resultado === 'aprobado')
+        return vistaPago((await this.repo.buscar(pago.id)) ?? pago);
     }
     return vistaPago(pago);
+  }
+}
+
+export class ObtenerReciboCasoUso {
+  constructor(private readonly repo: RepositorioPagos) {}
+
+  /** Solo la dueña del pago ve su recibo. */
+  async ejecutar(pagoId: string, clienteId: string): Promise<ReciboPago> {
+    const r = await this.repo.recibo(pagoId);
+    if (!r) throw new NoEncontradoError('El pago no existe');
+    if (r.clienteId !== clienteId)
+      throw new PermisoDenegadoError('Ese pago no es tuyo');
+    return {
+      pagoId: r.pagoId,
+      codigo: r.codigo,
+      monto: r.monto,
+      fecha: r.fecha,
+      estado: r.estado,
+      cita: r.cita,
+    };
   }
 }

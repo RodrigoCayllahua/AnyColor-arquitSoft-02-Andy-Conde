@@ -1,14 +1,5 @@
-import { BarraSuperior } from '@/components/sitio/barra-superior';
-import { Pie } from '@/components/sitio/pie';
-import { BotonWhatsapp } from '@/components/sitio/whatsapp';
+import { MarcoSitio } from '@/components/sitio/marco-sitio';
 
 export default function SitioLayout({ children }: Readonly<{ children: React.ReactNode }>) {
-  return (
-    <>
-      <BarraSuperior />
-      <main>{children}</main>
-      <Pie />
-      <BotonWhatsapp />
-    </>
-  );
+  return <MarcoSitio>{children}</MarcoSitio>;
 }

@@ -8,16 +8,16 @@ const sinAcentos = (t: string) => t.normalize('NFD').replace(/[̀-ͯ]/g, '').toL
 
 /** Composición de cada especialidad: ícono y degradado de la paleta del salón. */
 const ESTILOS: { clave: RegExp; estilo: Estilo }[] = [
-  { clave: /balayage|mecha|rubio|platin/, estilo: { icono: Sparkles, fondo: 'from-[#c2415d] via-[#a3304f] to-marino-700' } },
-  { clave: /color|tinte|tono/, estilo: { icono: Palette, fondo: 'from-carmesi-600 via-carmesi-700 to-marino-800' } },
-  { clave: /corte|barba|peluq/, estilo: { icono: Scissors, fondo: 'from-marino-700 via-marino-800 to-marino-900' } },
-  { clave: /una|manicur|pedicur|nail/, estilo: { icono: Hand, fondo: 'from-[#d94868] via-carmesi-700 to-[#8c1f3b]' } },
-  { clave: /alis|keratin|botox|tratamiento|hidrat/, estilo: { icono: Droplets, fondo: 'from-marino-600 via-[#2c4a7e] to-marino-800' } },
-  { clave: /peinad|ondas|recogido|novia/, estilo: { icono: Waves, fondo: 'from-[#8a3a6b] via-[#6e3163] to-marino-800' } },
-  { clave: /ceja|pestana|lash/, estilo: { icono: Eye, fondo: 'from-[#5c3f8f] via-[#46357f] to-marino-800' } },
-  { clave: /maquill/, estilo: { icono: Brush, fondo: 'from-[#b83a5c] via-[#8e2d55] to-[#3d2a60]' } },
+  { clave: /balayage|mecha|rubio|platin/, estilo: { icono: Sparkles, fondo: 'from-[#2d5fc4] via-[#1f4690] to-[#0a1a3a]' } },
+  { clave: /color|tinte|tono/, estilo: { icono: Palette, fondo: 'from-[#3d6fd6] via-[#2a4f9e] to-[#0a1a3a]' } },
+  { clave: /corte|barba|peluq/, estilo: { icono: Scissors, fondo: 'from-[#22407a] via-[#122a55] to-[#06101f]' } },
+  { clave: /una|manicur|pedicur|nail/, estilo: { icono: Hand, fondo: 'from-[#4f86e8] via-[#2f5fb8] to-[#10285a]' } },
+  { clave: /alis|keratin|botox|tratamiento|hidrat/, estilo: { icono: Droplets, fondo: 'from-[#2a8c9e] via-[#1f5f86] to-[#0a1f3f]' } },
+  { clave: /peinad|ondas|recogido|novia/, estilo: { icono: Waves, fondo: 'from-[#5b6fd6] via-[#43509f] to-[#0e1c42]' } },
+  { clave: /ceja|pestana|lash/, estilo: { icono: Eye, fondo: 'from-[#6a5fc9] via-[#4a478f] to-[#0e1c42]' } },
+  { clave: /maquill/, estilo: { icono: Brush, fondo: 'from-[#5d86d8] via-[#3f5ea8] to-[#1a2a5e]' } },
 ];
-const OTRO: Estilo = { icono: Gem, fondo: 'from-marino-600 via-marino-700 to-marino-900' };
+const OTRO: Estilo = { icono: Gem, fondo: 'from-[#2f5fb8] via-[#1c3b78] to-[#06101f]' };
 
 export function estiloCategoria(categoria: string): Estilo {
   const texto = sinAcentos(categoria);
@@ -41,7 +41,7 @@ export function VisualCategoria({ categoria }: { categoria: string }) {
     return (
       <div className="absolute inset-0">
         <Image src={`/servicios/${slug}.jpg`} alt="" fill sizes="288px" className="object-cover" />
-        <div className="absolute inset-0 bg-gradient-to-t from-marino-900/80 via-marino-900/10 to-transparent" />
+        <div className="absolute inset-0 bg-gradient-to-t from-[#06101f]/80 via-[#06101f]/10 to-transparent" />
       </div>
     );
   }
@@ -50,7 +50,7 @@ export function VisualCategoria({ categoria }: { categoria: string }) {
       <span className="absolute -right-12 -top-12 size-52 rounded-full border border-white/15" />
       <span className="absolute -right-4 -top-4 size-36 rounded-full border border-white/20" />
       <Icono className="absolute right-6 top-6 size-14 text-white/85" strokeWidth={1.25} />
-      <span className="absolute -bottom-10 -left-6 font-serif text-[11rem] font-semibold leading-none text-white/[0.07]">
+      <span className="absolute -bottom-10 -left-6 font-serif text-[11rem] leading-none text-white/[0.07]">
         {categoria.charAt(0)}
       </span>
     </div>

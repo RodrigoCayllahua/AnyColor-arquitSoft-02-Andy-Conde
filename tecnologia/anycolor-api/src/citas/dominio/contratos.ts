@@ -31,6 +31,26 @@ export interface CitaVista {
   cliente: string;
   sede: string;
   pago?: 'pendiente' | 'aprobado' | 'rechazado' | null;
+  /** Pago aprobado de la cita y su código para caja (solo en "mis citas"). */
+  pagoId?: string | null;
+  pagoCodigo?: string | null;
+  /** Detalle de la atención en caja, si la cita ya se atendió. */
+  atencion?: AtencionVista | null;
+}
+
+export interface AtencionVista {
+  ventaId: string;
+  fecha: string;
+  items: {
+    descripcion: string;
+    cantidad: number;
+    precioUnitario: number;
+    subtotal: number;
+  }[];
+  total: number;
+  adelanto: number;
+  saldo: number;
+  metodoPago: string;
 }
 
 export interface RepositorioCitas {

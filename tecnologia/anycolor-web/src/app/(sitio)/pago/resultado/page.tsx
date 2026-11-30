@@ -1,11 +1,14 @@
 'use client';
 // Resultado del pago: verifica el estado con el backend al volver de la pasarela.
-import { CheckCircle2, Clock, Loader2, XCircle } from 'lucide-react';
+import { CheckCircle2, Clock, Loader2, QrCode, XCircle } from 'lucide-react';
 import Link from 'next/link';
 import { useSearchParams } from 'next/navigation';
 import { Suspense, useEffect, useState } from 'react';
-import { estiloBoton } from '@/components/ui/button';
+import { MarcoPago } from '@/components/pago/marco-pago';
+import { ReciboQR, type DatosRecibo } from '@/components/sitio/recibo-qr';
+import { Button, estiloBoton } from '@/components/ui/button';
 import { Card } from '@/components/ui/card';
+import { Dialog } from '@/components/ui/dialog';
 import { api, soles, type InfoPago } from '@/lib/api';
 
 function Resultado() {
@@ -14,6 +17,8 @@ function Resultado() {
   const idProveedor = params.get('payment_id');
   const [pago, setPago] = useState<InfoPago | null>(null);
   const [error, setError] = useState(pagoId ? '' : 'Falta el identificador del pago.');
+  const [recibo, setRecibo] = useState<DatosRecibo | null>(null);
+  const [verRecibo, setVerRecibo] = useState(false);
 
   useEffect(() => {
     if (!pagoId) return;
@@ -22,26 +27,41 @@ function Resultado() {
       .catch((e) => setError(e.message));
   }, [pagoId, idProveedor]);
 
+  // El recibo solo existe cuando el pago fue aprobado
+  useEffect(() => {
+    if (!pagoId || pago?.estado !== 'aprobado') return;
+    api.recibo(pagoId)
+      .then((r) => setRecibo({ codigo: r.codigo, monto: r.monto, fecha: r.fecha, servicio: r.cita.servicio, estilista: r.cita.estilista, sede: r.cita.sede, inicio: r.cita.inicio }))
+      .catch(() => setRecibo(null));
+  }, [pagoId, pago?.estado]);
+
   const estado = pago?.estado;
   const vista = error
     ? { Icono: XCircle, color: 'bg-error-50 text-error-700', titulo: 'No pudimos verificar el pago', texto: error }
     : estado === 'aprobado'
       ? { Icono: CheckCircle2, color: 'bg-ok-50 text-ok-700', titulo: 'Pago aprobado', texto: `Recibimos ${soles(pago!.monto)}. Tu cita quedó pagada.` }
       : estado === 'rechazado'
-        ? { Icono: XCircle, color: 'bg-error-50 text-error-700', titulo: 'El pago fue rechazado', texto: 'No se hizo ningún cobro. Puedes reintentar desde Mis citas.' }
+        ? { Icono: XCircle, color: 'bg-error-50 text-error-700', titulo: 'El pago fue rechazado', texto: 'No se hizo ningún cobro. Puedes intentarlo de nuevo con otra tarjeta o método.' }
         : estado === 'pendiente'
           ? { Icono: Clock, color: 'bg-aviso-50 text-aviso-700', titulo: 'Pago pendiente de confirmación', texto: 'Apenas se confirme, lo verás reflejado en Mis citas.' }
           : null;
 
   return (
-    <Card className="mx-auto max-w-md p-8 text-center">
+    <Card className="mx-auto max-w-md p-6 text-center sm:p-8">
       {vista ? (
         <>
           <span className={`mx-auto flex size-14 items-center justify-center rounded-full ${vista.color}`}>
             <vista.Icono className="size-7" aria-hidden />
           </span>
-          <h1 className="mt-4 font-serif text-2xl font-semibold text-marino-800">{vista.titulo}</h1>
+          <h1 className="mt-4 font-serif text-2xl">{vista.titulo}</h1>
           <p className="mt-2 text-sm text-suave">{vista.texto}</p>
+          {estado === 'aprobado' && recibo && (
+            <div className="mt-5 rounded-xl border border-borde-fuerte bg-campo p-4">
+              <p className="text-xs uppercase tracking-[0.2em] text-suave">Código de pago</p>
+              <p className="mt-1 font-mono text-2xl font-semibold tracking-widest">{recibo.codigo}</p>
+              <p className="mt-1 text-xs text-suave">Muéstralo en caja el día de tu cita.</p>
+            </div>
+          )}
         </>
       ) : (
         <>
@@ -49,17 +69,28 @@ function Resultado() {
           <p className="mt-3 text-sm text-suave" role="status">Verificando el pago…</p>
         </>
       )}
-      <Link href="/mis-citas" className={estiloBoton('marino', 'md', 'mt-6')}>Ver mis citas</Link>
+      <div className="mt-6 flex flex-col gap-2 sm:flex-row sm:justify-center">
+        {estado === 'aprobado' && recibo && (
+          <Button variante="primario" onClick={() => setVerRecibo(true)}><QrCode className="size-4" aria-hidden />Ver recibo</Button>
+        )}
+        {estado === 'rechazado' && pagoId && (
+          <Link href={`/pago/simulado?pagoId=${encodeURIComponent(pagoId)}${pago?.citaId ? `&citaId=${encodeURIComponent(pago.citaId)}` : ''}`} className={estiloBoton('primario', 'md')}>Reintentar pago</Link>
+        )}
+        <Link href="/mis-citas" className={estiloBoton(estado === 'aprobado' && recibo ? 'secundario' : 'marino', 'md')}>Ver mis citas</Link>
+      </div>
+      <Dialog abierto={verRecibo} onCerrar={() => setVerRecibo(false)} titulo="Recibo de pago">
+        {recibo && <ReciboQR datos={recibo} />}
+      </Dialog>
     </Card>
   );
 }
 
 export default function PagoResultado() {
   return (
-    <section className="px-4 py-12 sm:py-20">
+    <MarcoPago>
       <Suspense fallback={<p className="text-center text-sm text-suave">Cargando…</p>}>
         <Resultado />
       </Suspense>
-    </section>
+    </MarcoPago>
   );
 }

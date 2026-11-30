@@ -100,7 +100,7 @@ describe('API AnyColor (e2e)', () => {
     });
     const sedes = await http.get('/api/v1/catalogo/sedes').expect(200);
     expect(sedes.body).toHaveLength(3);
-    // la sede principal (Surco, con teléfono) va primero
+    // la sede con datos reales (Surco) va primero
     expect(sedes.body[0]).toMatchObject({
       nombre: 'AnyColor Surco',
       distrito: 'Santiago de Surco',
@@ -504,5 +504,341 @@ describe('API AnyColor (e2e)', () => {
         ),
       ).toBe(true);
     });
+  });
+});
+
+// ---------- Contenido de la página web y CRM
+describe('Contenido web y clientas (e2e)', () => {
+  let app: NestExpressApplication;
+  let http: ReturnType<typeof request>;
+
+  const login = async (email: string) =>
+    (await http.post('/api/v1/auth/login').send({ email, clave: CLAVE })).body
+      .token as string;
+
+  // PNG válido de 1x1 píxel
+  const png = Buffer.from(
+    'iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR4nGNgYGD4DwABBAEAHnOcQAAAAABJRU5ErkJggg==',
+    'base64',
+  );
+
+  beforeAll(async () => {
+    const modulo = await Test.createTestingModule({
+      imports: [AppModule],
+    }).compile();
+    app = modulo.createNestApplication<NestExpressApplication>();
+    configurarApp(app);
+    await app.init();
+    http = request(app.getHttpServer());
+  });
+
+  afterAll(async () => {
+    await app.close();
+  });
+
+  it('GET /contenido es público y trae textos y medios', async () => {
+    const r = await http.get('/api/v1/contenido').expect(200);
+    expect(r.body.textos.heroTitulo).toBeTruthy();
+    expect(r.body.medios.length).toBeGreaterThan(0);
+    expect(r.body.medios[0]).toHaveProperty('portadaUrl');
+    expect(Array.isArray(r.body.testimonios)).toBe(true);
+  });
+
+  it('solo el SUPER_ADMIN sube, sirve, oculta y borra medios', async () => {
+    const anita = await login('anita@anycolor.pe');
+    const linda = await login('linda@anycolor.pe');
+    const subir = (token: string, archivo: Buffer, mime: string) =>
+      http
+        .post('/api/v1/contenido/medios')
+        .set('Authorization', `Bearer ${token}`)
+        .field('titulo', 'Prueba e2e')
+        .field('categoria', 'otros')
+        .attach('archivo', archivo, { filename: 'x', contentType: mime });
+
+    await subir(linda, png, 'image/png').expect(403);
+    // el contenido no coincide con el tipo declarado
+    await subir(anita, Buffer.from('no soy una imagen'), 'image/png').expect(
+      400,
+    );
+
+    const creado = await subir(anita, png, 'image/png').expect(201);
+    const id = creado.body.id as string;
+
+    const publico = await http.get('/api/v1/contenido').expect(200);
+    const medio = (publico.body.medios as { id: string; url: string }[]).find(
+      (m) => m.id === id,
+    );
+    expect(medio?.url).toBe(`/api/v1/contenido/medios/${id}/archivo`);
+
+    const archivo = await http
+      .get(`/api/v1/contenido/medios/${id}/archivo`)
+      .expect(200);
+    expect(archivo.headers['content-type']).toContain('image/png');
+    expect(archivo.headers['cache-control']).toContain('max-age=86400');
+    const parte = await http
+      .get(`/api/v1/contenido/medios/${id}/archivo`)
+      .set('Range', 'bytes=0-7')
+      .expect(206);
+    expect(parte.headers['content-range']).toBe(`bytes 0-7/${png.length}`);
+
+    // se oculta: sale del público pero sigue en el panel
+    await http
+      .patch(`/api/v1/contenido/medios/${id}`)
+      .set('Authorization', `Bearer ${anita}`)
+      .send({ activo: false })
+      .expect(200);
+    const oculto = await http.get('/api/v1/contenido');
+    expect(
+      (oculto.body.medios as { id: string }[]).some((m) => m.id === id),
+    ).toBe(false);
+    const admin = await http
+      .get('/api/v1/contenido/medios/admin')
+      .set('Authorization', `Bearer ${anita}`)
+      .expect(200);
+    expect((admin.body as { id: string }[]).some((m) => m.id === id)).toBe(
+      true,
+    );
+
+    await http
+      .delete(`/api/v1/contenido/medios/${id}`)
+      .set('Authorization', `Bearer ${linda}`)
+      .expect(403);
+    await http
+      .delete(`/api/v1/contenido/medios/${id}`)
+      .set('Authorization', `Bearer ${anita}`)
+      .expect(200);
+    await http.get(`/api/v1/contenido/medios/${id}/archivo`).expect(404);
+  });
+
+  it('acepta una subida de unos 5 MB', async () => {
+    const anita = await login('anita@anycolor.pe');
+    const grande = Buffer.concat([png, Buffer.alloc(5 * 1024 * 1024)]);
+    const r = await http
+      .post('/api/v1/contenido/medios')
+      .set('Authorization', `Bearer ${anita}`)
+      .field('titulo', 'Grande')
+      .field('categoria', 'otros')
+      .attach('archivo', grande, {
+        filename: 'g.png',
+        contentType: 'image/png',
+      })
+      .expect(201);
+    await http
+      .delete(`/api/v1/contenido/medios/${r.body.id}`)
+      .set('Authorization', `Bearer ${anita}`)
+      .expect(200);
+  });
+
+  it('el SUPER_ADMIN gestiona textos y testimonios', async () => {
+    const anita = await login('anita@anycolor.pe');
+    const auth = { Authorization: `Bearer ${anita}` };
+    const antes = (await http.get('/api/v1/contenido')).body.textos;
+    await http
+      .put('/api/v1/contenido/textos')
+      .set(auth)
+      .send({ ...antes, heroTitulo: 'Titular de prueba' })
+      .expect(200);
+    expect((await http.get('/api/v1/contenido')).body.textos.heroTitulo).toBe(
+      'Titular de prueba',
+    );
+    await http
+      .put('/api/v1/contenido/textos')
+      .set(auth)
+      .send(antes)
+      .expect(200);
+
+    const t = await http
+      .post('/api/v1/contenido/testimonios')
+      .set(auth)
+      .send({
+        nombre: 'Clienta',
+        servicio: 'Corte',
+        texto: 'Muy bien',
+        estrellas: 5,
+      })
+      .expect(201);
+    await http
+      .post('/api/v1/contenido/testimonios')
+      .set(auth)
+      .send({ nombre: 'X', servicio: 'Y', texto: 'Z', estrellas: 9 })
+      .expect(400);
+    expect(
+      (await http.get('/api/v1/contenido')).body.testimonios.length,
+    ).toBeGreaterThan(0);
+    await http
+      .patch(`/api/v1/contenido/testimonios/${t.body.id}`)
+      .set(auth)
+      .send({ activo: false })
+      .expect(200);
+    await http
+      .delete(`/api/v1/contenido/testimonios/${t.body.id}`)
+      .set(auth)
+      .expect(200);
+  });
+
+  it('GET /clientas: ADMIN_SEDE y SUPER_ADMIN sí; CLIENTE no', async () => {
+    const linda = await login('linda@anycolor.pe');
+    const r = await http
+      .get('/api/v1/clientas?q=a')
+      .set('Authorization', `Bearer ${linda}`)
+      .expect(200);
+    expect(Array.isArray(r.body)).toBe(true);
+    if (r.body.length) {
+      expect(r.body[0]).toHaveProperty('totalCitas');
+      expect(r.body[0]).toHaveProperty('servicioFavorito');
+    }
+    const anita = await login('anita@anycolor.pe');
+    const ana = await login('ana@correo.com');
+    await http
+      .get('/api/v1/clientas')
+      .set('Authorization', `Bearer ${anita}`)
+      .expect(200);
+    await http
+      .get('/api/v1/clientas')
+      .set('Authorization', `Bearer ${ana}`)
+      .expect(403);
+  });
+
+  it('atención con pago adelantado: código, caja con adelanto, 409 al repetir y detalle en /citas/mias', async () => {
+    const SHAMPOO = '55555555-1111-4111-8111-000000000001';
+    const fecha = dentroDe(7 + Math.floor(Math.random() * 300));
+    const email = `atencion-${Date.now()}@correo.com`;
+    const token = (
+      await http
+        .post('/api/v1/auth/registro')
+        .send({ nombre: 'Clienta Atención', email, clave: 'Clave2026' })
+        .expect(201)
+    ).body.token as string;
+    const auth = { Authorization: `Bearer ${token}` };
+    const otraClienta = {
+      Authorization: `Bearer ${await login('ana@correo.com')}`,
+    };
+    const jorge = {
+      Authorization: `Bearer ${await login('jorge@anycolor.pe')}`,
+    };
+    const pedido = {
+      servicioId: CORTE,
+      estilistaId: ESTHER,
+      inicio: `${fecha}T17:00:00-05:00`,
+    };
+    await http
+      .post('/api/v1/citas/bloqueos')
+      .set(auth)
+      .send(pedido)
+      .expect(201);
+    const cita = await http
+      .post('/api/v1/citas')
+      .set(auth)
+      .send(pedido)
+      .expect(201);
+    const pago = await http
+      .post('/api/v1/pagos')
+      .set(auth)
+      .send({ citaId: cita.body.id })
+      .expect(201);
+    // antes de aprobarse no hay código
+    const pendiente = await http
+      .get(`/api/v1/pagos/${pago.body.pagoId}/recibo`)
+      .set(auth)
+      .expect(200);
+    expect(pendiente.body.codigo).toBeNull();
+    const aprobado = await http
+      .post(`/api/v1/pagos/simulado/${pago.body.pagoId}`)
+      .set(auth)
+      .send({ resultado: 'aprobado' })
+      .expect(200);
+    const codigo = aprobado.body.codigo as string;
+    expect(codigo).toMatch(/^AC-[A-HJ-NP-Z2-9]{6}$/);
+
+    // recibo: solo la dueña
+    const recibo = await http
+      .get(`/api/v1/pagos/${pago.body.pagoId}/recibo`)
+      .set(auth)
+      .expect(200);
+    expect(recibo.body).toMatchObject({
+      pagoId: pago.body.pagoId,
+      codigo,
+      monto: 40,
+      estado: 'aprobado',
+      cita: {
+        id: cita.body.id,
+        servicio: 'Corte Dama',
+        sede: 'AnyColor Surco',
+      },
+    });
+    await http
+      .get(`/api/v1/pagos/${pago.body.pagoId}/recibo`)
+      .set(otraClienta)
+      .expect(403);
+
+    const mias = await http.get('/api/v1/citas/mias').set(auth).expect(200);
+    expect(mias.body[0]).toMatchObject({
+      pagoId: pago.body.pagoId,
+      pagoCodigo: codigo,
+      atencion: null,
+    });
+
+    // caja de Surco consulta el código; el admin de San Borja no puede
+    const cajera = {
+      Authorization: `Bearer ${await login('maribel@anycolor.pe')}`,
+    };
+    const consulta = await http
+      .get(`/api/v1/ventas/atencion/${codigo}`)
+      .set(cajera)
+      .expect(200);
+    expect(consulta.body).toMatchObject({
+      cita: {
+        id: cita.body.id,
+        servicioId: CORTE,
+        estado: 'confirmada',
+        sede: 'AnyColor Surco',
+      },
+      pago: { codigo, monto: 40, estado: 'aprobado' },
+      yaAtendida: false,
+    });
+    await http.get('/api/v1/ventas/atencion/AC-ZZZZZZ').set(cajera).expect(404);
+    await http.get('/api/v1/ventas/atencion/xx').set(cajera).expect(400);
+    await http.get(`/api/v1/ventas/atencion/${codigo}`).set(jorge).expect(403);
+    await http.get(`/api/v1/ventas/atencion/${codigo}`).set(auth).expect(403);
+
+    // venta con citaId: servicio (40) + producto (55); el adelanto de 40 se descuenta
+    const venta = {
+      citaId: cita.body.id,
+      metodoPago: 'yape',
+      items: [
+        { tipo: 'servicio', servicioId: CORTE, cantidad: 1 },
+        { tipo: 'producto', productoId: SHAMPOO, cantidad: 1 },
+      ],
+    };
+    const v = await http
+      .post('/api/v1/ventas')
+      .set(cajera)
+      .send(venta)
+      .expect(201);
+    expect(v.body).toMatchObject({ total: 95, adelanto: 40, saldo: 55 });
+
+    // repetir: la cita ya fue atendida
+    const repetida = await http
+      .post('/api/v1/ventas')
+      .set(cajera)
+      .send(venta)
+      .expect(409);
+    expect(repetida.body.message).toBe('Esta cita ya fue atendida');
+    expect(
+      (await http.get(`/api/v1/ventas/atencion/${codigo}`).set(cajera)).body
+        .yaAtendida,
+    ).toBe(true);
+
+    const despues = await http.get('/api/v1/citas/mias').set(auth).expect(200);
+    expect(despues.body[0].estado).toBe('finalizada');
+    expect(despues.body[0].atencion).toMatchObject({
+      ventaId: v.body.id,
+      total: 95,
+      adelanto: 40,
+      saldo: 55,
+      metodoPago: 'yape',
+    });
+    expect(despues.body[0].atencion.items).toHaveLength(2);
+    expect(despues.body[0].atencion.items[0]).toHaveProperty('precioUnitario');
   });
 });

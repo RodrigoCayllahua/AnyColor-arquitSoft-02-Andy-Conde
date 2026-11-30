@@ -2,10 +2,10 @@ import { cn } from '@/lib/cn';
 
 const estilos: Record<string, string> = {
   pendiente: 'bg-aviso-50 text-aviso-700',
-  confirmada: 'bg-marino-50 text-marino-700',
+  confirmada: 'bg-carmesi-50 text-marino-700',
   en_atencion: 'bg-violeta-50 text-violeta-700',
   finalizada: 'bg-ok-50 text-ok-700',
-  cancelada: 'bg-error-50 text-error-700',
+  cancelada: 'bg-gris-50 text-gris-700',
   pagado: 'bg-ok-50 text-ok-700',
   rechazado: 'bg-error-50 text-error-700',
   neutro: 'bg-fondo text-suave',

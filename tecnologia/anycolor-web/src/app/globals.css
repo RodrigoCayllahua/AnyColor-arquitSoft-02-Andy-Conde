@@ -1,51 +1,175 @@
 @import "tailwindcss";
 
-/* Tokens de AnyColor Salón */
+/* Tokens de AnyColor Salón: una sola paleta marina para sitio, ingreso y gestión */
 @theme {
-  --font-sans: var(--font-inter), system-ui, sans-serif;
+  --font-sans: var(--font-geist), system-ui, sans-serif;
   --font-serif: var(--font-fraunces), Georgia, serif;
 
-  --color-marino-50: #eef2f9;
-  --color-marino-100: #dbe4f2;
-  --color-marino-200: #b9c9e4;
-  --color-marino-600: #2a4f87;
-  --color-marino-700: #1f3b66;
-  --color-marino-800: #182f52;
-  --color-marino-900: #11233e;
+  /* Escala "marino": se conservan los nombres para no tocar cada pantalla, pero ahora son de vidrio sobre azul */
+  --color-marino-50: rgb(255 255 255 / 0.07);
+  --color-marino-100: rgb(255 255 255 / 0.12);
+  --color-marino-200: #9fb0cc;
+  --color-marino-600: #7aa7ff;
+  --color-marino-700: #8fb4ff;
+  --color-marino-800: #eaf0fa;
+  --color-marino-900: #06101f;
 
-  --color-carmesi-50: #fdeef0;
-  --color-carmesi-100: #fad7dc;
-  --color-carmesi-600: #dc324a;
-  --color-carmesi-700: #bf2339;
+  /* Acento azul suave (antes carmesí) */
+  --color-carmesi-50: rgb(91 141 239 / 0.16);
+  --color-carmesi-100: rgb(91 141 239 / 0.28);
+  --color-carmesi-600: #3d6fd6;
+  --color-carmesi-700: #8fb4ff;
 
-  --color-crema: #fbf5f2;
+  --color-rosa: #e8798a;
+  --color-boton: #f2f6ff;
+  --color-sobre-boton: #0a1a3a;
   --color-whatsapp: #167a43;
-  --color-fondo: #f7f8fb;
-  --color-texto: #1b2433;
-  --color-suave: #5a6477;
-  --color-borde: #e1e5ed;
 
-  --color-ok-50: #e8f6ee;
-  --color-ok-700: #17703f;
-  --color-aviso-50: #fff4dc;
-  --color-aviso-700: #8a5a00;
-  --color-violeta-50: #f0ebfb;
-  --color-violeta-700: #5a3fa6;
-  --color-error-50: #fdecec;
-  --color-error-700: #b42323;
+  --color-fondo: rgb(255 255 255 / 0.05);
+  --color-texto: #eaf0fa;
+  --color-suave: #9fb0cc;
+  --color-borde: rgb(255 255 255 / 0.12);
+  --color-superficie: rgb(255 255 255 / 0.06);
+  --color-panel: #0c1d3d;
+  --color-tinta: rgb(255 255 255 / 0.12);
+  --color-tinta-2: rgb(255 255 255 / 0.2);
 
-  --radius-tarjeta: 12px;
-  --shadow-tarjeta: 0 1px 2px rgb(27 36 51 / 0.05), 0 1px 3px rgb(27 36 51 / 0.04);
+  --color-ok-50: rgb(45 212 191 / 0.16);
+  --color-ok-700: #5eead4;
+  --color-aviso-50: rgb(251 191 36 / 0.16);
+  --color-aviso-700: #fcd34d;
+  --color-violeta-50: rgb(167 139 250 / 0.18);
+  --color-violeta-700: #c4b5fd;
+  --color-error-50: rgb(232 121 138 / 0.16);
+  --color-error-700: #f4a3b0;
+  --color-gris-50: rgb(148 163 184 / 0.16);
+  --color-gris-700: #b4c0d4;
+
+  /* Superficies y estados que cambian entre el tema marino y el claro de gestión */
+  --color-borde-fuerte: rgb(255 255 255 / 0.2);
+  --color-hover: rgb(255 255 255 / 0.12);
+  --color-campo: rgb(255 255 255 / 0.05);
+  --color-campo-foco: rgb(255 255 255 / 0.08);
+  --color-boton-hover: #ffffff;
+  --color-barra: rgb(8 21 48 / 0.7);
+  --color-barra-solida: #081530;
+  --color-lateral: rgb(6 16 31 / 0.55);
+  --color-etiqueta: #ffffff;
+  --shadow-barra: 0 12px 40px rgb(0 0 0 / 0.45), inset 0 1px 0 rgb(255 255 255 / 0.08);
+
+  --radius-tarjeta: 18px;
+  --shadow-tarjeta: 0 8px 32px rgb(2 8 23 / 0.35);
+  --shadow-flota: 0 16px 48px rgb(2 8 23 / 0.55);
   --ease-out: cubic-bezier(0.23, 1, 0.32, 1);
-  --shadow-flota: 0 8px 24px rgb(27 36 51 / 0.12);
+}
+
+/* Compatibilidad: antes había un tema oscuro aparte; ahora todo el producto es marino */
+.tema-glass { color: var(--color-texto); }
+option { background: #0c1d3d; color: #eaf0fa; }
+
+/* Tema claro de gestión, mis citas y pago: vidrio blanco sobre fondo claro; el marino queda como acento */
+.tema-claro {
+  color-scheme: light;
+  color: #0f1b33;
+  --color-marino-50: rgb(30 76 154 / 0.09);
+  --color-marino-100: rgb(15 27 51 / 0.09);
+  --color-marino-200: #5b6b85;
+  --color-marino-600: #1e4c9a;
+  --color-marino-700: #1e4c9a;
+  --color-marino-800: #0f1b33;
+  --color-marino-900: #0f1b33;
+  --color-carmesi-50: rgb(30 76 154 / 0.1);
+  --color-carmesi-100: rgb(30 76 154 / 0.18);
+  --color-carmesi-600: #1e4c9a;
+  --color-carmesi-700: #1e4c9a;
+  --color-rosa: #d9485f;
+  --color-boton: #163a78;
+  --color-sobre-boton: #ffffff;
+  --color-boton-hover: #1e4c9a;
+  --color-fondo: rgb(15 27 51 / 0.04);
+  --color-texto: #0f1b33;
+  --color-suave: #5b6b85;
+  --color-borde: rgb(15 27 51 / 0.09);
+  --color-borde-fuerte: rgb(15 27 51 / 0.18);
+  --color-superficie: rgb(255 255 255 / 0.78);
+  --color-panel: #ffffff;
+  --color-tinta: rgb(15 27 51 / 0.06);
+  --color-tinta-2: rgb(15 27 51 / 0.11);
+  --color-hover: rgb(15 27 51 / 0.06);
+  --color-campo: rgb(255 255 255 / 0.9);
+  --color-campo-foco: #ffffff;
+  --color-barra: rgb(255 255 255 / 0.82);
+  --color-barra-solida: #ffffff;
+  --color-lateral: rgb(255 255 255 / 0.72);
+  --color-etiqueta: #1e4c9a;
+  --color-ok-50: rgb(13 148 136 / 0.12);
+  --color-ok-700: #0f766e;
+  --color-aviso-50: rgb(245 158 11 / 0.17);
+  --color-aviso-700: #8a4a06;
+  --color-violeta-50: rgb(124 58 237 / 0.1);
+  --color-violeta-700: #6d28d9;
+  --color-error-50: rgb(225 29 72 / 0.1);
+  --color-error-700: #be123c;
+  --color-gris-50: rgb(100 116 139 / 0.14);
+  --color-gris-700: #475569;
+  --shadow-tarjeta: 0 4px 24px rgb(15 27 51 / 0.07);
+  --shadow-flota: 0 18px 50px rgb(15 27 51 / 0.2);
+  --shadow-barra: 0 10px 32px rgb(15 27 51 / 0.16), inset 0 1px 0 #fff;
+}
+.tema-claro option { background: #fff; color: #0f1b33; }
+.tema-claro :focus-visible { outline-color: #1e4c9a; }
+.tema-claro .vidrio {
+  border-color: rgb(255 255 255 / 0.95);
+  background: rgb(255 255 255 / 0.76);
+  box-shadow: 0 0 0 1px rgb(15 27 51 / 0.05), var(--shadow-tarjeta);
+}
+.tema-claro .boton-brillo { box-shadow: 0 6px 18px rgb(22 58 120 / 0.28); }
+.tema-claro dialog.dialogo::backdrop { background: rgb(15 27 51 / 0.38); }
+
+/* Fondo claro: degradado muy sutil con dos halos suaves */
+.fondo-claro {
+  background:
+    radial-gradient(45% 35% at 85% -5%, rgb(120 160 230 / 0.2), transparent 70%),
+    radial-gradient(40% 35% at 5% 90%, rgb(150 180 235 / 0.16), transparent 70%),
+    linear-gradient(180deg, #f7f9fc 0%, #eef2f8 100%);
+}
+
+/* Fondo cinematográfico: marino profundo con un foco de luz azul desde arriba */
+.fondo-glass {
+  background:
+    radial-gradient(60% 45% at 50% -5%, rgb(30 76 154 / 0.75), transparent 70%),
+    radial-gradient(40% 40% at 90% 85%, rgb(30 76 154 / 0.28), transparent 70%),
+    radial-gradient(35% 35% at 5% 60%, rgb(91 141 239 / 0.12), transparent 70%),
+    linear-gradient(180deg, #0a1a3a 0%, #06101f 70%);
+}
+
+/* Tarjeta de vidrio esmerilado */
+.vidrio {
+  border: 1px solid var(--color-borde);
+  background: var(--color-superficie);
+  box-shadow: inset 0 1px 0 rgb(255 255 255 / 0.07), var(--shadow-tarjeta);
+}
+.vidrio-hover {
+  transition: transform 200ms var(--ease-out), border-color 200ms, background-color 200ms;
+}
+@media (hover: hover) {
+  .tema-claro .vidrio-hover:hover {
+    border-color: #fff;
+    background: rgb(255 255 255 / 0.92);
+  }
+  .vidrio-hover:hover {
+    transform: translateY(-3px);
+    border-color: rgb(255 255 255 / 0.24);
+    background: rgb(255 255 255 / 0.09);
+  }
 }
 
 html {
   scroll-behavior: smooth;
+  background: #06101f;
 }
 
 body {
-  background: var(--color-fondo);
   color: var(--color-texto);
   font-family: var(--font-sans);
   -webkit-font-smoothing: antialiased;
@@ -53,7 +177,7 @@ body {
 }
 
 :focus-visible {
-  outline: 2px solid var(--color-marino-600);
+  outline: 2px solid #8fb4ff;
   outline-offset: 2px;
 }
 
@@ -63,6 +187,7 @@ body {
   }
   *, *::before, *::after {
     animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
     transition-duration: 0.01ms !important;
   }
 }
@@ -73,12 +198,13 @@ dialog.dialogo {
   padding: 0;
   border: 0;
   background: transparent;
+  color: inherit;
   max-width: calc(100vw - 2rem);
   max-height: calc(100dvh - 2rem);
   overflow: visible;
 }
 dialog.dialogo::backdrop {
-  background: rgb(17 35 62 / 0.45);
+  background: rgb(3 9 22 / 0.7);
 }
 dialog.dialogo[open] {
   animation: aparecer 0.16s ease-out;
@@ -108,14 +234,6 @@ dialog.dialogo.lateral[open] {
   animation: pulso 1.4s ease-in-out infinite;
 }
 
-/* Fondo del hero: dos halos de la paleta sobre crema */
-.malla-suave {
-  background:
-    radial-gradient(55% 70% at 88% 8%, rgb(220 50 74 / 0.13), transparent 62%),
-    radial-gradient(45% 60% at 4% 95%, rgb(31 59 102 / 0.11), transparent 62%),
-    var(--color-crema);
-}
-
 /* Grano fino para que los degradados no se vean planos */
 .grano::after {
   content: '';
@@ -123,8 +241,8 @@ dialog.dialogo.lateral[open] {
   inset: 0;
   pointer-events: none;
   opacity: 0.35;
-  mix-blend-mode: multiply;
-  background-image: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='160' height='160'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2' stitchTiles='stitch'/><feColorMatrix values='0 0 0 0 0.1  0 0 0 0 0.15  0 0 0 0 0.25  0 0 0 .55 0'/></filter><rect width='100%' height='100%' filter='url(%23n)'/></svg>");
+  mix-blend-mode: soft-light;
+  background-image: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='160' height='160'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2' stitchTiles='stitch'/><feColorMatrix values='0 0 0 0 0.1  0 0 0 0 0.1  0 0 0 0 0.12  0 0 0 .55 0'/></filter><rect width='100%' height='100%' filter='url(%23n)'/></svg>");
 }
 
 /* Carrusel: sin barra de desplazamiento visible */
@@ -137,8 +255,59 @@ dialog.dialogo.lateral[open] {
 
 /* Hace que los elementos pulsables respondan al tacto */
 .presiona {
-  transition: transform 160ms var(--ease-out), background-color 160ms, border-color 160ms, box-shadow 200ms;
+  transition: transform 160ms var(--ease-out), background-color 160ms, border-color 160ms, box-shadow 200ms, color 160ms;
 }
 .presiona:active {
   transform: scale(0.97);
 }
+
+/* Visor a pantalla completa de la galería */
+dialog.visor {
+  margin: 0;
+  padding: 0;
+  border: 0;
+  width: 100vw;
+  height: 100dvh;
+  max-width: 100vw;
+  max-height: 100dvh;
+  background: rgb(4 10 24 / 0.97);
+  color: #fff;
+}
+dialog.visor::backdrop {
+  background: #040a18;
+}
+dialog.visor[open] {
+  animation: aparecer 0.2s ease-out;
+}
+
+/* Titulares de display fino y elegante */
+@layer base {
+  .font-serif { font-weight: 340; letter-spacing: -0.01em; }
+}
+.display { font-weight: 300; letter-spacing: -0.03em; line-height: 0.98; }
+
+/* Barra fina de progreso de scroll */
+@keyframes progreso {
+  from { transform: scaleX(0); }
+  to { transform: scaleX(1); }
+}
+.progreso-scroll {
+  transform-origin: 0 50%;
+  animation: progreso linear both;
+  animation-timeline: scroll(root);
+}
+
+/* Anillos de luz y flotación suave de la portada */
+@keyframes giro { to { transform: rotate(360deg); } }
+@keyframes flota { 50% { transform: translateY(-10px); } }
+.anillo-giro { animation: giro 70s linear infinite; }
+.flota { animation: flota 7s ease-in-out infinite; }
+
+/* Botón principal: píldora clara con brillo azul */
+.boton-brillo {
+  box-shadow: inset 0 0 0 1px rgb(255 255 255 / 0.6), 0 10px 34px rgb(61 111 214 / 0.5), 0 0 60px rgb(122 167 255 / 0.22);
+}
+
+/* Carrusel de resultados: se desplaza con el dedo o el cursor */
+.pista-resultados { touch-action: pan-y; cursor: grab; }
+.pista-resultados:active { cursor: grabbing; }

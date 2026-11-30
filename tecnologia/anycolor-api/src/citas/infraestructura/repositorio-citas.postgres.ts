@@ -2,7 +2,11 @@
 // INFRAESTRUCTURA · RepositorioCitas implementado con PostgreSQL (patrón Repository)
 // =============================================================
 import type { Pool } from 'pg';
-import type { CitaVista, RepositorioCitas } from '../dominio/contratos';
+import type {
+  AtencionVista,
+  CitaVista,
+  RepositorioCitas,
+} from '../dominio/contratos';
 import { HorarioOcupadoError } from '../dominio/errores';
 import { Cita, type EstadoCita } from '../dominio/modelos/cita.modelo';
 import { RangoHorario } from '../dominio/modelos/rango-horario';
@@ -19,11 +23,26 @@ interface FilaCita {
   estado: EstadoCita;
 }
 
-const SELECT_VISTA = `
+// Detalle de la venta de caja de la cita (null si aún no se atendió)
+const ATENCION = `
+  (SELECT json_build_object(
+      'ventaId', v.id, 'fecha', v.creado_en, 'total', v.total::float,
+      'adelanto', v.adelanto::float, 'saldo', v.saldo::float, 'metodoPago', v.metodo_pago,
+      'items', COALESCE((SELECT json_agg(json_build_object(
+          'descripcion', i.descripcion, 'cantidad', i.cantidad,
+          'precioUnitario', i.precio_unitario::float, 'subtotal', i.subtotal::float)
+          ORDER BY i.descripcion)
+        FROM venta_items i WHERE i.venta_id = v.id), '[]'::json))
+   FROM ventas v WHERE v.cita_id = c.id)`;
+
+const selectVista = (conAtencion: boolean) => `
   SELECT c.id, c.inicio, c.fin, c.estado, s.nombre AS servicio, COALESCE(s.precio_oferta, s.precio) AS precio,
          e.nombre AS estilista, u.nombre AS cliente, se.nombre AS sede,
          (SELECT p.estado FROM pagos p WHERE p.cita_id = c.id
-          ORDER BY (p.estado = 'aprobado') DESC, p.creado_en DESC LIMIT 1) AS pago
+          ORDER BY (p.estado = 'aprobado') DESC, p.creado_en DESC LIMIT 1) AS pago,
+         (SELECT p.id FROM pagos p WHERE p.cita_id = c.id AND p.estado = 'aprobado') AS pago_id,
+         (SELECT p.codigo FROM pagos p WHERE p.cita_id = c.id AND p.estado = 'aprobado') AS pago_codigo
+         ${conAtencion ? `, ${ATENCION} AS atencion` : ''}
   FROM citas c
   JOIN servicios s ON s.id = c.servicio_id
   JOIN usuarios e  ON e.id = c.estilista_id
@@ -97,7 +116,7 @@ export class RepositorioCitasPostgres implements RepositorioCitas {
     estilistaId?: string;
   }): Promise<CitaVista[]> {
     const { rows } = await this.pool.query(
-      `${SELECT_VISTA}
+      `${selectVista(false)}
        WHERE c.inicio >= $1 AND c.inicio < $2
          AND ($3::uuid IS NULL OR c.sede_id = $3)
          AND ($4::uuid IS NULL OR c.estilista_id = $4)
@@ -109,7 +128,7 @@ export class RepositorioCitasPostgres implements RepositorioCitas {
 
   async listarDeCliente(clienteId: string): Promise<CitaVista[]> {
     const { rows } = await this.pool.query(
-      `${SELECT_VISTA} WHERE c.cliente_id = $1 ORDER BY c.inicio DESC`,
+      `${selectVista(true)} WHERE c.cliente_id = $1 ORDER BY c.inicio DESC`,
       [clienteId],
     );
     return rows.map(aVista);
@@ -143,5 +162,20 @@ function aVista(f: Record<string, unknown>): CitaVista {
     cliente: f.cliente as string,
     sede: f.sede as string,
     pago: (f.pago as CitaVista['pago']) ?? null,
+    ...(f.atencion !== undefined
+      ? {
+          pagoId: (f.pago_id as string | null) ?? null,
+          pagoCodigo: (f.pago_codigo as string | null) ?? null,
+          atencion: aAtencion(f.atencion as Record<string, unknown> | null),
+        }
+      : {}),
+  };
+}
+
+function aAtencion(a: Record<string, unknown> | null): AtencionVista | null {
+  if (!a) return null;
+  return {
+    ...(a as unknown as AtencionVista),
+    fecha: new Date(a.fecha as string).toISOString(),
   };
 }

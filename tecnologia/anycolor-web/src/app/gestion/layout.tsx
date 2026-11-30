@@ -1,6 +1,6 @@
 'use client';
 // Sistema de gestión: barra lateral, encabezado y control de acceso por rol.
-import { ChevronsLeft, ChevronsRight, LogOut, Menu, MapPin } from 'lucide-react';
+import { ChevronsLeft, ChevronsRight, Ellipsis, LogOut, MapPin } from 'lucide-react';
 import Image from 'next/image';
 import Link from 'next/link';
 import { usePathname, useRouter } from 'next/navigation';
@@ -8,6 +8,8 @@ import { useEffect, useMemo, useState } from 'react';
 import { GestionContexto } from '@/components/gestion/contexto';
 import { MODULOS, NOMBRE_ROL } from '@/components/gestion/modulos';
 import { Dialog } from '@/components/ui/dialog';
+import { Skeleton } from '@/components/ui/skeleton';
+import { NavVidrio, type ItemNav } from '@/components/ui/nav-vidrio';
 import { api, type Sede } from '@/lib/api';
 import { cn } from '@/lib/cn';
 import { cerrarSesion } from '@/lib/sesion';
@@ -16,8 +18,8 @@ import { useSesion } from '@/lib/usar-sesion';
 function Logo({ compacto }: { compacto?: boolean }) {
   return (
     <Link href="/gestion" className="flex items-center gap-2.5" aria-label="AnyColor, inicio de gestión">
-      <Image src="/logo-anycolor.png" alt="" width={36} height={36} className="size-9 shrink-0 rounded-lg bg-white" />
-      {!compacto && <span className="font-serif text-lg font-semibold text-white">AnyColor</span>}
+      <span className="flex size-9 shrink-0 items-center justify-center rounded-xl bg-white shadow-tarjeta ring-1 ring-borde"><Image src="/logo-anycolor.png" alt="" width={36} height={36} className="size-7 rounded-md" /></span>
+      {!compacto && <span className="font-serif text-lg text-texto">AnyColor</span>}
     </Link>
   );
 }
@@ -26,7 +28,7 @@ export default function GestionLayout({ children }: Readonly<{ children: React.R
   const { sesion, listo } = useSesion();
   const ruta = usePathname();
   const router = useRouter();
-  const [colapsada, setColapsada] = useState(false);
+  const [colapsada, setColapsada] = useState(true);
   const [menu, setMenu] = useState(false);
   const [sedes, setSedes] = useState<Sede[]>([]);
   const [sedeElegida, setSedeId] = useState('');
@@ -49,12 +51,21 @@ export default function GestionLayout({ children }: Readonly<{ children: React.R
   }, []);
 
   if (!listo || !sesion || sesion.usuario.rol === 'CLIENTE' || !permitido) {
-    return <div className="grid min-h-dvh place-items-center text-sm text-suave" role="status">Cargando…</div>;
+    return <div className="tema-claro fondo-claro grid min-h-dvh place-items-center text-sm text-suave" role="status"><Skeleton className="h-10 w-40" /><span className="sr-only">Cargando…</span></div>;
   }
 
   const esSuper = sesion.usuario.rol === 'SUPER_ADMIN';
   const sedeId = esSuper ? sedeElegida : sesion.usuario.sedeId ?? '';
   const sedeActual = sedes.find((s) => s.id === sedeId)?.nombre ?? (esSuper ? 'Todas las sedes' : 'Mi sede');
+
+  // En móvil caben cuatro accesos: si hay más módulos, el último abre el resto
+  const visibles = modulos.length > 4 ? modulos.slice(0, 3) : modulos;
+  const itemsMovil: ItemNav[] = [
+    ...visibles.map((m) => ({ clave: m.href, texto: m.texto, icono: m.icono, href: m.href, activo: m === actual })),
+    ...(modulos.length > 4
+      ? [{ clave: 'mas', texto: 'Más', icono: Ellipsis, onClick: () => setMenu(true), activo: !!actual && !visibles.includes(actual) }]
+      : []),
+  ];
 
   const salir = () => {
     cerrarSesion();
@@ -73,8 +84,8 @@ export default function GestionLayout({ children }: Readonly<{ children: React.R
               title={alColapsar ? m.texto : undefined}
               aria-current={activo ? 'page' : undefined}
               className={cn(
-                'presiona relative flex h-10 items-center gap-3 rounded-lg px-3 text-sm font-medium',
-                activo ? 'bg-white/15 text-white before:absolute before:-left-3 before:top-2 before:h-6 before:w-1 before:rounded-r-full before:bg-carmesi-600' : 'text-marino-200 hover:bg-white/10 hover:text-white',
+                'presiona relative flex h-10 items-center gap-3 rounded-xl px-3 text-sm font-medium',
+                activo ? 'bg-marino-600 text-white shadow-[0_6px_16px_rgb(30_76_154/0.28)]' : 'text-suave hover:bg-hover hover:text-texto',
                 alColapsar && 'justify-center px-0',
               )}
             >
@@ -89,10 +100,10 @@ export default function GestionLayout({ children }: Readonly<{ children: React.R
 
   return (
     <GestionContexto.Provider value={{ sesion, sedes, sedeId, setSedeId, esSuper }}>
-      <div className="flex min-h-dvh">
+      <div className="tema-claro fondo-claro flex min-h-dvh text-texto">
         <aside
           className={cn(
-            'sticky top-0 hidden h-dvh shrink-0 flex-col bg-gradient-to-b from-marino-700 to-marino-900 p-3 transition-[width] duration-200 ease-[var(--ease-out)] md:flex',
+            'sticky top-0 hidden h-dvh shrink-0 flex-col border-r border-white/80 bg-lateral p-3 backdrop-blur-xl transition-[width] duration-200 ease-[var(--ease-out)] md:flex',
             colapsada ? 'w-[4.5rem]' : 'w-60',
           )}
         >
@@ -100,7 +111,7 @@ export default function GestionLayout({ children }: Readonly<{ children: React.R
           <nav className="mt-4 flex-1" aria-label="Módulos">{enlaces(colapsada)}</nav>
           <button
             onClick={() => setColapsada(!colapsada)}
-            className={cn('flex h-10 items-center gap-3 rounded-lg px-3 text-sm text-marino-200 hover:bg-white/10 hover:text-white', colapsada && 'justify-center px-0')}
+            className={cn('flex h-10 items-center gap-3 rounded-lg px-3 text-sm text-suave hover:bg-hover hover:text-texto', colapsada && 'justify-center px-0')}
             aria-label={colapsada ? 'Expandir menú' : 'Contraer menú'}
           >
             {colapsada ? <ChevronsRight className="size-5" aria-hidden /> : <><ChevronsLeft className="size-5" aria-hidden />Contraer</>}
@@ -108,10 +119,10 @@ export default function GestionLayout({ children }: Readonly<{ children: React.R
         </aside>
 
         <div className="flex min-w-0 flex-1 flex-col">
-          <header className="sticky top-0 z-30 flex h-14 items-center gap-3 border-b border-borde bg-white/90 px-4 backdrop-blur">
-            <button className="rounded-lg p-2 text-marino-700 hover:bg-fondo md:hidden" aria-label="Abrir menú" onClick={() => setMenu(true)}>
-              <Menu className="size-5" aria-hidden />
-            </button>
+          <header className="sticky top-0 z-30 flex h-14 items-center gap-3 border-b border-white/80 bg-lateral px-4">
+            <Link href="/gestion" className="flex items-center gap-2 md:hidden" aria-label="AnyColor, inicio de gestión">
+              <span className="flex size-8 items-center justify-center rounded-xl bg-white"><Image src="/logo-anycolor.png" alt="" width={32} height={32} className="size-6 rounded-md" /></span>
+            </Link>
             <p className="hidden text-sm text-suave first-letter:uppercase sm:block">{hoy}</p>
             <div className="ml-auto flex items-center gap-3">
               {esSuper ? (
@@ -121,7 +132,7 @@ export default function GestionLayout({ children }: Readonly<{ children: React.R
                   <select
                     value={sedeElegida}
                     onChange={(e) => setSedeId(e.target.value)}
-                    className="h-9 max-w-[10rem] rounded-lg border border-borde bg-white px-2 text-sm"
+                    className="h-9 max-w-[10rem] rounded-lg border border-borde bg-superficie px-2 text-sm"
                   >
                     <option value="">Todas las sedes</option>
                     {sedes.map((s) => <option key={s.id} value={s.id}>{s.nombre}</option>)}
@@ -139,17 +150,18 @@ export default function GestionLayout({ children }: Readonly<{ children: React.R
               </button>
             </div>
           </header>
-          <main className="mx-auto w-full max-w-6xl flex-1 p-4 sm:p-6">{children}</main>
+          <main className="mx-auto w-full max-w-6xl flex-1 p-4 pb-28 sm:p-6 md:pb-6">{children}</main>
         </div>
-      </div>
+      <NavVidrio items={itemsMovil} etiqueta="Módulos" />
 
       <Dialog abierto={menu} onCerrar={() => setMenu(false)} titulo="AnyColor gestión" lateral>
-        <nav aria-label="Módulos" className="[&_a]:text-texto [&_a:hover]:bg-fondo [&_a:hover]:text-texto [&_a[aria-current]]:bg-marino-50 [&_a[aria-current]]:text-marino-700">
+        <nav aria-label="Módulos">
           {enlaces(false, () => setMenu(false))}
         </nav>
         <p className="mt-6 border-t border-borde pt-4 text-sm text-suave">{sesion.usuario.nombre} · {NOMBRE_ROL[sesion.usuario.rol]}</p>
         <p className="text-sm text-suave">{sedeActual}</p>
       </Dialog>
+      </div>
     </GestionContexto.Provider>
   );
 }

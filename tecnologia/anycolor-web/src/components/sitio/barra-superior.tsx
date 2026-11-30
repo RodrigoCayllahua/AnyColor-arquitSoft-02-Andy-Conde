@@ -1,5 +1,5 @@
 'use client';
-// Barra superior del sitio de clientas.
+// Barra superior del sitio de clientas: vidrio fino sobre el fondo marino.
 import { CalendarDays, LogOut, Menu, UserRound } from 'lucide-react';
 import Image from 'next/image';
 import Link from 'next/link';
@@ -11,11 +11,14 @@ import { cn } from '@/lib/cn';
 import { cerrarSesion } from '@/lib/sesion';
 import { useSesion } from '@/lib/usar-sesion';
 
+/** El logo es carmesí: va sobre una placa blanca redondeada para que se lea en el fondo marino. */
 export function Marca({ className }: { className?: string }) {
   return (
     <Link href="/" className={cn('flex items-center gap-2.5', className)}>
-      <Image src="/logo-anycolor.png" alt="" width={36} height={36} priority className="size-9 rounded-lg" />
-      <span className="font-serif text-lg font-semibold tracking-tight text-marino-700">AnyColor Salón</span>
+      <span className="flex size-9 shrink-0 items-center justify-center rounded-xl bg-white shadow-[0_0_20px_rgb(122_167_255/0.3)]">
+        <Image src="/logo-anycolor.png" alt="" width={36} height={36} priority className="size-7 rounded-md" />
+      </span>
+      <span className="font-serif text-lg tracking-tight text-texto">AnyColor Salón</span>
     </Link>
   );
 }
@@ -28,12 +31,10 @@ export function BarraSuperior() {
 
   const personal = !!sesion && sesion.usuario.rol !== 'CLIENTE';
   const enlaces = [
-    { href: '/#servicios', texto: 'Servicios' },
-    { href: '/#productos', texto: 'Productos' },
-    { href: '/#sedes', texto: 'Sedes' },
-    ...(sesion?.usuario.rol === 'CLIENTE'
-      ? [{ href: '/reservar', texto: 'Reservar' }, { href: '/mis-citas', texto: 'Mis citas' }]
-      : []),
+    { href: '/#destacados', texto: 'Servicios' },
+    { href: '/#resultados', texto: 'Resultados' },
+    { href: '/#contacto', texto: 'Sedes y contacto' },
+    ...(sesion?.usuario.rol === 'CLIENTE' ? [{ href: '/mis-citas', texto: 'Mis citas' }] : []),
     ...(personal ? [{ href: '/gestion', texto: 'Gestión' }] : []),
   ];
 
@@ -44,8 +45,8 @@ export function BarraSuperior() {
   };
 
   return (
-    <header className="sticky top-0 z-40 border-b border-borde bg-white/95 backdrop-blur">
-      <nav className="mx-auto flex h-16 max-w-6xl items-center gap-6 px-4" aria-label="Principal">
+    <header className="sticky top-0 z-40 border-b border-borde bg-[#06101f]/90">
+      <nav className="mx-auto flex h-16 max-w-6xl items-center gap-6 px-4 sm:px-6" aria-label="Principal">
         <Marca />
         <ul className="ml-4 hidden items-center gap-1 md:flex">
           {enlaces.map((e) => (
@@ -53,7 +54,7 @@ export function BarraSuperior() {
               <Link
                 href={e.href}
                 className={cn(
-                  'presiona rounded-lg px-3 py-2 text-sm font-medium text-suave hover:bg-fondo hover:text-texto',
+                  'presiona rounded-full px-3.5 py-2 text-sm font-medium text-suave hover:bg-white/8 hover:text-texto',
                   ruta === e.href && 'text-marino-700',
                 )}
               >
@@ -68,14 +69,16 @@ export function BarraSuperior() {
               <span className="flex items-center gap-1.5 text-sm text-suave">
                 <UserRound className="size-4" aria-hidden />{sesion.usuario.nombre}
               </span>
-              <button onClick={salir} className={estiloBoton('secundario', 'sm')}>Salir</button>
+              <button onClick={salir} className={estiloBoton('fantasma', 'sm')}>Salir</button>
             </>
           ) : (
-            <Link href="/ingresar" className={estiloBoton('primario', 'md')}>Ingresar</Link>
+            <Link href="/ingresar" className={estiloBoton('secundario', 'md')}>Ingresar</Link>
           )}
+          <Link href="/reservar" className={estiloBoton('primario', 'md')}>Reservar</Link>
         </div>
+        <Link href="/reservar" className={estiloBoton('primario', 'sm', 'ml-auto md:hidden')}>Reservar</Link>
         <button
-          className="ml-auto rounded-lg p-2 text-marino-700 hover:bg-fondo md:hidden"
+          className="-ml-3 rounded-full p-2 text-texto hover:bg-white/8 md:hidden"
           aria-label="Abrir menú"
           onClick={() => setMenu(true)}
         >
@@ -87,7 +90,7 @@ export function BarraSuperior() {
         <ul className="space-y-1">
           {enlaces.map((e) => (
             <li key={e.href}>
-              <Link href={e.href} onClick={() => setMenu(false)} className="block rounded-lg px-3 py-2.5 text-sm font-medium hover:bg-fondo">
+              <Link href={e.href} onClick={() => setMenu(false)} className="block rounded-xl px-3 py-2.5 text-sm font-medium hover:bg-white/8">
                 {e.texto}
               </Link>
             </li>

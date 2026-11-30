@@ -1,17 +1,25 @@
 import { randomUUID } from 'node:crypto';
 import type { Pool } from 'pg';
 import {
+  CitaYaAtendidaError,
   NoEncontradoError,
   StockInsuficienteError,
 } from '../../citas/dominio/errores';
+import {
+  pasosHastaFinalizada,
+  type EstadoCita,
+} from '../../citas/dominio/modelos/cita.modelo';
 import { registrarAuditoria } from '../../compartido/auditoria';
-import type {
-  ItemVendido,
-  MetodoPago,
-  PedidoVenta,
-  RepositorioVentas,
-  VentaListada,
-  VentaRegistrada,
+import {
+  calcularSaldo,
+  exigirCitaSinAtender,
+  type AtencionPorCodigo,
+  type ItemVendido,
+  type MetodoPago,
+  type PedidoVenta,
+  type RepositorioVentas,
+  type VentaListada,
+  type VentaRegistrada,
 } from '../dominio/venta';
 
 interface ItemListo extends ItemVendido {
@@ -55,13 +63,32 @@ export class RepositorioVentasPostgres implements RepositorioVentas {
     try {
       await client.query('BEGIN');
 
+      // Atención de una cita: se bloquea la cita para que no se atienda dos veces a la vez
+      let pasosCita: EstadoCita[] = [];
+      let pagoAdelanto: { id: string; monto: number } | null = null;
       if (pedido.citaId) {
-        const { rowCount } = await client.query(
-          'SELECT 1 FROM citas WHERE id = $1 AND sede_id = $2',
+        const cita = await client.query<{ estado: EstadoCita }>(
+          'SELECT estado FROM citas WHERE id = $1 AND sede_id = $2 FOR UPDATE',
           [pedido.citaId, pedido.sedeId],
         );
-        if (!rowCount)
+        if (!cita.rows[0])
           throw new NoEncontradoError('La cita no existe en tu sede');
+        const previa = await client.query(
+          'SELECT 1 FROM ventas WHERE cita_id = $1',
+          [pedido.citaId],
+        );
+        exigirCitaSinAtender((previa.rowCount ?? 0) > 0);
+        pasosCita = pasosHastaFinalizada(cita.rows[0].estado);
+        const pago = await client.query<{ id: string; monto: string }>(
+          `SELECT id, monto FROM pagos
+           WHERE cita_id = $1 AND estado = 'aprobado' AND venta_id IS NULL FOR UPDATE`,
+          [pedido.citaId],
+        );
+        if (pago.rows[0])
+          pagoAdelanto = {
+            id: pago.rows[0].id,
+            monto: Number(pago.rows[0].monto),
+          };
       }
 
       // Orden fijo para que dos ventas simultáneas no se bloqueen entre sí
@@ -105,10 +132,12 @@ export class RepositorioVentasPostgres implements RepositorioVentas {
       }
 
       const total = redondear(items.reduce((s, i) => s + i.subtotal, 0));
+      const adelanto = pagoAdelanto?.monto ?? 0;
+      const saldo = calcularSaldo(total, adelanto);
       const id = randomUUID();
       const { rows } = await client.query<{ creado_en: Date }>(
-        `INSERT INTO ventas (id, sede_id, cajero_id, cita_id, metodo_pago, total)
-         VALUES ($1, $2, $3, $4, $5, $6) RETURNING creado_en`,
+        `INSERT INTO ventas (id, sede_id, cajero_id, cita_id, metodo_pago, total, adelanto, saldo)
+         VALUES ($1, $2, $3, $4, $5, $6, $7, $8) RETURNING creado_en`,
         [
           id,
           pedido.sedeId,
@@ -116,6 +145,8 @@ export class RepositorioVentasPostgres implements RepositorioVentas {
           pedido.citaId ?? null,
           pedido.metodoPago,
           total,
+          adelanto,
+          saldo,
         ],
       );
 
@@ -158,11 +189,35 @@ export class RepositorioVentasPostgres implements RepositorioVentas {
         detalle: { total, metodoPago: pedido.metodoPago, items: items.length },
       });
 
+      if (pedido.citaId) {
+        // El adelanto queda aplicado a esta venta y la cita pasa a finalizada
+        if (pagoAdelanto)
+          await client.query('UPDATE pagos SET venta_id = $2 WHERE id = $1', [
+            pagoAdelanto.id,
+            id,
+          ]);
+        if (pasosCita.length)
+          await client.query(
+            `UPDATE citas SET estado = 'finalizada' WHERE id = $1`,
+            [pedido.citaId],
+          );
+        await registrarAuditoria(client, {
+          sedeId: pedido.sedeId,
+          usuarioId: pedido.cajeroId,
+          accion: 'venta.atencion',
+          entidad: 'venta',
+          entidadId: id,
+          detalle: { citaId: pedido.citaId, total, adelanto, saldo },
+        });
+      }
+
       await client.query('COMMIT');
       return {
         id,
         fecha: rows[0].creado_en.toISOString(),
         total,
+        adelanto,
+        saldo,
         metodoPago: pedido.metodoPago,
         items: items.map((i) => ({
           descripcion: i.descripcion,
@@ -173,6 +228,10 @@ export class RepositorioVentasPostgres implements RepositorioVentas {
       };
     } catch (e) {
       await client.query('ROLLBACK').catch(() => undefined);
+      // 23505 en ventas.cita_id: otra caja atendió la cita justo antes
+      const { code, constraint } = e as { code?: string; constraint?: string };
+      if (code === '23505' && constraint === 'ventas_cita_id_key')
+        throw new CitaYaAtendidaError('Esta cita ya fue atendida');
       throw e;
     } finally {
       client.release();
@@ -187,12 +246,14 @@ export class RepositorioVentasPostgres implements RepositorioVentas {
       id: string;
       fecha: Date;
       total: string;
+      adelanto: string;
+      saldo: string;
       metodo_pago: MetodoPago;
       cajero: string;
       sede: string;
       items: ItemVendido[];
     }>(
-      `SELECT v.id, v.creado_en AS fecha, v.total, v.metodo_pago, u.nombre AS cajero, s.nombre AS sede,
+      `SELECT v.id, v.creado_en AS fecha, v.total, v.adelanto, v.saldo, v.metodo_pago, u.nombre AS cajero, s.nombre AS sede,
               COALESCE((SELECT json_agg(json_build_object(
                   'descripcion', i.descripcion, 'cantidad', i.cantidad,
                   'precioUnitario', i.precio_unitario::float, 'subtotal', i.subtotal::float)
@@ -211,10 +272,60 @@ export class RepositorioVentasPostgres implements RepositorioVentas {
       id: f.id,
       fecha: f.fecha.toISOString(),
       total: Number(f.total),
+      adelanto: Number(f.adelanto),
+      saldo: Number(f.saldo),
       metodoPago: f.metodo_pago,
       cajero: f.cajero,
       sede: f.sede,
       items: f.items,
     }));
+  }
+
+  async atencionPorCodigo(codigo: string): Promise<AtencionPorCodigo | null> {
+    const { rows } = await this.pool.query<{
+      cita_id: string;
+      cliente: string;
+      servicio: string;
+      servicio_id: string;
+      estilista: string;
+      inicio: Date;
+      estado: string;
+      sede: string;
+      sede_id: string;
+      codigo: string;
+      monto: string;
+      pago_estado: string;
+      ya_atendida: boolean;
+    }>(
+      `SELECT c.id AS cita_id, u.nombre AS cliente, s.nombre AS servicio, s.id AS servicio_id,
+              e.nombre AS estilista, c.inicio, c.estado, se.nombre AS sede, se.id AS sede_id,
+              p.codigo, p.monto, p.estado AS pago_estado,
+              (p.venta_id IS NOT NULL OR EXISTS (SELECT 1 FROM ventas v WHERE v.cita_id = c.id)) AS ya_atendida
+       FROM pagos p
+       JOIN citas c ON c.id = p.cita_id
+       JOIN servicios s ON s.id = c.servicio_id
+       JOIN usuarios e ON e.id = c.estilista_id
+       JOIN usuarios u ON u.id = c.cliente_id
+       JOIN sedes se ON se.id = c.sede_id
+       WHERE p.codigo = $1`,
+      [codigo],
+    );
+    const f = rows[0];
+    if (!f) return null;
+    return {
+      cita: {
+        id: f.cita_id,
+        cliente: f.cliente,
+        servicio: f.servicio,
+        servicioId: f.servicio_id,
+        estilista: f.estilista,
+        inicio: f.inicio.toISOString(),
+        estado: f.estado,
+        sede: f.sede,
+        sedeId: f.sede_id,
+      },
+      pago: { codigo: f.codigo, monto: Number(f.monto), estado: f.pago_estado },
+      yaAtendida: f.ya_atendida,
+    };
   }
 }
