@@ -45,7 +45,7 @@ export function BarraSuperior() {
   };
 
   return (
-    <header className="sticky top-0 z-40 border-b border-borde bg-[#06101f]/60 backdrop-blur-xl">
+    <header className="sticky top-0 z-40 border-b border-borde bg-[#06101f]/90">
       <nav className="mx-auto flex h-16 max-w-6xl items-center gap-6 px-4 sm:px-6" aria-label="Principal">
         <Marca />
         <ul className="ml-4 hidden items-center gap-1 md:flex">

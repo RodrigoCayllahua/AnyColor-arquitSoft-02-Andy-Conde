@@ -22,7 +22,7 @@ export function CodigoQR({ valor, tamano = 200 }: { valor: string; tamano?: numb
     return () => { vivo = false; };
   }, [valor, tamano]);
   return (
-    <div className="rounded-2xl bg-white p-3 shadow-[0_0_40px_rgb(122_167_255/0.3)]" style={{ width: tamano + 24, height: tamano + 24 }}>
+    <div className="rounded-2xl bg-white p-3 shadow-[0_4px_24px_rgb(15_27_51/0.14)] ring-1 ring-borde" style={{ width: tamano + 24, height: tamano + 24 }}>
       {url
         // eslint-disable-next-line @next/next/no-img-element
         ? <img src={url} alt={`Código QR del pago ${valor}`} width={tamano} height={tamano} className="size-full" />

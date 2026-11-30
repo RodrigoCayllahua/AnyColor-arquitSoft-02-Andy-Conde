@@ -3,7 +3,7 @@
 // Resultados reales: una categoría a la vez en un carrusel infinito que avanza solo, se arrastra y abre a pantalla completa.
 import { animate, motion, MotionConfig, useMotionValue, useReducedMotion } from 'motion/react';
 import { ChevronLeft, ChevronRight, Play, X } from 'lucide-react';
-import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import { memo, useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { urlMedio, type CategoriaMedio, type Medio } from '@/lib/api';
 import { cn } from '@/lib/cn';
 import { ETIQUETA_CATEGORIA } from '@/lib/contenido';
@@ -13,7 +13,7 @@ const DURACION = 0.7;
 const ORDEN: CategoriaMedio[] = ['unas', 'peinados', 'mechas', 'color', 'otros'];
 
 /** Tarjeta del carrusel: foto, o video que se reproduce mudo y en bucle solo mientras se ve en pantalla. */
-function Tarjeta({ medio, alAbrir }: { medio: Medio; alAbrir: () => void }) {
+const Tarjeta = memo(function Tarjeta({ medio, alAbrir }: { medio: Medio; alAbrir: (id: string) => void }) {
   const caja = useRef<HTMLButtonElement>(null);
   const video = useRef<HTMLVideoElement>(null);
   const [reproduce, setReproduce] = useState(false);
@@ -37,7 +37,7 @@ function Tarjeta({ medio, alAbrir }: { medio: Medio; alAbrir: () => void }) {
     <button
       ref={caja}
       type="button"
-      onClick={alAbrir}
+      onClick={() => alAbrir(medio.id)}
       draggable={false}
       aria-label={`Ver a pantalla completa: ${medio.titulo || ETIQUETA_CATEGORIA[medio.categoria]}${esVideo ? ' (video)' : ''}`}
       className="vidrio group relative block aspect-[3/4] w-full overflow-hidden rounded-3xl p-1.5"
@@ -66,7 +66,7 @@ function Tarjeta({ medio, alAbrir }: { medio: Medio; alAbrir: () => void }) {
       </span>
     </button>
   );
-}
+});
 
 /** Visor a pantalla completa con flechas y teclado. */
 function Visor({ medios, indice, alCerrar, alCambiar }: { medios: Medio[]; indice: number | null; alCerrar: () => void; alCambiar: (i: number) => void }) {
@@ -146,6 +146,8 @@ function Carrusel({ medios, alAbrir, pausado }: { medios: Medio[]; alAbrir: (i: 
   const interaccion = useRef(false);
   const movido = useRef(false);
   const visible = useRef(true);
+  // Callback estable: así las tarjetas memorizadas no se vuelven a pintar en cada paso del carrusel
+  const abrir = useCallback((id: string) => { if (!movido.current) alAbrir(medios.findIndex((o) => o.id === id)); }, [alAbrir, medios]);
 
   const posicion = useCallback((i: number) => medida.current.centro - i * medida.current.paso, []);
 
@@ -226,7 +228,7 @@ function Carrusel({ medios, alAbrir, pausado }: { medios: Medio[]; alAbrir: (i: 
         >
           {lista.map((m, i) => (
             <li key={`${i}-${m.id}`} data-tarjeta className="w-[62vw] max-w-[17rem] shrink-0 sm:w-[15rem] lg:w-[17rem]">
-              <Tarjeta medio={m} alAbrir={() => { if (!movido.current) alAbrir(medios.findIndex((o) => o.id === m.id)); }} />
+              <Tarjeta medio={m} alAbrir={abrir} />
             </li>
           ))}
         </motion.ul>

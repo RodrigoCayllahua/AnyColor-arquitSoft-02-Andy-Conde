@@ -45,6 +45,18 @@
   --color-gris-50: rgb(148 163 184 / 0.16);
   --color-gris-700: #b4c0d4;
 
+  /* Superficies y estados que cambian entre el tema marino y el claro de gestión */
+  --color-borde-fuerte: rgb(255 255 255 / 0.2);
+  --color-hover: rgb(255 255 255 / 0.12);
+  --color-campo: rgb(255 255 255 / 0.05);
+  --color-campo-foco: rgb(255 255 255 / 0.08);
+  --color-boton-hover: #ffffff;
+  --color-barra: rgb(8 21 48 / 0.7);
+  --color-barra-solida: #081530;
+  --color-lateral: rgb(6 16 31 / 0.55);
+  --color-etiqueta: #ffffff;
+  --shadow-barra: 0 12px 40px rgb(0 0 0 / 0.45), inset 0 1px 0 rgb(255 255 255 / 0.08);
+
   --radius-tarjeta: 18px;
   --shadow-tarjeta: 0 8px 32px rgb(2 8 23 / 0.35);
   --shadow-flota: 0 16px 48px rgb(2 8 23 / 0.55);
@@ -54,6 +66,73 @@
 /* Compatibilidad: antes había un tema oscuro aparte; ahora todo el producto es marino */
 .tema-glass { color: var(--color-texto); }
 option { background: #0c1d3d; color: #eaf0fa; }
+
+/* Tema claro de gestión, mis citas y pago: vidrio blanco sobre fondo claro; el marino queda como acento */
+.tema-claro {
+  color-scheme: light;
+  color: #0f1b33;
+  --color-marino-50: rgb(30 76 154 / 0.09);
+  --color-marino-100: rgb(15 27 51 / 0.09);
+  --color-marino-200: #5b6b85;
+  --color-marino-600: #1e4c9a;
+  --color-marino-700: #1e4c9a;
+  --color-marino-800: #0f1b33;
+  --color-marino-900: #0f1b33;
+  --color-carmesi-50: rgb(30 76 154 / 0.1);
+  --color-carmesi-100: rgb(30 76 154 / 0.18);
+  --color-carmesi-600: #1e4c9a;
+  --color-carmesi-700: #1e4c9a;
+  --color-rosa: #d9485f;
+  --color-boton: #163a78;
+  --color-sobre-boton: #ffffff;
+  --color-boton-hover: #1e4c9a;
+  --color-fondo: rgb(15 27 51 / 0.04);
+  --color-texto: #0f1b33;
+  --color-suave: #5b6b85;
+  --color-borde: rgb(15 27 51 / 0.09);
+  --color-borde-fuerte: rgb(15 27 51 / 0.18);
+  --color-superficie: rgb(255 255 255 / 0.78);
+  --color-panel: #ffffff;
+  --color-tinta: rgb(15 27 51 / 0.06);
+  --color-tinta-2: rgb(15 27 51 / 0.11);
+  --color-hover: rgb(15 27 51 / 0.06);
+  --color-campo: rgb(255 255 255 / 0.9);
+  --color-campo-foco: #ffffff;
+  --color-barra: rgb(255 255 255 / 0.82);
+  --color-barra-solida: #ffffff;
+  --color-lateral: rgb(255 255 255 / 0.72);
+  --color-etiqueta: #1e4c9a;
+  --color-ok-50: rgb(13 148 136 / 0.12);
+  --color-ok-700: #0f766e;
+  --color-aviso-50: rgb(245 158 11 / 0.17);
+  --color-aviso-700: #8a4a06;
+  --color-violeta-50: rgb(124 58 237 / 0.1);
+  --color-violeta-700: #6d28d9;
+  --color-error-50: rgb(225 29 72 / 0.1);
+  --color-error-700: #be123c;
+  --color-gris-50: rgb(100 116 139 / 0.14);
+  --color-gris-700: #475569;
+  --shadow-tarjeta: 0 4px 24px rgb(15 27 51 / 0.07);
+  --shadow-flota: 0 18px 50px rgb(15 27 51 / 0.2);
+  --shadow-barra: 0 10px 32px rgb(15 27 51 / 0.16), inset 0 1px 0 #fff;
+}
+.tema-claro option { background: #fff; color: #0f1b33; }
+.tema-claro :focus-visible { outline-color: #1e4c9a; }
+.tema-claro .vidrio {
+  border-color: rgb(255 255 255 / 0.95);
+  background: rgb(255 255 255 / 0.76);
+  box-shadow: 0 0 0 1px rgb(15 27 51 / 0.05), var(--shadow-tarjeta);
+}
+.tema-claro .boton-brillo { box-shadow: 0 6px 18px rgb(22 58 120 / 0.28); }
+.tema-claro dialog.dialogo::backdrop { background: rgb(15 27 51 / 0.38); }
+
+/* Fondo claro: degradado muy sutil con dos halos suaves */
+.fondo-claro {
+  background:
+    radial-gradient(45% 35% at 85% -5%, rgb(120 160 230 / 0.2), transparent 70%),
+    radial-gradient(40% 35% at 5% 90%, rgb(150 180 235 / 0.16), transparent 70%),
+    linear-gradient(180deg, #f7f9fc 0%, #eef2f8 100%);
+}
 
 /* Fondo cinematográfico: marino profundo con un foco de luz azul desde arriba */
 .fondo-glass {
@@ -68,14 +147,16 @@ option { background: #0c1d3d; color: #eaf0fa; }
 .vidrio {
   border: 1px solid var(--color-borde);
   background: var(--color-superficie);
-  -webkit-backdrop-filter: blur(18px) saturate(140%);
-  backdrop-filter: blur(18px) saturate(140%);
   box-shadow: inset 0 1px 0 rgb(255 255 255 / 0.07), var(--shadow-tarjeta);
 }
 .vidrio-hover {
   transition: transform 200ms var(--ease-out), border-color 200ms, background-color 200ms;
 }
 @media (hover: hover) {
+  .tema-claro .vidrio-hover:hover {
+    border-color: #fff;
+    background: rgb(255 255 255 / 0.92);
+  }
   .vidrio-hover:hover {
     transform: translateY(-3px);
     border-color: rgb(255 255 255 / 0.24);
@@ -124,7 +205,6 @@ dialog.dialogo {
 }
 dialog.dialogo::backdrop {
   background: rgb(3 9 22 / 0.7);
-  backdrop-filter: blur(4px);
 }
 dialog.dialogo[open] {
   animation: aparecer 0.16s ease-out;

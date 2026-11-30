@@ -5,11 +5,11 @@ type Variante = 'primario' | 'marino' | 'secundario' | 'fantasma' | 'peligro';
 type Tamano = 'sm' | 'md' | 'lg';
 
 const variantes: Record<Variante, string> = {
-  primario: 'boton-brillo bg-boton text-sobre-boton hover:bg-white',
+  primario: 'boton-brillo bg-boton text-sobre-boton hover:bg-boton-hover',
   marino: 'border border-borde bg-tinta text-texto hover:bg-tinta-2',
-  secundario: 'border border-white/20 bg-white/5 text-texto backdrop-blur-md hover:bg-white/12',
-  fantasma: 'text-texto hover:bg-marino-50',
-  peligro: 'bg-error-50 text-error-700 hover:brightness-125',
+  secundario: 'border border-borde-fuerte bg-fondo text-texto hover:bg-hover',
+  fantasma: 'text-texto hover:bg-hover',
+  peligro: 'bg-error-50 text-error-700 hover:ring-1 hover:ring-error-700/40',
 };
 const tamanos: Record<Tamano, string> = {
   sm: 'h-8 px-3 text-sm',

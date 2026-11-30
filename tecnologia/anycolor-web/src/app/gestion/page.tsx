@@ -103,7 +103,7 @@ export default function Dashboard() {
 
       <div className="grid gap-4 lg:grid-cols-[1.7fr_1fr]">
         <section className="vidrio relative overflow-hidden rounded-2xl p-5 sm:p-6" aria-label="Ingresos de hoy">
-          <div aria-hidden className="pointer-events-none absolute -right-20 -top-24 size-72 rounded-full bg-carmesi-600/35 blur-3xl" />
+          <div aria-hidden className="pointer-events-none absolute -right-24 -top-28 size-80 rounded-full bg-[radial-gradient(closest-side,rgb(30_76_154/0.14),transparent)]" />
           {!datos ? <Skeleton className="h-64" /> : (
             <>
               <p className="text-xs font-semibold uppercase tracking-wider text-marino-200">Ingresos de hoy</p>
@@ -118,17 +118,17 @@ export default function Dashboard() {
                     <AreaChart data={dias} margin={{ top: 8, right: 4, left: 4, bottom: 0 }}>
                       <defs>
                         <linearGradient id="relleno-ingresos" x1="0" y1="0" x2="0" y2="1">
-                          <stop offset="0%" stopColor="#7aa7ff" stopOpacity={0.5} />
-                          <stop offset="100%" stopColor="#7aa7ff" stopOpacity={0} />
+                          <stop offset="0%" stopColor="#1e4c9a" stopOpacity={0.24} />
+                          <stop offset="100%" stopColor="#1e4c9a" stopOpacity={0} />
                         </linearGradient>
                       </defs>
-                      <XAxis dataKey="dia" tickLine={false} axisLine={false} tick={{ fontSize: 12, fill: '#9fb0cc' }} />
+                      <XAxis dataKey="dia" tickLine={false} axisLine={false} tick={{ fontSize: 12, fill: '#5b6b85' }} />
                       <Tooltip
-                        cursor={{ stroke: '#ffffff', strokeOpacity: 0.3 }}
+                        cursor={{ stroke: '#1e4c9a', strokeOpacity: 0.25 }}
                         formatter={(v) => [soles(Number(v)), 'Ingresos']}
-                        contentStyle={{ borderRadius: 10, border: '1px solid rgb(255 255 255 / 0.12)', background: '#0c1d3d', color: '#eaf0fa', fontSize: 12, boxShadow: '0 8px 24px rgb(0 0 0 / 0.5)' }} itemStyle={{ color: '#eaf0fa' }}
+                        contentStyle={{ borderRadius: 10, border: '1px solid rgb(15 27 51 / 0.1)', background: '#fff', color: '#0f1b33', fontSize: 12, boxShadow: '0 8px 24px rgb(15 27 51 / 0.15)' }} itemStyle={{ color: '#0f1b33' }}
                       />
-                      <Area type="monotone" dataKey="total" stroke="#8fb4ff" strokeWidth={2} fill="url(#relleno-ingresos)" activeDot={{ r: 4, fill: '#fff', stroke: '#3d6fd6', strokeWidth: 2 }} />
+                      <Area type="monotone" dataKey="total" stroke="#1e4c9a" strokeWidth={2} isAnimationActive={false} fill="url(#relleno-ingresos)" activeDot={{ r: 4, fill: '#fff', stroke: '#1e4c9a', strokeWidth: 2 }} />
                     </AreaChart>
                   </ResponsiveContainer>
                 </div>

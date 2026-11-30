@@ -154,7 +154,7 @@ export default function Ventas() {
                   role="tab"
                   aria-selected={pestana === p}
                   onClick={() => setPestana(p)}
-                  className={cn('rounded-lg px-3 py-1.5 text-sm font-semibold capitalize', pestana === p ? 'bg-white/12 text-marino-800 shadow-tarjeta' : 'text-suave')}
+                  className={cn('rounded-lg px-3 py-1.5 text-sm font-semibold capitalize', pestana === p ? 'bg-marino-600 text-white shadow-tarjeta' : 'text-suave')}
                 >
                   {p}
                 </button>

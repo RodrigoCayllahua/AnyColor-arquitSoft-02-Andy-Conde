@@ -57,7 +57,7 @@ export function LineaDelDia({ citas }: { citas: CitaVista[] | null }) {
             {i < ordenadas.length - 1 && <span className="absolute left-[4.5rem] top-5 h-full w-px bg-borde" aria-hidden />}
             <time className={cn('w-12 shrink-0 pt-0.5 text-right text-sm font-semibold tabular-nums', hecha && 'text-suave')}>{hora(c.inicio)}</time>
             <span
-              className={cn('relative z-10 mt-1 flex size-4 shrink-0 items-center justify-center rounded-full ring-4 ring-[#0c1d3d]', COLOR_ESTADO[c.estado] ?? 'bg-borde')}
+              className={cn('relative z-10 mt-1 flex size-4 shrink-0 items-center justify-center rounded-full ring-4 ring-panel', COLOR_ESTADO[c.estado] ?? 'bg-borde')}
               aria-hidden
             >
               {c.estado === 'finalizada' && <Check className="size-2.5 text-sobre-boton" strokeWidth={3} />}

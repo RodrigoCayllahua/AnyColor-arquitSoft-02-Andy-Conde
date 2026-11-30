@@ -114,7 +114,7 @@ function SubirMedio({ alSubir }: { alSubir: (m: Medio) => void }) {
           <button
             type="button"
             onClick={() => entrada.current?.click()}
-            className="presiona relative flex aspect-[4/5] w-full max-w-[14rem] flex-col items-center justify-center gap-2 overflow-hidden rounded-xl border border-dashed border-white/25 text-sm text-suave hover:border-carmesi-600"
+            className="presiona relative flex aspect-[4/5] w-full max-w-[14rem] flex-col items-center justify-center gap-2 overflow-hidden rounded-xl border border-dashed border-borde-fuerte text-sm text-suave hover:border-carmesi-600"
             aria-label={archivo ? 'Cambiar archivo' : 'Elegir foto o video'}
           >
             {archivo && vista ? (

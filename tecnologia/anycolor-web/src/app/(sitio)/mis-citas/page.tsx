@@ -50,7 +50,8 @@ export default function MisCitas() {
     setPagando(id);
     try {
       const { urlPago } = await api.pagar(id);
-      window.location.href = urlPago;
+      // Se agrega la cita para que el checkout muestre el resumen antes de que exista el recibo
+      window.location.href = `${urlPago}${urlPago.includes('?') ? '&' : '?'}citaId=${encodeURIComponent(id)}`;
     } catch (e) {
       setError((e as Error).message);
       setPagando(null);
@@ -77,6 +78,7 @@ export default function MisCitas() {
   const proximas = (citas ?? []).filter((c) => !c.atencion);
 
   return (
+    <div className="tema-claro fondo-claro min-h-dvh pb-24 md:pb-0">
     <section className="mx-auto max-w-3xl px-4 py-8 sm:py-14">
       <div className="flex items-end justify-between gap-3">
         <h1 className="display font-serif text-4xl sm:text-6xl">Mis citas</h1>
@@ -172,5 +174,6 @@ export default function MisCitas() {
         {recibo && <ReciboQR datos={recibo} />}
       </Dialog>
     </section>
+    </div>
   );
 }
