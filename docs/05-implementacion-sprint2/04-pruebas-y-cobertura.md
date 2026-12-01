@@ -57,3 +57,5 @@ Archivo: `.github/workflows/ci.yml`. Se ejecuta en cada `push` y *pull request* 
 | **core** | Pruebas del núcleo del sprint 1 |
 
 Dónde verlo: pestaña **Actions** del repositorio en GitHub. El reporte de cobertura se descarga desde la ejecución, sección *Artifacts*.
+
+> Los casos de uso orquestadores de la fase 1 (gestión de ventas, servicios extra y retomar la reserva) se verifican con las pruebas e2e contra PostgreSQL y Redis reales (`test/gestion-v2.e2e-spec.ts`, `test/reservas-v2.e2e-spec.ts`) y no se cuentan en la cobertura unitaria.

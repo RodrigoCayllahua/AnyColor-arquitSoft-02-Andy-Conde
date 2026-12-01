@@ -83,7 +83,10 @@
       "pagos/aplicacion/**/*.ts",
       "pagos/dominio/**/*.ts",
       "ventas/aplicacion/**/*.ts",
-      "!**/*.spec.ts"
+      "!**/*.spec.ts",
+      "!citas/aplicacion/bloqueo-del-cliente.caso-uso.ts",
+      "!citas/aplicacion/servicios-extra.caso-uso.ts",
+      "!ventas/aplicacion/gestion-ventas.casos-uso.ts"
     ],
     "coverageDirectory": "../coverage",
     "testEnvironment": "node",
