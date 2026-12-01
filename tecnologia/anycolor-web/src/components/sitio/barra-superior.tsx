@@ -74,9 +74,9 @@ export function BarraSuperior() {
           ) : (
             <Link href="/ingresar" className={estiloBoton('secundario', 'md')}>Ingresar</Link>
           )}
-          <Link href="/reservar" className={estiloBoton('primario', 'md')}>Reservar</Link>
+          <Link href="/reservar" className={estiloBoton('reserva', 'md')}>Reservar</Link>
         </div>
-        <Link href="/reservar" className={estiloBoton('primario', 'sm', 'ml-auto md:hidden')}>Reservar</Link>
+        <Link href="/reservar" className={estiloBoton('reserva', 'sm', 'ml-auto md:hidden')}>Reservar</Link>
         <button
           className="-ml-3 rounded-full p-2 text-texto hover:bg-white/8 md:hidden"
           aria-label="Abrir menú"
