@@ -193,7 +193,10 @@ export class PagarConTarjetaCasoUso {
       correo,
     });
     if (info.pagoId !== pago.id) return vistaPago(pago);
-    return aplicarResultado(this.repo, pago, info);
+    const vista = await aplicarResultado(this.repo, pago, info);
+    return vista.estado === 'rechazado' && info.motivo
+      ? { ...vista, motivo: info.motivo }
+      : vista;
   }
 }
 

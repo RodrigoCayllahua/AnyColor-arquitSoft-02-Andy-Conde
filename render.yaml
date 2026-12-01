@@ -43,6 +43,8 @@ services:
         value: mercadopago_api
       - key: MP_ACCESS_TOKEN # Access Token de Mercado Pago: solo en el panel de Render
         sync: false
+      - key: MP_CORREO_PAGADOR # opcional: correo de un comprador de prueba (cuenta vendedora de prueba)
+        sync: false
       - key: SWAGGER
         value: activado
       - key: CONFIAR_EN_PROXY

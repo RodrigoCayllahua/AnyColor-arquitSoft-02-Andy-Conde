@@ -66,6 +66,8 @@ export interface ResultadoPasarela {
   estado: EstadoPago;
   idProveedor: string | null;
   monto: number;
+  /** Por qué se rechazó (solo cobro con tarjeta), para mostrarlo a la clienta. */
+  motivo?: string;
 }
 
 // ---- Puertos (los implementa la infraestructura)

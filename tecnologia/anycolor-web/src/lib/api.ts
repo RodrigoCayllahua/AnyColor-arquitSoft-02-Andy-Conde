@@ -36,7 +36,7 @@ export interface AtencionPorCodigo {
   yaAtendida: boolean;
 }
 export type EstadoPago = 'pendiente' | 'aprobado' | 'rechazado';
-export interface InfoPago { pagoId: string; citaId: string; monto: number; estado: EstadoPago }
+export interface InfoPago { pagoId: string; citaId: string; monto: number; estado: EstadoPago; motivo?: string }
 /** Checkout API: lo que necesita el formulario de tarjeta. El monto y el correo los decide la API. */
 export interface DatosFormularioTarjeta { pagoId: string; citaId: string; monto: number; servicio: string; correo: string }
 /** Lo que devuelve el Card Payment Brick (sin monto ni correo: esos no se envían). */

@@ -58,6 +58,58 @@ interface PagoMP {
   transaction_amount: number;
 }
 
+type ErrorMP = {
+  message?: string;
+  cause?: { code?: string | number; description?: string }[];
+} | null;
+
+/** Mensaje claro para la clienta a partir del error 4xx de Mercado Pago (nunca incluye la tarjeta). */
+export function motivoErrorMP(error: ErrorMP): string {
+  const causa = error?.cause?.[0];
+  const codigo = String(causa?.code ?? '');
+  const texto =
+    `${causa?.description ?? ''} ${error?.message ?? ''}`.toLowerCase();
+  const sufijo = codigo ? ` (código ${codigo})` : '';
+  if (codigo === '2034' || codigo === '4390' || texto.includes('invalid users'))
+    return `Mercado Pago no acepta este correo como pagador en la cuenta de prueba${sufijo}. Configura MP_CORREO_PAGADOR con el correo de un comprador de prueba.`;
+  if (
+    ['2006', '3003', '2062'].includes(codigo) ||
+    texto.includes('card token') ||
+    texto.includes('card_token')
+  )
+    return `Mercado Pago no reconoce la tarjeta${sufijo}. Revisa que la Public Key y el Access Token sean de la misma aplicación, recarga la página e inténtalo de nuevo.`;
+  if (codigo === '2067' || texto.includes('identification'))
+    return `El número de documento no es válido${sufijo}. Para DNI usa 8 dígitos.`;
+  if (texto.includes('payer'))
+    return `Mercado Pago rechazó los datos del pagador${sufijo}: ${causa?.description ?? error?.message ?? ''}`.trim();
+  const detalle = causa?.description ?? error?.message;
+  return `Mercado Pago no aceptó los datos de la tarjeta${sufijo}${detalle ? `: ${detalle}` : ''}. Revísalos e inténtalo de nuevo.`;
+}
+
+/** Motivo legible de un pago rechazado (status_detail de Mercado Pago). */
+export function motivoRechazoMP(detalle?: string): string | undefined {
+  if (!detalle) return undefined;
+  const motivos: Record<string, string> = {
+    cc_rejected_bad_filled_card_number: 'Revisa el número de la tarjeta.',
+    cc_rejected_bad_filled_date: 'Revisa la fecha de vencimiento.',
+    cc_rejected_bad_filled_security_code:
+      'Revisa el código de seguridad (CVV).',
+    cc_rejected_bad_filled_other: 'Revisa los datos de la tarjeta.',
+    cc_rejected_insufficient_amount: 'La tarjeta no tiene fondos suficientes.',
+    cc_rejected_call_for_authorize: 'Debes autorizar el pago con tu banco.',
+    cc_rejected_card_disabled: 'La tarjeta está desactivada.',
+    cc_rejected_duplicated_payment:
+      'Ya hiciste un pago por ese monto. Usa otra tarjeta o espera unos minutos.',
+    cc_rejected_high_risk:
+      'Mercado Pago lo rechazó por prevención de fraude. En pruebas usa el titular APRO y una cuenta con correo de comprador de prueba.',
+    cc_rejected_max_attempts:
+      'Llegaste al límite de intentos. Usa otra tarjeta.',
+    cc_rejected_other_reason:
+      'El emisor de la tarjeta rechazó el pago (en pruebas, el titular debe ser APRO).',
+  };
+  return `${motivos[detalle] ?? 'Mercado Pago rechazó el pago.'} (${detalle})`;
+}
+
 const estadoMP = (status: string): EstadoPago =>
   status === 'approved'
     ? 'aprobado'
@@ -91,21 +143,17 @@ export class PasarelaMercadoPago implements PasarelaPagos {
     });
     if (!r.ok) {
       // Se registra el motivo que da Mercado Pago (mensaje y códigos), nunca el token ni la tarjeta
-      const error = (await r.json().catch(() => null)) as {
-        message?: string;
-        cause?: { code?: string | number; description?: string }[];
-      } | null;
+      const error = (await r.json().catch(() => null)) as ErrorMP;
       const causas = (error?.cause ?? [])
         .map((c) => `${c.code ?? ''} ${c.description ?? ''}`.trim())
         .join('; ');
       new Logger('MercadoPago').warn(
         `${r.status} en ${ruta.split('?')[0]}: ${error?.message ?? 'sin detalle'}${causas ? ` (${causas})` : ''}`,
       );
-      // Datos de tarjeta inválidos (token vencido, documento mal escrito...): error de la clienta
+      // Datos de tarjeta inválidos (token vencido, documento mal escrito...): error de la clienta,
+      // con el motivo y el código de Mercado Pago para poder corregirlo
       if (ruta === '/v1/payments' && r.status >= 400 && r.status < 500)
-        throw new ReglaNegocioError(
-          'Mercado Pago no aceptó los datos de la tarjeta. Revísalos e inténtalo de nuevo.',
-        );
+        throw new ReglaNegocioError(motivoErrorMP(error));
       // Se registra el código, nunca el token
       throw new Error(
         `Mercado Pago respondió ${r.status} en ${ruta.split('?')[0]}`,
@@ -181,6 +229,19 @@ interface PagoCreadoMP extends PagoMP {
  * - Los cobros de caja (QR) siguen usando Checkout Pro: se heredan crearCobro y consultar.
  */
 export class PasarelaMercadoPagoApi extends PasarelaMercadoPago {
+  /**
+   * correoPagador (MP_CORREO_PAGADOR, opcional): con una cuenta vendedora de PRUEBA, Mercado Pago
+   * rechaza pagadores con correos de cuentas reales; aquí va el correo de un comprador de prueba.
+   */
+  constructor(
+    token: string,
+    urlWeb: string,
+    urlApiPublica?: string,
+    private readonly correoPagador?: string,
+  ) {
+    super(token, urlWeb, urlApiPublica);
+  }
+
   urlFormularioTarjeta(pagoId: string): string {
     return `${this.urlWeb}/pago/tarjeta?pagoId=${pagoId}`;
   }
@@ -203,7 +264,7 @@ export class PasarelaMercadoPagoApi extends PasarelaMercadoPago {
           payment_method_id: datos.metodoPago,
           ...(datos.emisorId ? { issuer_id: Number(datos.emisorId) } : {}),
           payer: {
-            email: datos.correo,
+            email: this.correoPagador || datos.correo,
             identification: {
               type: datos.documento.tipo,
               number: datos.documento.numero,
@@ -226,11 +287,19 @@ export class PasarelaMercadoPagoApi extends PasarelaMercadoPago {
         'No pudimos comunicarnos con Mercado Pago. Revisa Mis citas en unos minutos antes de reintentar.',
       );
     }
+    const estado = estadoMP(pago.status);
+    if (estado !== 'aprobado')
+      new Logger('MercadoPago').warn(
+        `Pago ${pago.id} ${pago.status}: ${pago.status_detail ?? 'sin detalle'}`,
+      );
+    const motivo =
+      estado === 'rechazado' ? motivoRechazoMP(pago.status_detail) : undefined;
     return {
       pagoId: pago.external_reference ?? datos.pagoId,
-      estado: estadoMP(pago.status),
+      estado,
       idProveedor: String(pago.id),
       monto: Number(pago.transaction_amount),
+      ...(motivo ? { motivo } : {}),
     };
   }
 }
