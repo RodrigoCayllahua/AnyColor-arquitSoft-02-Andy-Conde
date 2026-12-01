@@ -23,10 +23,10 @@ export function ToastProvider({ children }: { children: React.ReactNode }) {
       {children}
       <div role="status" aria-live="polite" className="fixed inset-x-4 bottom-20 z-[60] flex flex-col items-center gap-2 md:bottom-6 md:items-end">
         {avisos.map((a) => (
-          <div key={a.id} className="flex w-full max-w-sm items-center gap-2 rounded-lg vidrio bg-panel/90 px-4 py-3 text-sm text-texto shadow-flota">
+          <div key={a.id} className={`flex w-full max-w-sm items-center gap-2 rounded-lg border bg-white px-4 py-3 text-sm font-medium shadow-[0_18px_50px_rgb(15_27_51/0.25)] ${a.tipo === 'ok' ? 'border-emerald-200 text-[#0f1b33]' : 'border-rose-200 text-rose-700'}`}>
             {a.tipo === 'ok'
-              ? <CheckCircle2 className="size-4 shrink-0 text-emerald-300" aria-hidden />
-              : <XCircle className="size-4 shrink-0 text-rosa" aria-hidden />}
+              ? <CheckCircle2 className="size-4 shrink-0 text-emerald-600" aria-hidden />
+              : <XCircle className="size-4 shrink-0 text-rose-600" aria-hidden />}
             {a.texto}
           </div>
         ))}
