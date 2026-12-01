@@ -655,7 +655,8 @@ describe('Gestión v2 (e2e)', () => {
     it('atender una cita: carga cita_servicios, resta el adelanto y marca cobrado', async () => {
       const citaId = randomUUID();
       const inicio = new Date(
-        Date.now() + (500 + Math.floor(Math.random() * 400)) * 86_400_000,
+        // rango propio (no se cruza con las otras suites)
+        Date.now() + (1000 + Math.floor(Math.random() * 400)) * 86_400_000,
       );
       inicio.setUTCHours(15, 0, 0, 0);
       await pool.query(
