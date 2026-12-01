@@ -4,7 +4,7 @@
 // - PasarelaMercadoPago: Checkout Pro de Mercado Pago con credenciales de PRUEBA.
 // - PasarelaMercadoPagoApi: Checkout API (formulario de tarjeta en nuestra web).
 // =============================================================
-import { ServiceUnavailableException } from '@nestjs/common';
+import { Logger, ServiceUnavailableException } from '@nestjs/common';
 import { createHash } from 'node:crypto';
 import { ReglaNegocioError } from '../../citas/dominio/errores';
 import type {
@@ -90,6 +90,17 @@ export class PasarelaMercadoPago implements PasarelaPagos {
       signal: AbortSignal.timeout(10_000),
     });
     if (!r.ok) {
+      // Se registra el motivo que da Mercado Pago (mensaje y códigos), nunca el token ni la tarjeta
+      const error = (await r.json().catch(() => null)) as {
+        message?: string;
+        cause?: { code?: string | number; description?: string }[];
+      } | null;
+      const causas = (error?.cause ?? [])
+        .map((c) => `${c.code ?? ''} ${c.description ?? ''}`.trim())
+        .join('; ');
+      new Logger('MercadoPago').warn(
+        `${r.status} en ${ruta.split('?')[0]}: ${error?.message ?? 'sin detalle'}${causas ? ` (${causas})` : ''}`,
+      );
       // Datos de tarjeta inválidos (token vencido, documento mal escrito...): error de la clienta
       if (ruta === '/v1/payments' && r.status >= 400 && r.status < 500)
         throw new ReglaNegocioError(
