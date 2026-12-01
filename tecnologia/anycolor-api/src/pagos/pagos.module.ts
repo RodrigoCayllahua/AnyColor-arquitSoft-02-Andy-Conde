@@ -21,11 +21,14 @@ import {
 import { RepositorioPagosPostgres } from './infraestructura/repositorio-pagos.postgres';
 import { PagosController } from './presentacion/pagos.controller';
 
-const REPOSITORIO = Symbol('RepositorioPagos');
-const PASARELA = Symbol('PasarelaPagos');
+import {
+  PASARELA_PAGOS as PASARELA,
+  REPOSITORIO_PAGOS as REPOSITORIO,
+} from './pagos.tokens';
 
 @Module({
   controllers: [PagosController],
+  exports: [PASARELA, REPOSITORIO], // la caja reutiliza la pasarela y el repositorio de pagos
   providers: [
     {
       provide: REPOSITORIO,

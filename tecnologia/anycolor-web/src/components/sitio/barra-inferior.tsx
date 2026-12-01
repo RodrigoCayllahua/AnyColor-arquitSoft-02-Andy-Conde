@@ -34,6 +34,7 @@ export function BarraInferior() {
       { clave: 'inicio', texto: 'Inicio', icono: Home, href: '/', activo: ruta === '/' },
       { clave: 'reservar', texto: 'Reservar', icono: CalendarCheck, href: '/reservar', activo: ruta === '/reservar' },
       { clave: 'citas', texto: 'Mis citas', icono: CalendarDays, href: '/mis-citas', activo: ruta === '/mis-citas' },
+      { clave: 'perfil', texto: 'Perfil', icono: UserRound, href: '/mi-perfil', activo: ruta === '/mi-perfil' },
       { clave: 'salir', texto: 'Salir', icono: LogOut, onClick: salir },
     ]
     : [

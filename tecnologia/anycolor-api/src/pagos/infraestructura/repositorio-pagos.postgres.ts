@@ -31,7 +31,14 @@ export class RepositorioPagosPostgres implements RepositorioPagos {
       servicio: string;
       precio: string;
     }>(
-      `SELECT c.id, c.cliente_id, c.estado, s.nombre AS servicio, COALESCE(s.precio_oferta, s.precio) AS precio
+      // Monto = suma de los servicios RESERVADOS (los extras de la atención se cobran en caja)
+      `SELECT c.id, c.cliente_id, c.estado,
+              COALESCE((SELECT string_agg(sv.nombre, ' + ' ORDER BY cs.orden)
+                        FROM cita_servicios cs JOIN servicios sv ON sv.id = cs.servicio_id
+                        WHERE cs.cita_id = c.id AND cs.origen = 'reserva'), s.nombre) AS servicio,
+              COALESCE((SELECT sum(cs.precio) FROM cita_servicios cs
+                        WHERE cs.cita_id = c.id AND cs.origen = 'reserva'),
+                       COALESCE(s.precio_oferta, s.precio)) AS precio
        FROM citas c JOIN servicios s ON s.id = c.servicio_id WHERE c.id = $1`,
       [citaId],
     );
@@ -107,7 +114,11 @@ export class RepositorioPagosPostgres implements RepositorioPagos {
       sede: string;
     }>(
       `SELECT p.id, p.cliente_id, p.codigo, p.monto, p.estado, p.actualizado_en AS fecha,
-              c.id AS cita_id, c.inicio, s.nombre AS servicio, e.nombre AS estilista, se.nombre AS sede
+              c.id AS cita_id, c.inicio,
+              COALESCE((SELECT string_agg(sv.nombre, ' + ' ORDER BY cs.orden)
+                        FROM cita_servicios cs JOIN servicios sv ON sv.id = cs.servicio_id
+                        WHERE cs.cita_id = c.id AND cs.origen = 'reserva'), s.nombre) AS servicio,
+              e.nombre AS estilista, se.nombre AS sede
        FROM pagos p
        JOIN citas c ON c.id = p.cita_id
        JOIN servicios s ON s.id = c.servicio_id
@@ -155,7 +166,16 @@ export class RepositorioPagosPostgres implements RepositorioPagos {
             estado === 'aprobado' ? generarCodigoPago() : null,
           ],
         );
-        if (estado === 'aprobado') await this.auditarAprobado(id);
+        if (estado === 'aprobado') {
+          // El adelanto cubre los servicios reservados: dejan de estar "por cobrar"
+          await this.pool.query(
+            `UPDATE cita_servicios SET estado_pago = 'adelantado'
+             WHERE origen = 'reserva' AND estado_pago = 'por_cobrar'
+               AND cita_id = (SELECT cita_id FROM pagos WHERE id = $1)`,
+            [id],
+          );
+          await this.auditarAprobado(id);
+        }
         return;
       } catch (e) {
         const { code, constraint } = e as {

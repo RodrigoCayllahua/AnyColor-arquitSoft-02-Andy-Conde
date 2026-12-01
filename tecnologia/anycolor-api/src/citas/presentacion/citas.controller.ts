@@ -5,6 +5,7 @@
 import {
   Body,
   Controller,
+  Delete,
   ForbiddenException,
   Get,
   Inject,
@@ -13,8 +14,10 @@ import {
   Patch,
   Post,
   Query,
+  Res,
 } from '@nestjs/common';
 import { ApiBearerAuth, ApiTags } from '@nestjs/swagger';
+import type { Response } from 'express';
 import { Throttle } from '@nestjs/throttler';
 import {
   Publico,
@@ -25,6 +28,8 @@ import {
 import { limiteDe } from '../../compartido/limite-peticiones';
 import { BloquearHorarioCasoUso } from '../aplicacion/bloquear-horario.caso-uso';
 import { CambiarEstadoCitaCasoUso } from '../aplicacion/cambiar-estado-cita.caso-uso';
+import { BloqueoDelClienteCasoUso } from '../aplicacion/bloqueo-del-cliente.caso-uso';
+import { ServiciosExtraCasoUso } from '../aplicacion/servicios-extra.caso-uso';
 import { ConfirmarCitaCasoUso } from '../aplicacion/confirmar-cita.caso-uso';
 import { ConsultarDisponibilidadCasoUso } from '../aplicacion/consultar-disponibilidad.caso-uso';
 import type { RepositorioCitas } from '../dominio/contratos';
@@ -32,6 +37,7 @@ import { fechaHoraLocal } from '../dominio/modelos/reglas-agenda';
 import { REPOSITORIO_CITAS } from '../citas.tokens';
 import {
   AgendaQuery,
+  AgregarServicioDto,
   CambiarEstadoDto,
   DisponibilidadQuery,
   ReservaDto,
@@ -46,6 +52,8 @@ export class CitasController {
     private readonly bloquear: BloquearHorarioCasoUso,
     private readonly confirmar: ConfirmarCitaCasoUso,
     private readonly cambiarEstado: CambiarEstadoCitaCasoUso,
+    private readonly bloqueoMio: BloqueoDelClienteCasoUso,
+    private readonly extras: ServiciosExtraCasoUso,
     @Inject(REPOSITORIO_CITAS) private readonly citas: RepositorioCitas,
   ) {}
 
@@ -53,7 +61,11 @@ export class CitasController {
   @Publico() // los horarios libres se ven antes de iniciar sesión (no muestran quién reservó)
   @Get('disponibilidad')
   verDisponibilidad(@Query() q: DisponibilidadQuery) {
-    return this.disponibilidad.ejecutar(q.servicioId, q.estilistaId, q.fecha);
+    return this.disponibilidad.ejecutar(
+      q.servicioIds ?? (q.servicioId ? [q.servicioId] : []),
+      q.estilistaId,
+      q.fecha,
+    );
   }
 
   /** Bloquear un horario 5 minutos (409 si otra persona lo tiene) */
@@ -69,6 +81,20 @@ export class CitasController {
       clienteId: u.sub,
       inicio: new Date(dto.inicio),
     });
+  }
+
+  /** Bloqueo vigente de la clienta (para retomar al refrescar) o null */
+  @Get('bloqueos/mio')
+  @Roles('CLIENTE')
+  async miBloqueo(@UsuarioActual() u: UsuarioToken, @Res() res: Response) {
+    res.json(await this.bloqueoMio.obtener(u.sub)); // JSON "null" si no hay bloqueo
+  }
+
+  /** Soltar el bloqueo vigente de la clienta */
+  @Delete('bloqueos/mio')
+  @Roles('CLIENTE')
+  soltarMiBloqueo(@UsuarioActual() u: UsuarioToken) {
+    return this.bloqueoMio.liberar(u.sub);
   }
 
   /** Confirmar la cita (exige el bloqueo vigente; guardia final EXCLUDE) */
@@ -104,6 +130,36 @@ export class CitasController {
       hasta,
       sedeId: u.rol === 'SUPER_ADMIN' ? undefined : (u.sedeId ?? undefined), // cada uno ve solo su sede
       estilistaId: u.rol === 'ESTILISTA' ? u.sub : undefined, // la estilista ve solo lo suyo
+    });
+  }
+
+  /** Agregar un servicio extra (queda por cobrar). 409 si se cruza con la siguiente cita */
+  @Post(':id/servicios')
+  @Roles('ESTILISTA', 'CAJERO', 'ADMIN_SEDE', 'SUPER_ADMIN')
+  agregarServicio(
+    @Param('id', ParseUUIDPipe) id: string,
+    @Body() dto: AgregarServicioDto,
+    @UsuarioActual() u: UsuarioToken,
+  ) {
+    return this.extras.agregar(id, dto.servicioId, {
+      id: u.sub,
+      rol: u.rol,
+      sedeId: u.sedeId,
+    });
+  }
+
+  /** Quitar un servicio extra aún no cobrado */
+  @Delete(':id/servicios/:itemId')
+  @Roles('ESTILISTA', 'CAJERO', 'ADMIN_SEDE', 'SUPER_ADMIN')
+  quitarServicio(
+    @Param('id', ParseUUIDPipe) id: string,
+    @Param('itemId', ParseUUIDPipe) itemId: string,
+    @UsuarioActual() u: UsuarioToken,
+  ) {
+    return this.extras.quitar(id, itemId, {
+      id: u.sub,
+      rol: u.rol,
+      sedeId: u.sedeId,
     });
   }
 

@@ -96,7 +96,7 @@ export class ErrorApi extends Error {
   constructor(public estado: number, mensaje: string) { super(mensaje); }
 }
 
-async function pedir<T>(metodo: string, ruta: string, cuerpo?: unknown): Promise<T> {
+export async function pedir<T>(metodo: string, ruta: string, cuerpo?: unknown): Promise<T> {
   const sesion = obtenerSesion();
   const respuesta = await fetch(API + ruta, {
     method: metodo,

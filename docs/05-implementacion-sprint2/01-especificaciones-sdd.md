@@ -126,3 +126,9 @@ SDD (*Spec-Driven Development*, desarrollo guiado por especificaciones): antes d
 **Tareas técnicas:** `CambiarEstadoCitaCasoUso` con el patrón State en `cita.modelo.ts`; filtro por `sede_id` según el rol del token; índice `idx_citas_sede_inicio`.
 
 **Prueba:** `casos-uso.spec.ts` (permisos), `test/api.e2e-spec.ts` (agenda), Postman 07 y 10.
+
+---
+
+## Fase 1 (SPEC-07 a SPEC-13)
+
+Las especificaciones de la fase 1 (reserva con varios servicios y estados en vivo, servicios extra, venta con pagos múltiples, personal y cambio de clave, clientas con QR y puntos, asistencia y reportes) están en [05 · Especificaciones SDD de la fase 1](../06-sprint3-integracion-despliegue/05-especificaciones-sdd-fase1.md).

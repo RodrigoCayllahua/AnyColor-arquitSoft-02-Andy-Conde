@@ -1,6 +1,6 @@
 // Crea las tablas y carga los datos de prueba.
 // Uso: npm run db:iniciar
-import { readFileSync } from 'node:fs';
+import { readdirSync, readFileSync } from 'node:fs';
 import pg from 'pg';
 
 try {
@@ -11,7 +11,9 @@ try {
 const cliente = new pg.Client({ connectionString: process.env.DATABASE_URL });
 
 await cliente.connect();
-for (const archivo of ['db/01-esquema.sql', 'db/02-datos.sql']) {
+// Ejecuta todos los .sql de db/ en orden (01-esquema, 02-datos, 10-..., 20-...)
+const archivos = readdirSync('db').filter((f) => f.endsWith('.sql')).sort().map((f) => `db/${f}`);
+for (const archivo of archivos) {
   await cliente.query(readFileSync(archivo, 'utf8'));
   console.log('✔ ejecutado', archivo);
 }

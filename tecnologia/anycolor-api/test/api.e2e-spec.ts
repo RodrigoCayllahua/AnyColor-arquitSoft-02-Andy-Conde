@@ -116,7 +116,7 @@ describe('API AnyColor (e2e)', () => {
         `/api/v1/citas/disponibilidad?servicioId=${CORTE}&estilistaId=${ESTHER}&fecha=${fecha}`,
       )
       .expect(200);
-    expect(disp.body.turnos.length).toBeGreaterThan(10);
+    expect(disp.body.turnos.length).toBeGreaterThanOrEqual(7); // turnos en punto: 10 de lun a sáb, 7 el domingo
   });
 
   it('EQ-05 · consistencia: 20 clientas piden el mismo horario a la vez → solo 1 lo obtiene', async () => {

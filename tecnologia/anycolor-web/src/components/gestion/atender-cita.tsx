@@ -11,7 +11,7 @@ interface DetectorQR { detect: (fuente: HTMLVideoElement) => Promise<{ rawValue:
 type ConstructorDetector = new (opciones: { formats: string[] }) => DetectorQR;
 
 /** Cámara trasera con lectura continua de QR; usa BarcodeDetector del navegador y, si no existe, @zxing/browser. */
-function Escaner({ alLeer }: { alLeer: (texto: string) => void }) {
+export function Escaner({ alLeer }: { alLeer: (texto: string) => void }) {
   const video = useRef<HTMLVideoElement>(null);
   const [error, setError] = useState('');
 

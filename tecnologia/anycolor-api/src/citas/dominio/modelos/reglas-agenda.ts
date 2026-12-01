@@ -6,8 +6,12 @@
 /** RF07: el horario elegido queda bloqueado 5 minutos mientras la clienta confirma. */
 export const DURACION_BLOQUEO_MS = 5 * 60 * 1000;
 
-/** Cada cuánto se ofrecen turnos. */
-export const INTERVALO_TURNOS_MIN = 30;
+/** Cada cuánto se ofrecen turnos (los turnos empiezan en punto). */
+export const INTERVALO_TURNOS_MIN = 60;
+
+/** Una cita puede juntar hasta 4 servicios y durar como máximo 3 horas. */
+export const MAX_SERVICIOS_POR_CITA = 4;
+export const MAX_DURACION_CITA_MIN = 180;
 
 /** Horario de atención: lunes a sábado 10:00-20:00 y domingo 10:00-17:00. */
 export const HORA_APERTURA = 10;
@@ -30,14 +34,47 @@ export function horarioDelDia(fecha: string): {
 /** Zona horaria de las sedes (Perú, UTC-5). */
 export const ZONA_HORARIA = '-05:00';
 
-/** La clave identifica el recurso bloqueado: un estilista o un sillón en un rango. */
+/** Turnos (horas en punto) que toca un rango: un rango de 10:00 a 11:45 toca 10:00 y 11:00. */
+export function turnosDelRango(inicio: Date, fin: Date): Date[] {
+  const paso = INTERVALO_TURNOS_MIN * 60_000;
+  const turnos: Date[] = [];
+  for (
+    let t = Math.floor(inicio.getTime() / paso) * paso;
+    t < fin.getTime();
+    t += paso
+  )
+    turnos.push(new Date(t));
+  return turnos;
+}
+
+/**
+ * La clave identifica el recurso bloqueado en UN turno: un estilista o un sillón.
+ * Se bloquea turno por turno para que reservas de distinta duración se detecten entre sí.
+ */
 export function claveBloqueo(
   tipo: 'estilista' | 'sillon',
   recursoId: string,
+  turno: Date,
+): string {
+  return `bloqueo:${tipo}:${recursoId}:${turno.toISOString()}`;
+}
+
+/** Claves (estilista y sillón) de todos los turnos que toca un rango. */
+export function clavesDelRango(
+  estilistaId: string,
+  sillonId: string,
   inicio: Date,
   fin: Date,
-): string {
-  return `bloqueo:${tipo}:${recursoId}:${inicio.toISOString()}:${fin.toISOString()}`;
+): string[] {
+  return turnosDelRango(inicio, fin).flatMap((t) => [
+    claveBloqueo('estilista', estilistaId, t),
+    claveBloqueo('sillon', sillonId, t),
+  ]);
+}
+
+/** Fecha "AAAA-MM-DD" en hora de Lima. */
+export function fechaLima(instante: Date): string {
+  return new Date(instante.getTime() - 5 * 3600_000).toISOString().slice(0, 10);
 }
 
 /** Convierte "2026-11-10" y 9 → la fecha y hora en Perú. */

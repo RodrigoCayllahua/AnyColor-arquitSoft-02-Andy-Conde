@@ -1,6 +1,6 @@
 'use client';
-// Catálogo: servicios (solo lectura) y productos (el superadministrador los crea y edita).
-import { Clock, PackageSearch, Pencil, Plus, ScissorsLineDashed } from 'lucide-react';
+// Catálogo: servicios y productos (el superadministrador los crea y edita; los demás solo los ven).
+import { PackageSearch, Pencil, Plus } from 'lucide-react';
 import { useEffect, useState } from 'react';
 import { useGestion } from '@/components/gestion/contexto';
 import { AvisoError, EncabezadoPagina } from '@/components/gestion/encabezado-pagina';
@@ -12,7 +12,8 @@ import { EmptyState } from '@/components/ui/empty-state';
 import { Input } from '@/components/ui/field';
 import { Skeleton } from '@/components/ui/skeleton';
 import { useToast } from '@/components/ui/toast';
-import { api, soles, type Producto, type Servicio } from '@/lib/api';
+import { api, soles, type Producto } from '@/lib/api';
+import { ServiciosCatalogo } from './servicios-catalogo';
 
 type Editando = Producto | 'nuevo' | null;
 const VACIO = { nombre: '', categoria: '', precio: '', descripcion: '' };
@@ -20,7 +21,6 @@ const VACIO = { nombre: '', categoria: '', precio: '', descripcion: '' };
 export default function Catalogo() {
   const { esSuper } = useGestion();
   const toast = useToast();
-  const [servicios, setServicios] = useState<Servicio[] | null>(null);
   const [productos, setProductos] = useState<Producto[] | null>(null);
   const [error, setError] = useState('');
   const [editando, setEditando] = useState<Editando>(null);
@@ -31,7 +31,6 @@ export default function Catalogo() {
   const cargarProductos = () => api.productos().then(setProductos).catch((e) => { setError(e.message); setProductos([]); });
 
   useEffect(() => {
-    api.servicios().then(setServicios).catch((e) => { setError(e.message); setServicios([]); });
     cargarProductos();
   }, []);
 
@@ -66,12 +65,6 @@ export default function Catalogo() {
     }
   }
 
-  const colServicios: Columna<Servicio>[] = [
-    { clave: 'nombre', titulo: 'Servicio', principal: true, render: (s) => <span className="font-medium">{s.nombre}</span> },
-    { clave: 'categoria', titulo: 'Categoría', render: (s) => s.categoria },
-    { clave: 'duracion', titulo: 'Duración', render: (s) => <span className="inline-flex items-center gap-1"><Clock className="size-3.5 text-suave" aria-hidden />{s.duracionMin} min</span> },
-    { clave: 'precio', titulo: 'Precio', alinear: 'der', render: (s) => <span className="font-semibold tabular-nums">{soles(s.precio)}</span> },
-  ];
   const colProductos: Columna<Producto>[] = [
     { clave: 'nombre', titulo: 'Producto', principal: true, render: (p) => <span className="font-medium">{p.nombre}</span> },
     { clave: 'categoria', titulo: 'Categoría', render: (p) => p.categoria },
@@ -91,14 +84,7 @@ export default function Catalogo() {
       />
       {error && <AvisoError texto={error} />}
 
-      <Card className="overflow-hidden">
-        <CardHeader titulo="Servicios" />
-        {servicios === null ? <div className="p-4"><Skeleton className="h-24" /></div> : servicios.length === 0 ? (
-          <EmptyState icono={ScissorsLineDashed} titulo="No hay servicios registrados" />
-        ) : (
-          <DataTable columnas={colServicios} filas={servicios} clave={(s) => s.id} />
-        )}
-      </Card>
+      <ServiciosCatalogo esSuper={esSuper} />
 
       <Card className="mt-4 overflow-hidden">
         <CardHeader

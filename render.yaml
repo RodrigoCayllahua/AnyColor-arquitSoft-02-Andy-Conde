@@ -28,8 +28,10 @@ services:
         value: redis
       - key: JWT_SECRETO # Render genera una clave aleatoria segura
         generateValue: true
-      - key: JWT_DURACION
-        value: 2h
+      - key: JWT_DURACION # personal
+        value: 8h
+      - key: JWT_DURACION_CLIENTE # clientas: se mantienen conectadas hasta 4 días
+        value: 4d
       - key: URL_FRONTEND # dirección de la web en Vercel, por ejemplo https://anycolor-salon.vercel.app
         sync: false
       - key: URL_WEB # la misma dirección de la web

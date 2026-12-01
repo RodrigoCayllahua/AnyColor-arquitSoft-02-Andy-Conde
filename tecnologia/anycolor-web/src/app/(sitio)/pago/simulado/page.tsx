@@ -9,6 +9,7 @@ import { Button } from '@/components/ui/button';
 import { Card } from '@/components/ui/card';
 import { Skeleton } from '@/components/ui/skeleton';
 import { api, fechaLarga, hora, soles, type CitaVista } from '@/lib/api';
+import { gestion, type Cobro } from '@/lib/api-gestion';
 import { cn } from '@/lib/cn';
 import { obtenerSesion } from '@/lib/sesion';
 
@@ -110,11 +111,33 @@ function Resumen({ cita, cargando }: { cita: CitaVista | null; cargando: boolean
   );
 }
 
+
+/** Resumen de un cobro de caja (venta del salón pagada con QR). */
+function ResumenCobro({ cobro, cargando, error }: { cobro: Cobro | null; cargando: boolean; error: string }) {
+  return (
+    <Card className="p-5 lg:sticky lg:top-24">
+      <h2 className="text-sm font-semibold">Resumen del cobro</h2>
+      {cargando ? <div className="mt-4 space-y-3"><Skeleton className="h-10" /></div> : error ? (
+        <p role="alert" className="mt-3 text-sm text-error-700">{error}</p>
+      ) : (
+        <p className="mt-3 text-sm text-suave">Cobro de una venta en caja del salón.</p>
+      )}
+      <div className="mt-5 flex items-baseline justify-between border-t border-borde pt-4">
+        <span className="text-sm text-suave">Total a pagar</span>
+        <span className="font-serif text-3xl tabular-nums">{cobro ? soles(cobro.monto) : '—'}</span>
+      </div>
+    </Card>
+  );
+}
+
 function Pasarela() {
   const router = useRouter();
   const params = useSearchParams();
   const pagoId = params.get('pagoId');
   const citaId = params.get('citaId');
+  const cobroId = params.get('cobroId');
+  const [cobro, setCobro] = useState<Cobro | null>(null);
+  const [errorCobro, setErrorCobro] = useState('');
   const [cita, setCita] = useState<CitaVista | null>(null);
   const [cargandoCita, setCargandoCita] = useState(true);
   const [metodo, setMetodo] = useState<Metodo>('tarjeta');
@@ -132,14 +155,18 @@ function Pasarela() {
 
   useEffect(() => {
     if (!obtenerSesion()) { router.push('/ingresar'); return; }
+    if (cobroId) {
+      gestion.estadoCobro(cobroId).then(setCobro).catch((e) => setErrorCobro(e.message)).finally(() => setCargandoCita(false));
+      return;
+    }
     api.misCitas()
       .then((citas) => setCita(citas.find((c) => c.id === citaId || c.pagoId === pagoId) ?? null))
       .catch(() => setCita(null))
       .finally(() => setCargandoCita(false));
-  }, [router, pagoId, citaId]);
+  }, [router, pagoId, citaId, cobroId]);
 
   const marca = marcaDe(numero);
-  const monto = cita ? soles(cita.precio) : '';
+  const monto = cobro ? soles(cobro.monto) : cita ? soles(cita.precio) : '';
 
   function validar(): Errores {
     const e: Errores = {};
@@ -164,7 +191,7 @@ function Pasarela() {
 
   async function pagar(ev: React.FormEvent) {
     ev.preventDefault();
-    if (!pagoId || procesando) return;
+    if ((!pagoId && !cobroId) || procesando) return;
     setError('');
     const e = validar();
     setErrores(e);
@@ -173,8 +200,13 @@ function Pasarela() {
     setProcesando(true);
     try {
       await new Promise((r) => setTimeout(r, 900));
-      await api.simularPago(pagoId, resultado);
-      router.push(`/pago/resultado?pagoId=${encodeURIComponent(pagoId)}`);
+      if (cobroId) {
+        await gestion.simularCobro(cobroId, resultado);
+        router.push(`/pago/resultado?cobroId=${encodeURIComponent(cobroId)}`);
+      } else {
+        await api.simularPago(pagoId!, resultado);
+        router.push(`/pago/resultado?pagoId=${encodeURIComponent(pagoId!)}`);
+      }
     } catch (err) {
       setError((err as Error).message);
       setProcesando(false);
@@ -270,17 +302,17 @@ function Pasarela() {
             </div>
           )}
 
-          {!pagoId && <p role="alert" className="mt-4 rounded-lg bg-error-50 p-3 text-sm text-error-700">Falta el identificador del pago.</p>}
+          {!pagoId && !cobroId && <p role="alert" className="mt-4 rounded-lg bg-error-50 p-3 text-sm text-error-700">Falta el identificador del pago.</p>}
           {error && <p role="alert" className="mt-4 rounded-lg bg-error-50 p-3 text-sm text-error-700">{error}</p>}
 
-          <Button type="submit" variante="primario" tamano="lg" className="mt-6 w-full" cargando={procesando} disabled={!pagoId}>
+          <Button type="submit" variante="primario" tamano="lg" className="mt-6 w-full" cargando={procesando} disabled={!pagoId && !cobroId}>
             {procesando ? 'Procesando…' : monto ? `Pagar ${monto}` : 'Pagar'}
           </Button>
           <p className="mt-3 text-center text-xs text-suave">Entorno de prueba: tus datos no se guardan ni se envían a ningún lado.</p>
         </form>
       </Card>
 
-      <Resumen cita={cita} cargando={cargandoCita} />
+      {cobroId ? <ResumenCobro cobro={cobro} cargando={cargandoCita} error={errorCobro} /> : <Resumen cita={cita} cargando={cargandoCita} />}
     </div>
   );
 }

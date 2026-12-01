@@ -3,12 +3,17 @@
 // Mismo contrato que Redis: los casos de uso no notan la diferencia.
 // Solo sirve con UNA instancia del backend; en producción se usa Redis.
 // =============================================================
-import type { ServicioBloqueos } from '../dominio/contratos';
+import type { ServicioBloqueos, SesionBloqueo } from '../dominio/contratos';
 
 export class ServicioBloqueosMemoria implements ServicioBloqueos {
   private readonly bloqueos = new Map<
     string,
     { titular: string; vence: number }
+  >();
+
+  private readonly sesiones = new Map<
+    string,
+    { datos: SesionBloqueo; vence: number }
   >();
 
   constructor(private readonly ahora: () => number = Date.now) {}
@@ -42,5 +47,26 @@ export class ServicioBloqueosMemoria implements ServicioBloqueos {
 
   async liberar(clave: string, titular: string): Promise<void> {
     if (this.vigente(clave)?.titular === titular) this.bloqueos.delete(clave);
+  }
+
+  async guardarSesion(
+    titular: string,
+    datos: SesionBloqueo,
+    ttlMs: number,
+  ): Promise<void> {
+    this.sesiones.set(titular, { datos, vence: this.ahora() + ttlMs });
+  }
+
+  async sesionDe(titular: string): Promise<SesionBloqueo | null> {
+    const s = this.sesiones.get(titular);
+    if (s && s.vence <= this.ahora()) {
+      this.sesiones.delete(titular);
+      return null;
+    }
+    return s?.datos ?? null;
+  }
+
+  async borrarSesion(titular: string): Promise<void> {
+    this.sesiones.delete(titular);
   }
 }

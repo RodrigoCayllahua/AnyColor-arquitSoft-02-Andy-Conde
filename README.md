@@ -22,8 +22,8 @@ AnyColor Salón es un sistema web para cadenas de salones de belleza con varias 
 |---|---|
 | El problema del negocio | [00 · Necesidad del negocio](docs/01-analisis-de-sistema/00-necesidad-del-negocio.md) |
 | Los actores (usuarios y sistemas externos) | [01 · Actores](docs/01-analisis-de-sistema/01-actores.md) |
-| Las historias de usuario | [02 · Historias de usuario](docs/01-analisis-de-sistema/02-historias-del-usuario.md) |
-| Los requisitos funcionales | [03 · Requisitos funcionales](docs/01-analisis-de-sistema/03-requisitos-funcionales.md) |
+| Las historias de usuario (HU01 a HU40, con las de fase 2) | [02 · Historias de usuario](docs/01-analisis-de-sistema/02-historias-del-usuario.md) |
+| Los requisitos funcionales (RF01 a RF52) | [03 · Requisitos funcionales](docs/01-analisis-de-sistema/03-requisitos-funcionales.md) |
 | **Los atributos de calidad** | [04 · Atributos de calidad](docs/01-analisis-de-sistema/04-atributos-de-calidad.md) |
 | **Los atributos de calidad medibles (escenarios)** | [08 · Escenarios de atributos de calidad](docs/01-analisis-de-sistema/08-escenarios-atributos-calidad.md) |
 | Las restricciones | [05 · Restricciones](docs/01-analisis-de-sistema/05-restricciones.md) |
@@ -43,6 +43,10 @@ AnyColor Salón es un sistema web para cadenas de salones de belleza con varias 
 | **Validación de atributos de calidad (k6, Postman)** | [05 · Validación](docs/05-implementacion-sprint2/05-validacion-atributos-calidad.md) · [resultados](tecnologia/anycolor-api/pruebas-carga/resultados/) |
 | Cómo ejecutar el sistema | [06 · Cómo ejecutar](docs/05-implementacion-sprint2/06-como-ejecutar.md) |
 | **Sprint 3: pagos sandbox y despliegue** | [06 · Integración y despliegue](docs/06-sprint3-integracion-despliegue/README.md) |
+| **Fase 1: reservas con varios servicios y tiempo real (contrato)** | [03 · API de reservas](docs/06-sprint3-integracion-despliegue/03-api-fase1-reservas.md) |
+| **Fase 1: ventas, caja, personal, clientas, asistencia y reportes (contrato)** | [04 · API de gestión](docs/06-sprint3-integracion-despliegue/04-api-fase1-gestion.md) |
+| **Fase 1: especificaciones SDD (SPEC-07 a SPEC-13)** | [05 · SDD de la fase 1](docs/06-sprint3-integracion-despliegue/05-especificaciones-sdd-fase1.md) |
+| La propuesta v4 y su historial de versiones | [propuesta/](propuesta/) · [Historial](propuesta/HISTORIAL-VERSIONES.md) |
 | **La seguridad (OWASP, rate limiting, secretos)** | [07 · Auditoría de seguridad](docs/05-implementacion-sprint2/07-seguridad.md) |
 | El backend (API NestJS) | [tecnologia/anycolor-api](tecnologia/anycolor-api/) |
 | La aplicación web (Next.js) | [tecnologia/anycolor-web](tecnologia/anycolor-web/) |
@@ -77,13 +81,14 @@ docs/
 ├── 03-diseño-de-software/
 │   └── diseño-interno/           diseño interno de módulos, patrones y principios SOLID
 ├── 04-modelo-c4/                 niveles 1 a 4 del modelo C4
-└── 05-implementacion-sprint2/    SDD, API y Swagger, base de datos y caché, pruebas, validación de calidad
+├── 05-implementacion-sprint2/    SDD, API y Swagger, base de datos y caché, pruebas, validación de calidad
+└── 06-sprint3-integracion-despliegue/  pagos sandbox, despliegue, contratos de la fase 1 y su SDD
 img/                              diagramas PNG (img/fuentes: draw.io y SVG editables)
 tecnologia/anycolor-api/          backend NestJS: Clean Architecture, Swagger, Redis, Docker, pruebas k6 y Postman
 tecnologia/anycolor-web/          aplicación web Next.js (reservar, mis citas, panel del personal)
 tecnologia/anycolor-core/         núcleo Clean Architecture del sprint 1 con pruebas
 .github/workflows/ci.yml          integración continua (lint, pruebas, cobertura, build)
-propuesta/                        propuesta del proyecto v1, v2 y v3 + historial de versiones
+propuesta/                        propuesta del proyecto v1 a v4 + historial de versiones
 presentacion/                     diapositivas del primer y segundo sprint
 ```
 

@@ -34,7 +34,7 @@ export function BarraSuperior() {
     { href: '/#destacados', texto: 'Servicios' },
     { href: '/#resultados', texto: 'Resultados' },
     { href: '/#contacto', texto: 'Sedes y contacto' },
-    ...(sesion?.usuario.rol === 'CLIENTE' ? [{ href: '/mis-citas', texto: 'Mis citas' }] : []),
+    ...(sesion?.usuario.rol === 'CLIENTE' ? [{ href: '/mis-citas', texto: 'Mis citas' }, { href: '/mi-perfil', texto: 'Mi perfil' }] : []),
     ...(personal ? [{ href: '/gestion', texto: 'Gestión' }] : []),
   ];
 
