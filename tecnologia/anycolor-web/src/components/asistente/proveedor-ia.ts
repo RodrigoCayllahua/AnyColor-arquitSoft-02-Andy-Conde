@@ -19,7 +19,7 @@ export class AsistenteIA implements AsistenteProveedor {
   sugerencias = this.respaldo.sugerencias;
 
   saludo(ctx: ContextoAsistente): RespuestaAsistente {
-    const s = { texto: 'Hola, soy Aura, tu asistente de AnyColor. Cuéntame qué te quieres hacer y te preparo la reserva.' };
+    const s = { texto: 'Hola, soy Dyro, tu asistente de AnyColor. Cuéntame qué te quieres hacer y te preparo la reserva.' };
     if (!this.historial.length) this.historial.push({ de: 'asistente', texto: s.texto });
     void ctx;
     return s;
