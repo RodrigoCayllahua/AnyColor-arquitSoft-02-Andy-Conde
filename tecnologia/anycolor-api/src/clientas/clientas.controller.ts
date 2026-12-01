@@ -100,9 +100,10 @@ export class ClientasController {
 
   /** Clientas con su resumen. ADMIN_SEDE solo ve a quienes tienen citas en su sede */
   @Get()
-  @Roles('ADMIN_SEDE', 'SUPER_ADMIN')
+  @Roles('CAJERO', 'ADMIN_SEDE', 'SUPER_ADMIN')
   async listar(@Query() q: ClientasQuery, @UsuarioActual() u: UsuarioToken) {
-    const sedeId = sedeParaLeer(u);
+    // la cajera busca en toda la cadena (DNI o nombre) para cobrar a cualquier clienta
+    const sedeId = u.rol === 'CAJERO' ? null : sedeParaLeer(u);
     // se escapan \, % y _ para que la búsqueda sea literal; el valor va parametrizado
     const texto = q.q?.trim();
     const patron = texto ? `%${texto.replace(/[\\%_]/g, '\\$&')}%` : null;

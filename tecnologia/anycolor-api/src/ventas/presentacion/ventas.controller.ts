@@ -12,6 +12,7 @@ import {
 } from '@nestjs/common';
 import { ApiBearerAuth, ApiTags } from '@nestjs/swagger';
 import {
+  Publico,
   Roles,
   UsuarioActual,
   type UsuarioToken,
@@ -139,29 +140,35 @@ export class VentasController {
   }
 
   /** Estado de un cobro por pasarela (con Mercado Pago consulta y, si se aprobó, paga la venta) */
+  // Público: la clienta abre el enlace/QR en su celular; el id del cobro es un UUID no adivinable
+  @Publico()
   @Get('cobros/:cobroId')
-  @Roles('CAJERO', 'ADMIN_SEDE', 'SUPER_ADMIN')
   estadoCobro(
     @Param('cobroId', ID) cobroId: string,
     @Query() q: CobroQuery,
-    @UsuarioActual() u: UsuarioToken,
+    @UsuarioActual() u: UsuarioToken | undefined,
   ) {
-    return this.gestion.estadoCobro(cobroId, sedeParaLeer(u), u.sub, q.idPago);
+    return this.gestion.estadoCobro(
+      cobroId,
+      u ? sedeParaLeer(u) : null,
+      u?.sub ?? null,
+      q.idPago,
+    );
   }
 
   /** Solo con la pasarela simulada: aprueba o rechaza el cobro (lo usa la página de prueba) */
+  @Publico()
   @Post('cobros/:cobroId/simular')
-  @Roles('CAJERO', 'ADMIN_SEDE', 'SUPER_ADMIN')
   simularCobro(
     @Param('cobroId', ID) cobroId: string,
     @Body() dto: SimularCobroDto,
-    @UsuarioActual() u: UsuarioToken,
+    @UsuarioActual() u: UsuarioToken | undefined,
   ) {
     return this.gestion.simularCobro(
       cobroId,
-      sedeParaLeer(u),
+      u ? sedeParaLeer(u) : null,
       dto.resultado === 'aprobado',
-      u.sub,
+      u?.sub ?? null,
     );
   }
 

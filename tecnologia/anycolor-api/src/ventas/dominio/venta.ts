@@ -389,7 +389,7 @@ export interface RepositorioVentas {
       estado: 'aprobado' | 'rechazado' | 'pendiente';
       idProveedor?: string | null;
     },
-    usuarioId: string,
+    usuarioId: string | null,
   ): Promise<CobroPasarela>;
   buscarCobro(
     cobroId: string,

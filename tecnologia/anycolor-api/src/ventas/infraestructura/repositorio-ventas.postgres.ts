@@ -1150,7 +1150,7 @@ export class RepositorioVentasPostgres implements RepositorioVentas {
       estado: 'aprobado' | 'rechazado' | 'pendiente';
       idProveedor?: string | null;
     },
-    usuarioId: string,
+    usuarioId: string | null,
   ): Promise<CobroPasarela> {
     const client = await this.pool.connect();
     try {
@@ -1162,14 +1162,17 @@ export class RepositorioVentasPostgres implements RepositorioVentas {
         proveedor: string;
         estado: CobroPasarela['estado'];
         sede_id: string;
+        cajero_id: string;
       }>(
-        `SELECT c.id, c.venta_id, c.monto, c.proveedor, c.estado, v.sede_id
+        `SELECT c.id, c.venta_id, c.monto, c.proveedor, c.estado, v.sede_id, v.cajero_id
          FROM venta_cobros c JOIN ventas v ON v.id = c.venta_id
          WHERE c.id = $1 AND ($2::uuid IS NULL OR v.sede_id = $2) FOR UPDATE OF c`,
         [cobroId, sedeId],
       );
       const c = rows[0];
       if (!c) throw new NoEncontradoError('El cobro no existe');
+      // si paga la clienta desde su celular (sin sesión), se registra a nombre de la cajera que creó la venta
+      const quien = usuarioId ?? c.cajero_id;
       const salida = (estado: CobroPasarela['estado']): CobroPasarela => ({
         cobroId: c.id,
         ventaId: c.venta_id,
@@ -1198,12 +1201,12 @@ export class RepositorioVentasPostgres implements RepositorioVentas {
             },
           ],
           false,
-          usuarioId,
+          quien,
         );
       }
       await registrarAuditoria(client, {
         sedeId: c.sede_id,
-        usuarioId,
+        usuarioId: quien,
         accion: `venta.cobro_${resultado.estado}`,
         entidad: 'venta',
         entidadId: c.venta_id,

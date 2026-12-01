@@ -76,7 +76,7 @@ export class GestionarVentasCasoUso {
   async estadoCobro(
     cobroId: string,
     sedeId: string | null,
-    usuarioId: string,
+    usuarioId: string | null,
     idPagoProveedor?: string,
   ) {
     const cobro = await this.repo.buscarCobro(cobroId, sedeId);
@@ -101,7 +101,7 @@ export class GestionarVentasCasoUso {
     cobroId: string,
     sedeId: string | null,
     aprobar: boolean,
-    usuarioId: string,
+    usuarioId: string | null,
   ) {
     if (this.pasarela.nombre !== 'simulado')
       throw new ReglaNegocioError(
