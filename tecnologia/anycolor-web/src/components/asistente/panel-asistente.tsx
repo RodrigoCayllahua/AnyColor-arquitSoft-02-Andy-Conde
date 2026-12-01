@@ -5,6 +5,7 @@ import { ArrowRight, SendHorizontal, X } from 'lucide-react';
 import { AnimatePresence, motion, useReducedMotion } from 'motion/react';
 import { useEffect, useRef, useState } from 'react';
 import { cn } from '@/lib/cn';
+import { EsferaVoz } from './esfera-voz';
 import type { AccionAsistente, AsistenteProveedor, ContextoAsistente } from './proveedor';
 
 interface Mensaje { id: number; de: 'asistente' | 'clienta'; texto: string; acciones?: AccionAsistente[] }
@@ -81,15 +82,17 @@ export function PanelAsistente({ abierto, onCerrar, proveedor, contexto, onAccio
             'sm:inset-x-auto sm:bottom-6 sm:right-6 sm:top-auto sm:h-[min(34rem,calc(100dvh-7rem))] sm:w-[23rem]',
           )}
         >
-          <header className="flex items-center gap-3 border-b border-borde px-4 py-3">
-            <span aria-hidden className="size-8 shrink-0 rounded-full bg-[radial-gradient(circle_at_34%_28%,#e6efff_0%,#7aa7ff_30%,#2a5cb3_62%,#0f2a5c_100%)] shadow-[0_4px_12px_rgb(22_58_120/0.35)]" />
-            <div className="min-w-0 flex-1 leading-tight">
-              <p className="text-sm font-semibold">Asistente AnyColor</p>
-              <p className="text-xs text-suave">Te ayuda a armar tu reserva</p>
-            </div>
-            <button type="button" onClick={onCerrar} aria-label="Cerrar asistente" className="presiona rounded-full p-1.5 text-suave hover:bg-hover hover:text-texto">
+          {/* Cabecera oscura con la esfera de voz: se agita cuando el asistente responde */}
+          <header className="relative shrink-0 overflow-hidden bg-[radial-gradient(circle_at_50%_40%,#2a0f1c_0%,#120a1a_55%,#07070f_100%)] text-white">
+            <button type="button" onClick={onCerrar} aria-label="Cerrar asistente" className="presiona absolute right-3 top-3 z-10 rounded-full p-1.5 text-white/70 hover:bg-white/10 hover:text-white">
               <X className="size-5" aria-hidden />
             </button>
+            <p className="absolute left-4 top-3.5 z-10 flex items-center gap-1.5 text-[11px] font-semibold uppercase tracking-[0.18em] text-white/80" role="status">
+              <span className="size-1.5 rounded-full bg-[#3ddc97] shadow-[0_0_8px_#3ddc97]" aria-hidden />
+              {escribiendo ? 'Hablando' : 'En línea'} <span className="font-normal normal-case tracking-normal text-white/50">· AnyColor</span>
+            </p>
+            <EsferaVoz estado={escribiendo ? 'hablando' : 'reposo'} className="block h-36 w-full sm:h-40" />
+            <p className="pb-3 text-center text-xs text-white/60">Te ayudo a reservar tu cita</p>
           </header>
 
           <div ref={lista} className="flex-1 space-y-2.5 overflow-y-auto overscroll-contain px-4 py-4" aria-live="polite">
