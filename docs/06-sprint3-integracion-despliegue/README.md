@@ -108,3 +108,12 @@ API y base de datos están en la misma región (Ohio) para responder más rápid
 ### Usuarias de prueba
 
 Clave `AnyColor2026`: `ana@correo.com`, `bea@correo.com` (clientas) y `linda@anycolor.pe` (administradora de la sede Surco).
+
+## 3. Documentos de la fase 1
+
+| Documento | Contenido |
+|---|---|
+| [02 · API de gestión](02-api-gestion.md) | Contrato de la gestión del salón del sprint 3 |
+| [03 · API de reservas](03-api-fase1-reservas.md) | Reservas con varios servicios, tiempo real (SSE) y agenda conectada |
+| [04 · API de gestión de la fase 1](04-api-fase1-gestion.md) | Ventas, caja, personal, clientas, asistencia y reportes |
+| [05 · Especificaciones SDD de la fase 1](05-especificaciones-sdd-fase1.md) | SPEC-07 a SPEC-13 con criterios Dado / Cuando / Entonces |
