@@ -54,7 +54,7 @@ export function Orbe({ abierto, onClick, className, estado = 'reposo' }: {
         )}
       >
         {/* Halo de luz: mezcla del rosa de la marca y el azul del sitio */}
-        <span aria-hidden className="orbe-halo absolute -inset-3 rounded-full bg-[radial-gradient(circle,rgb(226_51_74/0.35),rgb(122_167_255/0.35)_45%,transparent_70%)] blur-md" />
+        <span aria-hidden className="orbe-halo absolute -inset-3 rounded-full bg-[radial-gradient(circle,rgb(255_90_110/0.55),rgb(226_51_74/0.3)_45%,transparent_70%)] blur-md" />
 
         {/* Ondas cuando el asistente habla */}
         {estado === 'hablando' && (
@@ -66,9 +66,9 @@ export function Orbe({ abierto, onClick, className, estado = 'reposo' }: {
 
         <span aria-hidden className="orbe-respira absolute inset-0 rounded-full">
           {/* Esfera de fondo azul marino */}
-          <span className="absolute inset-0 rounded-full bg-[radial-gradient(circle_at_34%_28%,#3a6fd0_0%,#163a78_45%,#071634_100%)] shadow-[0_12px_30px_rgb(22_58_120/0.5),inset_0_-6px_14px_rgb(6_16_31/0.45)]" />
+          <span className="absolute inset-0 rounded-full bg-[radial-gradient(circle_at_34%_28%,#ff7a8c_0%,#e2334a_45%,#7a0f22_100%)] shadow-[0_12px_30px_rgb(226_51_74/0.55),0_0_40px_rgb(255_90_110/0.45),inset_0_-6px_14px_rgb(60_0_12/0.45)]" />
           {/* Aro de luz que gira: rosa → blanco → azul */}
-          <span className="orbe-gira absolute -inset-[3px] rounded-full bg-[conic-gradient(from_0deg,transparent_0deg,#e2334a_70deg,#ffd1d8_110deg,transparent_160deg,transparent_200deg,#7aa7ff_270deg,#eaf0fa_310deg,transparent_350deg)] [mask:radial-gradient(farthest-side,transparent_calc(100%-3px),#000_calc(100%-3px))]" />
+          <span className="orbe-gira absolute -inset-[3px] rounded-full bg-[conic-gradient(from_0deg,transparent_0deg,#ffffff_70deg,#ffd1d8_110deg,transparent_160deg,transparent_200deg,#ff8a99_270deg,#ffffff_310deg,transparent_350deg)] [mask:radial-gradient(farthest-side,transparent_calc(100%-3px),#000_calc(100%-3px))]" />
           {/* Marcas finas tipo panel de control */}
           <span className="orbe-gira-lento absolute inset-[4px] rounded-full bg-[repeating-conic-gradient(rgb(234_240_250/0.75)_0deg_2deg,transparent_2deg_15deg)] opacity-60 [mask:radial-gradient(farthest-side,transparent_calc(100%-3px),#000_calc(100%-3px))]" />
           {/* Disco de vidrio blanco con el logo (solo el símbolo: corazón y mechón) */}
