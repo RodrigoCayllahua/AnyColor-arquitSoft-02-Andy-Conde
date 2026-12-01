@@ -22,7 +22,8 @@ Aplicación web ─► API (NestJS) ─► PostgreSQL (cita y pago)
 | Modo | Para qué | Qué se necesita |
 |---|---|---|
 | `simulado` (por defecto) | Clase y compañeros: botones "Aprobar" o "Rechazar" | Nada |
-| `mercadopago` | Mercado Pago real en modo de prueba, con tarjetas de prueba | `MP_ACCESS_TOKEN` de **prueba** |
+| `mercadopago` | Mercado Pago **Checkout Pro**: redirige a la página de Mercado Pago | `MP_ACCESS_TOKEN` de **prueba** |
+| `mercadopago_api` | Mercado Pago **Checkout API**: la tarjeta se escribe en nuestra web (Card Payment Brick) | `MP_ACCESS_TOKEN` en la API y `NEXT_PUBLIC_MP_PUBLIC_KEY` en la web. Ver [06-checkout-api-mercadopago.md](06-checkout-api-mercadopago.md) |
 
 ### Activar Mercado Pago de prueba
 
@@ -49,6 +50,8 @@ Aplicación web ─► API (NestJS) ─► PostgreSQL (cita y pago)
 | POST | `/pagos` | Clienta: inicia el pago de su cita |
 | POST | `/pagos/verificar` | Clienta: confirma el estado con la pasarela |
 | POST | `/pagos/simulado/{pagoId}` | Clienta, solo en modo simulado |
+| GET | `/pagos/{pagoId}/tarjeta` | Clienta: monto y correo para el formulario de tarjeta (Checkout API) |
+| POST | `/pagos/{pagoId}/tarjeta` | Clienta: cobra con el token del Card Payment Brick (Checkout API) |
 | POST | `/pagos/webhook` | Público: aviso de Mercado Pago |
 
 Pruebas: 5 unitarias (`src/pagos/pagos.spec.ts`) y 1 e2e del flujo completo.

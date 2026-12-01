@@ -389,6 +389,102 @@ describe('API AnyColor (e2e)', () => {
       .expect(400);
   });
 
+  it('pago con tarjeta (Checkout API) con la pasarela simulada: valida, rechaza y aprueba', async () => {
+    const email = `tarjeta-${Date.now()}@correo.com`;
+    const token = (
+      await http
+        .post('/api/v1/auth/registro')
+        .send({ nombre: 'Clienta Tarjeta', email, clave: 'Clave2026' })
+        .expect(201)
+    ).body.token as string;
+    const auth = { Authorization: `Bearer ${token}` };
+    const pedido = {
+      servicioId: CORTE,
+      estilistaId: ESTHER,
+      inicio: `${fecha}T14:00:00-05:00`,
+    };
+    await http
+      .post('/api/v1/citas/bloqueos')
+      .set(auth)
+      .send(pedido)
+      .expect(201);
+    const cita = await http
+      .post('/api/v1/citas')
+      .set(auth)
+      .send(pedido)
+      .expect(201);
+    const { pagoId } = (
+      await http
+        .post('/api/v1/pagos')
+        .set(auth)
+        .send({ citaId: cita.body.id })
+        .expect(201)
+    ).body as { pagoId: string };
+    const ruta = `/api/v1/pagos/${pagoId}/tarjeta`;
+    const tarjeta = {
+      token: 'tokendeprueba123',
+      payment_method_id: 'master',
+      issuer_id: '1234',
+      installments: 1,
+      identification: { type: 'DNI', number: '123456789' },
+    };
+
+    // el formulario recibe el monto de la base de datos y el correo de la sesión
+    const datos = await http.get(ruta).set(auth).expect(200);
+    expect(datos.body).toMatchObject({ pagoId, monto: 40, correo: email });
+
+    // sin sesión 401; otra clienta 403
+    await http.post(ruta).send(tarjeta).expect(401);
+    const ana = await login('ana@correo.com');
+    await http
+      .post(ruta)
+      .set('Authorization', `Bearer ${ana}`)
+      .send(tarjeta)
+      .expect(403);
+
+    // validación: datos incompletos, token raro o un monto enviado por el cliente → 400
+    await http
+      .post(ruta)
+      .set(auth)
+      .send({ ...tarjeta, identification: undefined })
+      .expect(400);
+    await http
+      .post(ruta)
+      .set(auth)
+      .send({ ...tarjeta, token: '<script>' })
+      .expect(400);
+    await http
+      .post(ruta)
+      .set(auth)
+      .send({ ...tarjeta, transaction_amount: 1 })
+      .expect(400);
+    await http
+      .post('/api/v1/pagos/no-es-uuid/tarjeta')
+      .set(auth)
+      .send(tarjeta)
+      .expect(400);
+
+    // rechazado (titular OTHE en Mercado Pago) y luego aprobado (APRO)
+    const rechazado = await http
+      .post(ruta)
+      .set(auth)
+      .send({ ...tarjeta, token: 'rechazada' })
+      .expect(200);
+    expect(rechazado.body.estado).toBe('rechazado');
+    const aprobado = await http.post(ruta).set(auth).send(tarjeta).expect(200);
+    expect(aprobado.body).toMatchObject({
+      pagoId,
+      estado: 'aprobado',
+      monto: 40,
+    });
+    expect(aprobado.body.codigo).toMatch(/^AC-[A-Z0-9]{6}$/);
+
+    // ya pagado: no se cobra otra vez
+    await http.post(ruta).set(auth).send(tarjeta).expect(400);
+    const mias = await http.get('/api/v1/citas/mias').set(auth).expect(200);
+    expect(mias.body[0].pago).toBe('aprobado');
+  });
+
   describe('gestión del salón (ventas, inventario, reportes, auditoría)', () => {
     const SHAMPOO = '55555555-1111-4111-8111-000000000001';
     const ESMALTE = '55555555-1111-4111-8111-000000000005';

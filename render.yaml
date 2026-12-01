@@ -38,8 +38,11 @@ services:
         sync: false
       - key: URL_API_PUBLICA # dirección de esta API en Render, para los avisos de Mercado Pago
         sync: false
+      # Pasarela: simulado | mercadopago (Checkout Pro) | mercadopago_api (Checkout API, tarjeta en la web)
       - key: PAGOS
-        value: simulado
+        value: mercadopago_api
+      - key: MP_ACCESS_TOKEN # Access Token de Mercado Pago: solo en el panel de Render
+        sync: false
       - key: SWAGGER
         value: activado
       - key: CONFIAR_EN_PROXY

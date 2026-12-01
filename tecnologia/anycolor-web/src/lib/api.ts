@@ -37,6 +37,13 @@ export interface AtencionPorCodigo {
 }
 export type EstadoPago = 'pendiente' | 'aprobado' | 'rechazado';
 export interface InfoPago { pagoId: string; citaId: string; monto: number; estado: EstadoPago }
+/** Checkout API: lo que necesita el formulario de tarjeta. El monto y el correo los decide la API. */
+export interface DatosFormularioTarjeta { pagoId: string; citaId: string; monto: number; servicio: string; correo: string }
+/** Lo que devuelve el Card Payment Brick (sin monto ni correo: esos no se envían). */
+export interface PagoConTarjeta {
+  token: string; payment_method_id: string; issuer_id?: string; installments: number;
+  identification?: { type: string; number: string };
+}
 
 // Módulos de gestión (ver docs/06-sprint3-integracion-despliegue/02-api-gestion.md)
 export interface Sede {
@@ -148,6 +155,10 @@ export const api = {
   atencionPorCodigo: (codigo: string) => pedir<AtencionPorCodigo>('GET', `/ventas/atencion/${encodeURIComponent(codigo.trim())}`),
   simularPago: (pagoId: string, resultado: 'aprobado' | 'rechazado') =>
     pedir<InfoPago>('POST', `/pagos/simulado/${encodeURIComponent(pagoId)}`, { resultado }),
+  datosTarjeta: (pagoId: string) =>
+    pedir<DatosFormularioTarjeta>('GET', `/pagos/${encodeURIComponent(pagoId)}/tarjeta`),
+  pagarConTarjeta: (pagoId: string, datos: PagoConTarjeta) =>
+    pedir<InfoPago>('POST', `/pagos/${encodeURIComponent(pagoId)}/tarjeta`, datos),
 
   // Catálogo ampliado
   sedes: () => pedir<Sede[]>('GET', '/catalogo/sedes'),
