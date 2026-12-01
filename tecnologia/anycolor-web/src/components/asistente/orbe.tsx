@@ -1,32 +1,21 @@
 'use client';
 // =============================================================
-// Botón flotante del asistente: un orbe tipo "Jarvis" con el logo de AnyColor al centro.
-// - Aro de luz con los colores de la marca (rosa del corazón y azul marino) que gira.
-// - Aro de marcas finas, como un panel de control, que gira al revés.
-// - Halo que respira; ondas cuando el asistente habla; aro más rápido cuando escucha.
-// - Con "reducir movimiento" queda quieto. El tamaño es grande para que sea fácil de tocar.
+// Botón flotante del asistente: un pequeño orbe 3D de partículas (la misma esfera del panel)
+// sobre un fondo oscuro con un borde fino que brilla en el rojo de la marca.
+// Se agita al hablar; con "reducir movimiento" queda quieto.
 // =============================================================
 import { cn } from '@/lib/cn';
-
-export type EstadoOrbe = 'reposo' | 'escuchando' | 'hablando';
+import { EsferaVoz, type EstadoOrbe } from './esfera-voz';
 
 const ESTILOS = `
-@keyframes orbe-respira { 0%, 100% { transform: scale(1); } 50% { transform: scale(1.045); } }
-@keyframes orbe-gira { to { transform: rotate(360deg); } }
-@keyframes orbe-halo { 0%, 100% { opacity: .5; transform: scale(1); } 50% { opacity: .95; transform: scale(1.14); } }
-@keyframes orbe-onda { 0% { opacity: .55; transform: scale(1); } 100% { opacity: 0; transform: scale(1.7); } }
-.orbe-respira { animation: orbe-respira 4.2s ease-in-out infinite; }
-.orbe-gira { animation: orbe-gira 6s linear infinite; }
-.orbe-gira-lento { animation: orbe-gira 14s linear infinite reverse; }
-.orbe-halo { animation: orbe-halo 4.2s ease-in-out infinite; }
-.orbe-onda { animation: orbe-onda 1.8s ease-out infinite; }
-[data-estado="escuchando"] .orbe-gira { animation-duration: 2.2s; }
-[data-estado="escuchando"] .orbe-halo { animation-duration: 1.6s; }
-@media (prefers-reduced-motion: reduce) {
-  .orbe-respira, .orbe-gira, .orbe-gira-lento, .orbe-halo, .orbe-onda { animation: none; }
-  .orbe-onda { display: none; }
-}
+@keyframes aurora-gira { to { transform: rotate(360deg); } }
+@keyframes aurora-respira { 0%, 100% { opacity: .65; transform: scale(1); } 50% { opacity: 1; transform: scale(1.12); } }
+.aurora-gira { animation: aurora-gira 6s linear infinite; }
+.aurora-respira { animation: aurora-respira 3.6s ease-in-out infinite; }
+@media (prefers-reduced-motion: reduce) { .aurora-gira, .aurora-respira { animation: none; } }
 `;
+
+export type { EstadoOrbe };
 
 const ETIQUETA: Record<EstadoOrbe, string> = {
   reposo: 'Abrir asistente de AnyColor',
@@ -39,51 +28,30 @@ export function Orbe({ abierto, onClick, className, estado = 'reposo' }: {
 }) {
   return (
     <>
-      <style href="anycolor-orbe" precedence="default">{ESTILOS}</style>
-      <button
-        type="button"
-        onClick={onClick}
-        data-estado={estado}
-        aria-label={abierto ? 'Cerrar asistente' : ETIQUETA[estado]}
-        aria-expanded={abierto}
-        title="Asistente de AnyColor"
-        className={cn(
-          'group relative block size-16 rounded-full transition-transform duration-200 ease-[var(--ease-out)] hover:scale-105 active:scale-95',
-          'focus-visible:outline focus-visible:outline-3 focus-visible:outline-offset-4 focus-visible:outline-white',
-          className,
-        )}
-      >
-        {/* Halo de luz: mezcla del rosa de la marca y el azul del sitio */}
-        <span aria-hidden className="orbe-halo absolute -inset-3 rounded-full bg-[radial-gradient(circle,rgb(226_51_74/0.35),rgb(122_167_255/0.35)_45%,transparent_70%)] blur-md" />
-
-        {/* Ondas cuando el asistente habla */}
-        {estado === 'hablando' && (
-          <>
-            <span aria-hidden className="orbe-onda absolute inset-0 rounded-full border-2 border-[#ff8fa0]" />
-            <span aria-hidden className="orbe-onda absolute inset-0 rounded-full border-2 border-[#8fb4ff] [animation-delay:.9s]" />
-          </>
-        )}
-
-        <span aria-hidden className="orbe-respira absolute inset-0 rounded-full">
-          {/* Esfera de fondo azul marino */}
-          <span className="absolute inset-0 rounded-full bg-[radial-gradient(circle_at_34%_28%,#3a6fd0_0%,#163a78_45%,#071634_100%)] shadow-[0_12px_30px_rgb(22_58_120/0.5),inset_0_-6px_14px_rgb(6_16_31/0.45)]" />
-          {/* Aro de luz que gira: rosa → blanco → azul */}
-          <span className="orbe-gira absolute -inset-[3px] rounded-full bg-[conic-gradient(from_0deg,transparent_0deg,#e2334a_70deg,#ffd1d8_110deg,transparent_160deg,transparent_200deg,#7aa7ff_270deg,#eaf0fa_310deg,transparent_350deg)] [mask:radial-gradient(farthest-side,transparent_calc(100%-3px),#000_calc(100%-3px))]" />
-          {/* Marcas finas tipo panel de control */}
-          <span className="orbe-gira-lento absolute inset-[4px] rounded-full bg-[repeating-conic-gradient(rgb(234_240_250/0.75)_0deg_2deg,transparent_2deg_15deg)] opacity-60 [mask:radial-gradient(farthest-side,transparent_calc(100%-3px),#000_calc(100%-3px))]" />
-          {/* Disco de vidrio blanco con el logo (solo el símbolo: corazón y mechón) */}
-          <span className="absolute inset-[9px] overflow-hidden rounded-full bg-white shadow-[inset_0_2px_6px_rgb(15_27_51/0.18),0_0_0_1px_rgb(255_255_255/0.9)]">
-            <span className="absolute inset-0 bg-[url('/logo-marca.png')] bg-[length:80%] bg-center bg-no-repeat" />
-            {/* Brillo de vidrio */}
-            <span className="absolute -left-1 -top-1 size-1/2 rounded-full bg-[radial-gradient(circle,rgb(255_255_255/0.85),transparent_70%)]" />
-          </span>
+      <style href="anycolor-aurora" precedence="default">{ESTILOS}</style>
+      <span className={cn('relative block size-16', className)}>
+        {/* Aurora: luz rubí, magenta y coral que gira y respira detrás del orbe */}
+        <span aria-hidden className="aurora-respira pointer-events-none absolute -inset-3 rounded-full blur-lg">
+          <span className="aurora-gira absolute inset-0 rounded-full bg-[conic-gradient(from_0deg,#9b111e,#e0115f,#ff6f91,#ff3b3b,#7a0a2a,#e0115f,#9b111e)]" />
         </span>
-
-        {/* Punto vivo: indica que el asistente está disponible */}
-        <span aria-hidden className="absolute right-0.5 top-0.5 flex size-3.5 items-center justify-center rounded-full bg-[#071634]">
-          <span className="size-2 rounded-full bg-[#3ddc97] shadow-[0_0_8px_#3ddc97]" />
-        </span>
-      </button>
+        <button
+          type="button"
+          onClick={onClick}
+          aria-label={abierto ? 'Cerrar asistente' : ETIQUETA[estado]}
+          aria-expanded={abierto}
+          title="Asistente de AnyColor"
+          className={cn(
+            'group relative block size-16 overflow-hidden rounded-full transition-transform duration-200 ease-[var(--ease-out)] hover:scale-105 active:scale-95',
+            'bg-[radial-gradient(circle_at_40%_35%,#5a0a1c_0%,#2a0510_55%,#12030a_100%)]',
+            'shadow-[0_0_0_1.5px_rgb(255_111_145/0.8),inset_0_-8px_16px_rgb(0_0_0/0.5),0_10px_26px_rgb(60_0_15/0.55)]',
+            'focus-visible:outline focus-visible:outline-3 focus-visible:outline-offset-4 focus-visible:outline-white',
+          )}
+        >
+          <EsferaVoz estado={estado} puntos={520} sinHalo className="absolute inset-0 size-full" />
+          {/* Reflejo de cristal: da el volumen 3D */}
+          <span aria-hidden className="pointer-events-none absolute inset-x-3 top-1 h-5 rounded-full bg-[linear-gradient(180deg,rgb(255_255_255/0.4),transparent)]" />
+        </button>
+      </span>
     </>
   );
 }

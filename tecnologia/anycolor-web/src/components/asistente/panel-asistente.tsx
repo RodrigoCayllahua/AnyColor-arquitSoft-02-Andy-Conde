@@ -77,13 +77,14 @@ export function PanelAsistente({ abierto, onCerrar, proveedor, contexto, onAccio
           transition={{ type: 'spring', duration: 0.38, bounce: 0.12 }}
           style={{ transformOrigin: 'bottom right' }}
           className={cn(
-            'fixed z-[60] flex flex-col overflow-hidden rounded-[1.75rem] border border-white bg-white/90 shadow-[0_24px_60px_rgb(15_27_51/0.28)] backdrop-blur-xl',
+            // Vidrio oscuro con tinte rojo de la marca (glassmorphism), sale desde el orbe
+            'fixed z-[60] flex flex-col overflow-hidden rounded-[1.75rem] border border-white/20 bg-[rgb(22_9_16/0.92)] text-white shadow-[0_24px_70px_rgb(120_10_30/0.45),inset_0_1px_0_rgb(255_255_255/0.18)] backdrop-blur-2xl backdrop-saturate-150',
             'inset-x-2 bottom-[max(0.5rem,env(safe-area-inset-bottom))] top-[18dvh]',
             'sm:inset-x-auto sm:bottom-6 sm:right-6 sm:top-auto sm:h-[min(34rem,calc(100dvh-7rem))] sm:w-[23rem]',
           )}
         >
           {/* Cabecera oscura con la esfera de voz: se agita cuando el asistente responde */}
-          <header className="relative shrink-0 overflow-hidden bg-[radial-gradient(circle_at_50%_40%,#2a0f1c_0%,#120a1a_55%,#07070f_100%)] text-white">
+          <header className="relative shrink-0 overflow-hidden border-b border-white/10 bg-[radial-gradient(circle_at_50%_40%,rgb(226_51_74/0.25)_0%,transparent_70%)] text-white">
             <button type="button" onClick={onCerrar} aria-label="Cerrar asistente" className="presiona absolute right-3 top-3 z-10 rounded-full p-1.5 text-white/70 hover:bg-white/10 hover:text-white">
               <X className="size-5" aria-hidden />
             </button>
@@ -100,7 +101,7 @@ export function PanelAsistente({ abierto, onCerrar, proveedor, contexto, onAccio
               <div key={m.id} className={cn('flex flex-col', m.de === 'clienta' ? 'items-end' : 'items-start')}>
                 <p className={cn(
                   'max-w-[85%] rounded-2xl px-3.5 py-2.5 text-sm leading-relaxed',
-                  m.de === 'clienta' ? 'rounded-br-md bg-boton text-white' : 'rounded-bl-md bg-marino-50 text-texto',
+                  m.de === 'clienta' ? 'rounded-br-md bg-[linear-gradient(135deg,#ec4058,#c41834)] text-white shadow-[0_6px_18px_rgb(226_51_74/0.35)]' : 'rounded-bl-md border border-white/15 bg-white/[0.12] text-white',
                 )}>
                   {m.texto}
                 </p>
@@ -109,7 +110,7 @@ export function PanelAsistente({ abierto, onCerrar, proveedor, contexto, onAccio
                     key={a.texto}
                     type="button"
                     onClick={() => onAccion(a)}
-                    className="presiona mt-1.5 flex items-center gap-1.5 rounded-full border border-[#7AA7FF] bg-white px-3.5 py-2 text-[13px] font-semibold text-marino-700 hover:bg-marino-50"
+                    className="presiona mt-1.5 flex items-center gap-1.5 rounded-full border border-[#ff8a99]/60 bg-white/10 px-3.5 py-2 text-[13px] font-semibold text-white hover:bg-white/20"
                   >
                     {a.texto}<ArrowRight className="size-3.5" aria-hidden />
                   </button>
@@ -117,9 +118,9 @@ export function PanelAsistente({ abierto, onCerrar, proveedor, contexto, onAccio
               </div>
             ))}
             {escribiendo && (
-              <div className="flex w-14 items-center justify-center gap-1 rounded-2xl rounded-bl-md bg-marino-50 py-3" aria-label="El asistente está escribiendo">
+              <div className="flex w-14 items-center justify-center gap-1 rounded-2xl rounded-bl-md bg-white/10 py-3" aria-label="El asistente está escribiendo">
                 {[0, 1, 2].map((i) => (
-                  <span key={i} className="esqueleto size-1.5 rounded-full bg-marino-700/60" style={{ animationDelay: `${i * 160}ms` }} />
+                  <span key={i} className="esqueleto size-1.5 rounded-full bg-white/70" style={{ animationDelay: `${i * 160}ms` }} />
                 ))}
               </div>
             )}
@@ -132,7 +133,7 @@ export function PanelAsistente({ abierto, onCerrar, proveedor, contexto, onAccio
                   key={s}
                   type="button"
                   onClick={() => enviar(s)}
-                  className="presiona rounded-full border border-borde-fuerte bg-white px-3 py-1.5 text-xs font-medium hover:border-[#7AA7FF]"
+                  className="presiona rounded-full border border-white/20 bg-white/10 px-3 py-1.5 text-xs font-medium text-white hover:border-[#ff8a99] hover:bg-white/15"
                 >
                   {s}
                 </button>
@@ -142,7 +143,7 @@ export function PanelAsistente({ abierto, onCerrar, proveedor, contexto, onAccio
 
           <form
             onSubmit={(e) => { e.preventDefault(); void enviar(texto); }}
-            className="flex items-center gap-2 border-t border-borde p-3"
+            className="flex items-center gap-2 border-t border-white/10 p-3"
           >
             <label htmlFor="mensaje-asistente" className="sr-only">Escribe tu mensaje</label>
             <input
@@ -153,13 +154,13 @@ export function PanelAsistente({ abierto, onCerrar, proveedor, contexto, onAccio
               placeholder="Escribe qué te quieres hacer…"
               autoComplete="off"
               maxLength={300}
-              className="h-11 min-w-0 flex-1 rounded-full border border-borde bg-white px-4 text-sm placeholder:text-suave/80 focus:border-[#7AA7FF] focus:outline-none"
+              className="h-11 min-w-0 flex-1 rounded-full border border-white/20 bg-white/10 px-4 text-sm text-white placeholder:text-white/50 focus:border-[#ff8a99] focus:outline-none"
             />
             <button
               type="submit"
               disabled={!texto.trim() || escribiendo}
               aria-label="Enviar"
-              className="presiona flex size-11 shrink-0 items-center justify-center rounded-full bg-boton text-white disabled:opacity-40"
+              className="presiona flex size-11 shrink-0 items-center justify-center rounded-full bg-[linear-gradient(135deg,#ec4058,#c41834)] text-white shadow-[0_0_18px_rgb(255_90_110/0.45)] disabled:opacity-40"
             >
               <SendHorizontal className="size-4" aria-hidden />
             </button>
