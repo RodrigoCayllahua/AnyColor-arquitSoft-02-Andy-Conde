@@ -78,7 +78,7 @@ export function PanelAsistente({ abierto, onCerrar, proveedor, contexto, onAccio
           style={{ transformOrigin: 'bottom right' }}
           className={cn(
             // Vidrio oscuro con tinte rojo de la marca (glassmorphism), sale desde el orbe
-            'fixed z-[60] flex flex-col overflow-hidden rounded-[1.75rem] border border-white/20 bg-[rgb(24_10_18/0.62)] text-white shadow-[0_24px_70px_rgb(120_10_30/0.45),inset_0_1px_0_rgb(255_255_255/0.18)] backdrop-blur-2xl backdrop-saturate-150',
+            'fixed z-[60] flex flex-col overflow-hidden rounded-[1.75rem] border border-white/20 bg-[rgb(22_9_16/0.92)] text-white shadow-[0_24px_70px_rgb(120_10_30/0.45),inset_0_1px_0_rgb(255_255_255/0.18)] backdrop-blur-2xl backdrop-saturate-150',
             'inset-x-2 bottom-[max(0.5rem,env(safe-area-inset-bottom))] top-[18dvh]',
             'sm:inset-x-auto sm:bottom-6 sm:right-6 sm:top-auto sm:h-[min(34rem,calc(100dvh-7rem))] sm:w-[23rem]',
           )}
@@ -101,7 +101,7 @@ export function PanelAsistente({ abierto, onCerrar, proveedor, contexto, onAccio
               <div key={m.id} className={cn('flex flex-col', m.de === 'clienta' ? 'items-end' : 'items-start')}>
                 <p className={cn(
                   'max-w-[85%] rounded-2xl px-3.5 py-2.5 text-sm leading-relaxed',
-                  m.de === 'clienta' ? 'rounded-br-md bg-[linear-gradient(135deg,#ec4058,#c41834)] text-white shadow-[0_6px_18px_rgb(226_51_74/0.35)]' : 'rounded-bl-md border border-white/15 bg-white/10 text-white backdrop-blur-md',
+                  m.de === 'clienta' ? 'rounded-br-md bg-[linear-gradient(135deg,#ec4058,#c41834)] text-white shadow-[0_6px_18px_rgb(226_51_74/0.35)]' : 'rounded-bl-md border border-white/15 bg-white/[0.12] text-white',
                 )}>
                   {m.texto}
                 </p>

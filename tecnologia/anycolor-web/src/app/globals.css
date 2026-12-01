@@ -312,7 +312,7 @@ dialog.visor[open] {
 /* Botón "Reservar cita": vidrio rojo de la marca con brillo tipo neón (texto blanco, contraste AA en texto grande) */
 .boton-reserva {
   color: #ffffff;
-  background: linear-gradient(135deg, rgb(236 64 88 / 0.92), rgb(196 24 52 / 0.92));
+  background: linear-gradient(135deg, #ec4058, #c41834);
   border: 1px solid rgb(255 255 255 / 0.35);
   backdrop-filter: blur(10px) saturate(140%);
   -webkit-backdrop-filter: blur(10px) saturate(140%);
@@ -321,7 +321,7 @@ dialog.visor[open] {
   transition: box-shadow 0.2s ease, transform 0.2s ease, background 0.2s ease;
 }
 .boton-reserva:hover {
-  background: linear-gradient(135deg, rgb(244 78 102 / 0.95), rgb(206 30 60 / 0.95));
+  background: linear-gradient(135deg, #f44e66, #ce1e3c);
   box-shadow: inset 0 1px 0 rgb(255 255 255 / 0.55), 0 0 0 1px rgb(255 120 140 / 0.8), 0 12px 36px rgb(226 51 74 / 0.6), 0 0 64px rgb(255 90 110 / 0.5);
 }
 .boton-reserva:focus-visible { outline: 3px solid #ffffff; outline-offset: 3px; }
@@ -331,7 +331,7 @@ dialog.visor[open] {
 /* Etiqueta de descuento: vidrio rojo con brillo */
 .etiqueta-oferta {
   color: #ffffff;
-  background: linear-gradient(135deg, rgb(236 64 88 / 0.9), rgb(196 24 52 / 0.9));
+  background: linear-gradient(135deg, #ec4058, #c41834);
   backdrop-filter: blur(8px);
   -webkit-backdrop-filter: blur(8px);
   box-shadow: inset 0 1px 0 rgb(255 255 255 / 0.4), 0 0 24px rgb(255 90 110 / 0.45);

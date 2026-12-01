@@ -6,7 +6,7 @@
 // Dibujada en <canvas> (sin librerías). Con "reducir movimiento" queda quieta.
 // =============================================================
 import { useEffect, useRef } from 'react';
-import type { EstadoOrbe } from './orbe';
+export type EstadoOrbe = 'reposo' | 'escuchando' | 'hablando';
 
 const PUNTOS = 900;
 
@@ -23,7 +23,9 @@ function esfera(n: number) {
   return puntos;
 }
 
-export function EsferaVoz({ estado = 'reposo', className }: { estado?: EstadoOrbe; className?: string }) {
+export function EsferaVoz({ estado = 'reposo', className, puntos: cantidad = PUNTOS, sinHalo = false }: {
+  estado?: EstadoOrbe; className?: string; puntos?: number; sinHalo?: boolean;
+}) {
   const lienzo = useRef<HTMLCanvasElement>(null);
   const energia = useRef(0.15);
   const objetivo = estado === 'hablando' ? 1 : estado === 'escuchando' ? 0.55 : 0.15;
@@ -33,7 +35,7 @@ export function EsferaVoz({ estado = 'reposo', className }: { estado?: EstadoOrb
     const g = c?.getContext('2d');
     if (!c || !g) return;
     const quieto = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-    const puntos = esfera(PUNTOS);
+    const puntos = esfera(cantidad);
     let cuadro = 0;
     let t = 0;
 
@@ -47,7 +49,7 @@ export function EsferaVoz({ estado = 'reposo', className }: { estado?: EstadoOrb
       energia.current += (objetivo - energia.current) * 0.06; // transición suave entre estados
       const e = energia.current;
       t += quieto ? 0 : 0.012 + e * 0.03;
-      const radio = Math.min(w, h) * 0.34;
+      const radio = Math.min(w, h) * (sinHalo ? 0.4 : 0.34);
       const cx = w / 2, cy = h / 2;
 
       // Resplandor de fondo
@@ -55,8 +57,7 @@ export function EsferaVoz({ estado = 'reposo', className }: { estado?: EstadoOrb
       halo.addColorStop(0, `rgba(255, 120, 140, ${0.22 + e * 0.25})`);
       halo.addColorStop(0.5, `rgba(226, 51, 74, ${0.1 + e * 0.12})`);
       halo.addColorStop(1, 'rgba(226, 51, 74, 0)');
-      g.fillStyle = halo;
-      g.fillRect(0, 0, w, h);
+      if (!sinHalo) { g.fillStyle = halo; g.fillRect(0, 0, w, h); }
 
       g.globalCompositeOperation = 'lighter';
       const giro = t * 0.6, cg = Math.cos(giro), sg = Math.sin(giro);
@@ -82,7 +83,7 @@ export function EsferaVoz({ estado = 'reposo', className }: { estado?: EstadoOrb
     };
     dibujar();
     return () => cancelAnimationFrame(cuadro);
-  }, [objetivo]);
+  }, [objetivo, cantidad, sinHalo]);
 
   return <canvas ref={lienzo} aria-hidden className={className} />;
 }
