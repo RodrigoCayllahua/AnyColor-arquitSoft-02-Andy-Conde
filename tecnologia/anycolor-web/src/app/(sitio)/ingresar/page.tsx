@@ -153,7 +153,7 @@ export default function Ingresar() {
         </div>
 
         {/* Móvil: pestañas con transición */}
-        <div className="vidrio w-full max-w-md rounded-3xl p-5 md:hidden">
+        <div className="vidrio relative z-10 w-full max-w-md rounded-3xl p-5 md:hidden">
           <div role="tablist" aria-label="Acceso" className="relative mb-5 grid grid-cols-2 rounded-full bg-black/30 p-1">
             {([['login', 'Ingresar'], ['registro', 'Crear cuenta']] as const).map(([clave, texto]) => (
               <button
