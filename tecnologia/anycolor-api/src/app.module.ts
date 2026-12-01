@@ -4,6 +4,7 @@ import { APP_GUARD } from '@nestjs/core';
 import { ThrottlerGuard, ThrottlerModule } from '@nestjs/throttler';
 import type Redis from 'ioredis';
 import { AsistenciaModule } from './asistencia/asistencia.module';
+import { AsistenteModule } from './asistente/asistente.module';
 import { AuthModule } from './auth/auth.module';
 import { AutorizacionGuard } from './auth/autorizacion';
 import { CatalogoModule } from './catalogo/catalogo.module';
@@ -31,6 +32,7 @@ import { REDIS, RedisModule } from './compartido/redis.module';
         opcionesLimite(config, redis),
     }),
     AuthModule,
+    AsistenteModule,
     CatalogoModule,
     CitasModule,
     PagosModule,

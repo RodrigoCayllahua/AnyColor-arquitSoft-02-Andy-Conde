@@ -45,6 +45,8 @@ services:
         sync: false
       - key: MP_CORREO_PAGADOR # opcional: correo de un comprador de prueba (cuenta vendedora de prueba)
         sync: false
+      - key: ANTHROPIC_API_KEY # clave de la API de Claude para el asistente: solo en el panel de Render
+        sync: false
       - key: SWAGGER
         value: activado
       - key: CONFIAR_EN_PROXY

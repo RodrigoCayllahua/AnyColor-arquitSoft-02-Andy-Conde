@@ -12,7 +12,8 @@ import { AnimatePresence, motion, MotionConfig, useReducedMotion, type Variants 
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { PanelAsistente } from '@/components/asistente/panel-asistente';
 import { Orbe } from '@/components/asistente/orbe';
-import { AsistenteDemo, type AccionAsistente } from '@/components/asistente/proveedor';
+import type { AccionAsistente } from '@/components/asistente/proveedor';
+import { AsistenteIA } from '@/components/asistente/proveedor-ia';
 import { api, ErrorApi, hoyEnLima, precioFinal, type Estilista, type Servicio } from '@/lib/api';
 import {
   diaDeLima, horaCorta, liberarAlSalir, MAX_MINUTOS_COMBINADOS, MAX_SERVICIOS, primerDiaReservable, reservas, sumarDias, type Bloqueo, type BloqueoMio,
@@ -48,7 +49,7 @@ export function Reservador() {
   const { sesion, listo } = useSesion();
   const esClienta = sesion?.usuario.rol === 'CLIENTE';
   const quieto = useReducedMotion();
-  const [proveedor] = useState(() => new AsistenteDemo());
+  const [proveedor] = useState(() => new AsistenteIA());
   const [almacen] = useState(() => new AlmacenTurnos());
   const [anunciador] = useState(() => new EventTarget());
 
