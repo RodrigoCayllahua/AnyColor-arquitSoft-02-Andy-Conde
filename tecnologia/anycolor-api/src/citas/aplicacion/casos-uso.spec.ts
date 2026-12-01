@@ -84,7 +84,7 @@ describe('Consultar disponibilidad', () => {
     const inicio14 = fechaHoraLocal(manana, 14);
     const r14 = RangoHorario.desdeDuracion(inicio14, 45);
     await bloqueos.adquirir(
-      claveBloqueo('estilista', 'est', r14.inicio, r14.fin),
+      claveBloqueo('estilista', 'est', r14.inicio),
       'bea',
       300_000,
     );
@@ -94,11 +94,12 @@ describe('Consultar disponibilidad', () => {
       turnos.find(
         (t) => t.inicio === fechaHoraLocal(manana, h, m).toISOString(),
       )?.estado;
-    expect(turnos.length).toBe(19); // 10:00 a 19:00 cada 30 min (el servicio dura 45 y cierra a las 20:00)
+    expect(turnos.length).toBe(10); // 10:00 a 19:00 cada 60 min (el servicio dura 45 y cierra a las 20:00)
     expect(estado(10)).toBe('ocupado');
-    expect(estado(10, 30)).toBe('ocupado'); // 10:30–11:15 se cruza con la cita de 10:00–10:45
+    expect(estado(11)).toBe('libre'); // 11:00 ya no se cruza: la cita termina a las 10:45
     expect(estado(9)).toBeUndefined(); // antes de la apertura no hay turnos
-    expect(estado(19, 30)).toBeUndefined(); // terminaría después del cierre
+    expect(estado(20)).toBeUndefined(); // 20:00 ya es la hora de cierre
+
     expect(estado(14)).toBe('en_proceso');
     expect(estado(16)).toBe('libre');
   });
@@ -110,9 +111,9 @@ describe('Consultar disponibilidad', () => {
       new ServicioBloqueosMemoria(),
     );
     const { turnos } = await uc.ejecutar('srv', 'est', domingo);
-    expect(turnos.length).toBe(13); // 10:00 a 16:00 (el último termina a las 16:45)
+    expect(turnos.length).toBe(7); // 10:00 a 16:00 (el último termina a las 16:45)
     expect(turnos[0].inicio).toBe(fechaHoraLocal(domingo, 10).toISOString());
-    expect(turnos[12].inicio).toBe(fechaHoraLocal(domingo, 16).toISOString());
+    expect(turnos[6].inicio).toBe(fechaHoraLocal(domingo, 16).toISOString());
   });
 
   it('servicio o estilista inexistente → error 404', async () => {

@@ -64,3 +64,18 @@ export class RegistroDto {
   @Matches(/^\+?[\d\s-]{6,20}$/, { message: 'El celular no es válido' })
   telefono?: string;
 }
+
+export class CambiarClaveDto {
+  @IsString()
+  @IsNotEmpty({ message: 'Escribe tu clave actual' })
+  @MaxLength(72)
+  claveActual!: string;
+
+  @IsString()
+  @MinLength(8, { message: 'La clave debe tener al menos 8 caracteres' })
+  @MaxLength(72)
+  @Matches(/^(?=.*[A-Za-z])(?=.*\d)/, {
+    message: 'La clave debe tener letras y números',
+  })
+  claveNueva!: string;
+}

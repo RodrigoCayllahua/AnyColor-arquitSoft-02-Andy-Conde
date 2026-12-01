@@ -3,7 +3,7 @@
 // SET clave valor NX PX ms  → guarda SOLO si no existe y lo borra solo al vencer.
 // =============================================================
 import type Redis from 'ioredis';
-import type { ServicioBloqueos } from '../dominio/contratos';
+import type { ServicioBloqueos, SesionBloqueo } from '../dominio/contratos';
 
 // Borra el bloqueo solo si es del mismo titular (no borra el bloqueo de otra persona).
 const SCRIPT_LIBERAR =
@@ -31,5 +31,27 @@ export class ServicioBloqueosRedis implements ServicioBloqueos {
 
   async liberar(clave: string, titular: string): Promise<void> {
     await this.redis.eval(SCRIPT_LIBERAR, 1, clave, titular);
+  }
+
+  async guardarSesion(
+    titular: string,
+    datos: SesionBloqueo,
+    ttlMs: number,
+  ): Promise<void> {
+    await this.redis.set(
+      `sesion-bloqueo:${titular}`,
+      JSON.stringify(datos),
+      'PX',
+      ttlMs,
+    );
+  }
+
+  async sesionDe(titular: string): Promise<SesionBloqueo | null> {
+    const texto = await this.redis.get(`sesion-bloqueo:${titular}`);
+    return texto ? (JSON.parse(texto) as SesionBloqueo) : null;
+  }
+
+  async borrarSesion(titular: string): Promise<void> {
+    await this.redis.del(`sesion-bloqueo:${titular}`);
   }
 }

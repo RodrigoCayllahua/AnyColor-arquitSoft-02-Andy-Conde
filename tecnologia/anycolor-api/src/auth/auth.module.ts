@@ -35,7 +35,7 @@ export function validarSecretoJwt(secreto: string, entorno?: string): string {
         ),
         // Algoritmo fijo: impide ataques que cambian el "alg" del token (por ejemplo "none")
         signOptions: {
-          expiresIn: config.get('JWT_DURACION', '2h'),
+          expiresIn: config.get('JWT_DURACION', '8h'), // por defecto; AuthService fija la duración por rol
           algorithm: 'HS256',
           issuer: EMISOR,
           audience: AUDIENCIA,

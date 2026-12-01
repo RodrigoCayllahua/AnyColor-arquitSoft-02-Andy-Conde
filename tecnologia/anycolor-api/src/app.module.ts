@@ -3,6 +3,7 @@ import { ConfigModule, ConfigService } from '@nestjs/config';
 import { APP_GUARD } from '@nestjs/core';
 import { ThrottlerGuard, ThrottlerModule } from '@nestjs/throttler';
 import type Redis from 'ioredis';
+import { AsistenciaModule } from './asistencia/asistencia.module';
 import { AuthModule } from './auth/auth.module';
 import { AutorizacionGuard } from './auth/autorizacion';
 import { CatalogoModule } from './catalogo/catalogo.module';
@@ -40,6 +41,7 @@ import { REDIS, RedisModule } from './compartido/redis.module';
     AuditoriaModule,
     ContenidoModule,
     ClientasModule,
+    AsistenciaModule,
   ],
   providers: [
     // 1.º límite de peticiones (frena bots y fuerza bruta antes de gastar en verificar tokens)

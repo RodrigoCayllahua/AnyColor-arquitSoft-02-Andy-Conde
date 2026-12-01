@@ -1,8 +1,16 @@
-import { Body, Controller, Get, HttpCode, Ip, Post } from '@nestjs/common';
+import {
+  Body,
+  Controller,
+  Get,
+  HttpCode,
+  Ip,
+  Patch,
+  Post,
+} from '@nestjs/common';
 import { ApiBearerAuth, ApiTags } from '@nestjs/swagger';
 import { Throttle } from '@nestjs/throttler';
 import { limiteDe } from '../compartido/limite-peticiones';
-import { LoginDto, RegistroDto } from './auth.dto';
+import { CambiarClaveDto, LoginDto, RegistroDto } from './auth.dto';
 import { AuthService } from './auth.service';
 import { Publico, UsuarioActual, type UsuarioToken } from './autorizacion';
 
@@ -35,5 +43,16 @@ export class AuthController {
   @Get('yo')
   yo(@UsuarioActual() usuario: UsuarioToken) {
     return usuario;
+  }
+
+  /** Cambiar la propia clave (todos los roles). Deja de pedir el cambio de la clave inicial */
+  @ApiBearerAuth()
+  @Throttle({ default: { limit: limiteDe('LIMITE_LOGIN', 20), ttl: 60_000 } })
+  @Patch('clave')
+  cambiarClave(
+    @Body() dto: CambiarClaveDto,
+    @UsuarioActual() usuario: UsuarioToken,
+  ) {
+    return this.auth.cambiarClave(usuario, dto);
   }
 }

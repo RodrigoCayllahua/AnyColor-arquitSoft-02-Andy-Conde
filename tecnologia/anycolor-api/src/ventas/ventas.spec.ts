@@ -22,21 +22,25 @@ import {
 
 function repoFalso() {
   const recibidos: PedidoVenta[] = [];
+  const sinUsar = () => Promise.reject(new Error('no se usa en esta prueba'));
   const repo: RepositorioVentas = {
-    registrar: async (p): Promise<VentaRegistrada> => {
+    registrar: (p) => {
       recibidos.push(p);
-      return {
+      return Promise.resolve({
         id: 'v1',
-        fecha: new Date().toISOString(),
-        total: 0,
-        adelanto: 0,
-        saldo: 0,
-        metodoPago: p.metodoPago,
-        items: [],
-      };
+        correlativo: 'A-000001',
+        metodoPago: p.metodoPago ?? 'efectivo',
+      } as VentaRegistrada);
     },
-    listar: async () => [],
-    atencionPorCodigo: async () => null,
+    listar: () => Promise.resolve({ filas: [], total: 0, totalMonto: 0 }),
+    atencionPorCodigo: () => Promise.resolve(null),
+    detalle: () => Promise.resolve(null),
+    pagar: sinUsar,
+    anular: sinUsar,
+    resumenCaja: sinUsar,
+    crearCobro: sinUsar,
+    resolverCobro: sinUsar,
+    buscarCobro: () => Promise.resolve(null),
   };
   return { repo, recibidos };
 }

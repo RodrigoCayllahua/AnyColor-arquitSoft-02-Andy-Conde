@@ -1,8 +1,13 @@
 // =============================================================
 // APLICACIÓN · Caso de uso: iniciar, finalizar o cancelar una cita (RF08)
 // =============================================================
-import type { RepositorioCitas } from '../dominio/contratos';
+import type {
+  PublicadorEventos,
+  RepositorioCitas,
+  ServicioBloqueos,
+} from '../dominio/contratos';
 import { NoEncontradoError, PermisoDenegadoError } from '../dominio/errores';
+import { avisarAgenda, reavisarTurnos } from './eventos-turnos';
 
 export type AccionCita = 'iniciar' | 'finalizar' | 'cancelar';
 
@@ -25,6 +30,8 @@ export class CambiarEstadoCitaCasoUso {
   constructor(
     private readonly citas: RepositorioCitas,
     private readonly auditar?: AuditarCambioCita,
+    private readonly eventos?: PublicadorEventos,
+    private readonly bloqueos?: ServicioBloqueos,
   ) {}
 
   async ejecutar(citaId: string, accion: AccionCita, usuario: UsuarioQueActua) {
@@ -57,6 +64,18 @@ export class CambiarEstadoCitaCasoUso {
       accion,
       estado: cita.estadoActual,
     });
+    // Avisos en tiempo real: la agenda cambió y, si se canceló, el turno puede quedar libre
+    await avisarAgenda(this.eventos, cita.sedeId, cita.rango.inicio);
+    if (accion === 'cancelar' && this.bloqueos) {
+      await reavisarTurnos(
+        this.eventos,
+        this.citas,
+        this.bloqueos,
+        { id: cita.estilistaId, sillonId: cita.sillonId },
+        cita.rango.inicio,
+        cita.rango.fin,
+      );
+    }
     return { id: cita.id, estado: cita.estadoActual };
   }
 }
