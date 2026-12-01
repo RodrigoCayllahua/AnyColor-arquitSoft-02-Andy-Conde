@@ -1,11 +1,13 @@
 import { Loader2 } from 'lucide-react';
 import { cn } from '@/lib/cn';
 
-type Variante = 'primario' | 'marino' | 'secundario' | 'fantasma' | 'peligro';
+type Variante = 'primario' | 'reserva' | 'marino' | 'secundario' | 'fantasma' | 'peligro';
 type Tamano = 'sm' | 'md' | 'lg';
 
 const variantes: Record<Variante, string> = {
   primario: 'boton-brillo bg-boton text-sobre-boton hover:bg-boton-hover',
+  // Acción principal del sitio (reservar): el contraste más alto de la página
+  reserva: 'boton-reserva',
   marino: 'border border-borde bg-tinta text-texto hover:bg-tinta-2',
   secundario: 'border border-borde-fuerte bg-fondo text-texto hover:bg-hover',
   fantasma: 'text-texto hover:bg-hover',
