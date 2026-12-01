@@ -40,7 +40,7 @@ services:
         sync: false
       # Pasarela: simulado | mercadopago (Checkout Pro) | mercadopago_api (Checkout API, tarjeta en la web)
       - key: PAGOS
-        value: mercadopago_api
+        value: simulado # cambiar a mercadopago_api cuando Mercado Pago esté listo
       - key: MP_ACCESS_TOKEN # Access Token de Mercado Pago: solo en el panel de Render
         sync: false
       - key: MP_CORREO_PAGADOR # opcional: correo de un comprador de prueba (cuenta vendedora de prueba)
