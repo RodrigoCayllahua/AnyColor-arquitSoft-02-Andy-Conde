@@ -311,3 +311,12 @@ dialog.visor[open] {
 /* Carrusel de resultados: se desplaza con el dedo o el cursor */
 .pista-resultados { touch-action: pan-y; cursor: grab; }
 .pista-resultados:active { cursor: grabbing; }
+
+/* Impresión: solo se ve lo marcado con .imprime-solo (ticket o reporte) */
+@media print {
+  body * { visibility: hidden !important; }
+  .imprime-solo, .imprime-solo * { visibility: visible !important; }
+  .imprime-solo { position: absolute; left: 0; top: 0; width: 100%; background: #fff !important; color: #000 !important; box-shadow: none !important; }
+  .no-imprime { display: none !important; }
+  dialog.dialogo { position: absolute !important; inset: 0 !important; overflow: visible !important; }
+}

@@ -9,7 +9,8 @@ import { useState } from 'react';
 import { FondoFacetas } from '@/components/sitio/fondo-facetas';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/field';
-import { api } from '@/lib/api';
+import { api, pedir, type Usuario } from '@/lib/api';
+import { exigirCambioClave } from '@/lib/api-gestion';
 import { cn } from '@/lib/cn';
 import { guardarSesion, inicioSegunRol } from '@/lib/sesion';
 
@@ -91,10 +92,12 @@ export default function Ingresar() {
     setCargando(true);
     try {
       const sesion = modo === 'login'
-        ? await api.login(form.email, form.clave)
+        ? await pedir<{ token: string; usuario: Usuario; debeCambiarClave?: boolean }>('POST', '/auth/login', { email: form.email, clave: form.clave })
         : await api.registro(form.nombre, form.email, form.clave, form.telefono);
-      guardarSesion(sesion);
-      router.push(inicioSegunRol(sesion.usuario.rol));
+      const debeCambiar = modo === 'login' && 'debeCambiarClave' in sesion && !!sesion.debeCambiarClave;
+      guardarSesion({ token: sesion.token, usuario: sesion.usuario });
+      exigirCambioClave(debeCambiar);
+      router.push(debeCambiar ? (sesion.usuario.rol === 'CLIENTE' ? '/mi-perfil' : '/gestion/cuenta') : inicioSegunRol(sesion.usuario.rol));
     } catch (err) {
       setError((err as Error).message);
     } finally {

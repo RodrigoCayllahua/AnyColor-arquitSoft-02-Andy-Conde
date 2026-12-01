@@ -8,11 +8,13 @@ interface Props {
   onCerrar: () => void;
   titulo: string;
   lateral?: boolean;
+  /** Clases de ancho para diálogos grandes (por defecto 28rem). */
+  ancho?: string;
   children: React.ReactNode;
 }
 
 /** Diálogo accesible basado en <dialog>: atrapa el foco, se cierra con Esc o al tocar fuera. */
-export function Dialog({ abierto, onCerrar, titulo, lateral, children }: Props) {
+export function Dialog({ abierto, onCerrar, titulo, lateral, ancho, children }: Props) {
   const ref = useRef<HTMLDialogElement>(null);
 
   useEffect(() => {
@@ -32,7 +34,7 @@ export function Dialog({ abierto, onCerrar, titulo, lateral, children }: Props) 
     >
       <div className={cn(
         'flex flex-col border border-borde bg-panel text-texto shadow-flota',
-        lateral ? 'h-full w-72 max-w-[85vw]' : 'max-h-[calc(100dvh-2rem)] w-[28rem] max-w-full rounded-tarjeta',
+        lateral ? 'h-full w-72 max-w-[85vw]' : cn('max-h-[calc(100dvh-2rem)] max-w-full rounded-tarjeta', ancho ?? 'w-[28rem]'),
       )}>
         <div className="flex items-center justify-between border-b border-borde px-5 py-3.5">
           <h2 className="text-base font-semibold">{titulo}</h2>

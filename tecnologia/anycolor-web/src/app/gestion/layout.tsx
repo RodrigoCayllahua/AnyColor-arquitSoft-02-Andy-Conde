@@ -11,6 +11,7 @@ import { Dialog } from '@/components/ui/dialog';
 import { Skeleton } from '@/components/ui/skeleton';
 import { NavVidrio, type ItemNav } from '@/components/ui/nav-vidrio';
 import { api, type Sede } from '@/lib/api';
+import { cambioClavePendiente } from '@/lib/api-gestion';
 import { cn } from '@/lib/cn';
 import { cerrarSesion } from '@/lib/sesion';
 import { useSesion } from '@/lib/usar-sesion';
@@ -42,8 +43,9 @@ export default function GestionLayout({ children }: Readonly<{ children: React.R
   useEffect(() => {
     if (!listo) return;
     if (!sesion || sesion.usuario.rol === 'CLIENTE') router.replace('/ingresar');
+    else if (cambioClavePendiente() && ruta !== '/gestion/cuenta') router.replace('/gestion/cuenta');
     else if (!permitido) router.replace(modulos[0]?.href ?? '/ingresar');
-  }, [listo, sesion, permitido, modulos, router]);
+  }, [listo, sesion, permitido, modulos, router, ruta]);
 
   useEffect(() => {
     api.sedes().then(setSedes).catch(() => setSedes([]));

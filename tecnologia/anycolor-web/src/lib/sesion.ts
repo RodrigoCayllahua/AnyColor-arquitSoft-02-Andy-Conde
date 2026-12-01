@@ -1,8 +1,9 @@
 // =============================================================
 // Sesión en el navegador.
 // Se guarda solo el token JWT y datos NO sensibles (nombre, rol, sede): nunca la clave.
-// Se usa sessionStorage: la sesión se borra al cerrar la pestaña o el navegador
-// (más seguro en celulares o computadoras compartidas del salón).
+// - Clientas: localStorage, siguen conectadas hasta cerrar sesión o hasta que venza el token.
+// - Personal del salón: sessionStorage, la sesión se borra al cerrar la pestaña
+//   (más seguro en computadoras compartidas del salón).
 // El token caduca solo: si ya venció, la sesión se descarta sin esperar al servidor.
 // =============================================================
 import type { Usuario } from './api';
@@ -22,31 +23,44 @@ function venceEn(token: string): number {
   }
 }
 
-export function guardarSesion(sesion: Sesion) {
-  sessionStorage.setItem(CLAVE, JSON.stringify(sesion));
-  window.dispatchEvent(new Event('sesion'));          // avisa a la barra de navegación
-}
-
-export function obtenerSesion(): Sesion | null {
-  if (typeof window === 'undefined') return null;      // en el servidor no hay sessionStorage
-  const texto = sessionStorage.getItem(CLAVE);
-  if (!texto) return null;
+/** Acceso seguro al almacenamiento (puede fallar en modo privado o con el almacenamiento bloqueado). */
+function almacen(tipo: 'local' | 'sesion'): Storage | null {
   try {
-    const sesion = JSON.parse(texto) as Sesion;
-    if (venceEn(sesion.token) <= Date.now()) {         // token vencido o dañado
-      sessionStorage.removeItem(CLAVE);
-      return null;
-    }
-    return sesion;
+    return tipo === 'local' ? window.localStorage : window.sessionStorage;
   } catch {
-    sessionStorage.removeItem(CLAVE);
     return null;
   }
 }
 
+function leer(tipo: 'local' | 'sesion'): Sesion | null {
+  const a = almacen(tipo);
+  const texto = a?.getItem(CLAVE);
+  if (!a || !texto) return null;
+  try {
+    const sesion = JSON.parse(texto) as Sesion;
+    if (venceEn(sesion.token) > Date.now()) return sesion;
+  } catch {
+    /* dato dañado: se descarta abajo */
+  }
+  a.removeItem(CLAVE);                                 // token vencido o dañado
+  return null;
+}
+
+export function guardarSesion(sesion: Sesion) {
+  almacen('local')?.removeItem(CLAVE);
+  almacen('sesion')?.removeItem(CLAVE);
+  almacen(sesion.usuario.rol === 'CLIENTE' ? 'local' : 'sesion')?.setItem(CLAVE, JSON.stringify(sesion));
+  window.dispatchEvent(new Event('sesion'));          // avisa a la barra de navegación
+}
+
+export function obtenerSesion(): Sesion | null {
+  if (typeof window === 'undefined') return null;      // en el servidor no hay almacenamiento
+  return leer('sesion') ?? leer('local');
+}
+
 export function cerrarSesion() {
-  sessionStorage.removeItem(CLAVE);
-  localStorage.removeItem(CLAVE);                       // limpia sesiones de versiones anteriores
+  almacen('sesion')?.removeItem(CLAVE);
+  almacen('local')?.removeItem(CLAVE);
   window.dispatchEvent(new Event('sesion'));
 }
 
