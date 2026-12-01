@@ -155,6 +155,61 @@ describe('Pasarelas', () => {
       );
     });
 
+    it('el error 4xx muestra el motivo y el código de Mercado Pago', async () => {
+      fetchFalso.mockReturnValueOnce(
+        respuesta(400, {
+          message: 'Invalid users involved',
+          cause: [{ code: 2034, description: 'Invalid users involved' }],
+        }),
+      );
+      await expect(mp.pagarConTarjeta(cobro)).rejects.toThrow(
+        /correo como pagador.*código 2034/,
+      );
+      fetchFalso.mockReturnValueOnce(
+        respuesta(404, {
+          message: 'Card Token not found',
+          cause: [{ code: 2006, description: 'Card Token not found' }],
+        }),
+      );
+      await expect(mp.pagarConTarjeta(cobro)).rejects.toThrow(
+        /Public Key y el Access Token/,
+      );
+    });
+
+    it('rechazado: devuelve el motivo legible', async () => {
+      fetchFalso.mockReturnValueOnce(
+        respuesta(201, {
+          id: 9,
+          status: 'rejected',
+          status_detail: 'cc_rejected_high_risk',
+          external_reference: PAGO_ID,
+          transaction_amount: 40,
+        }),
+      );
+      const r = await mp.pagarConTarjeta(cobro);
+      expect(r.motivo).toContain('cc_rejected_high_risk');
+    });
+
+    it('MP_CORREO_PAGADOR reemplaza el correo del pagador', async () => {
+      fetchFalso.mockReturnValueOnce(
+        respuesta(201, {
+          id: 10,
+          status: 'approved',
+          external_reference: PAGO_ID,
+          transaction_amount: 40,
+        }),
+      );
+      await new PasarelaMercadoPagoApi(
+        'APP_USR-x',
+        'https://web.test',
+        undefined,
+        'test_user_123@testuser.com',
+      ).pagarConTarjeta(cobro);
+      expect(llamada().cuerpo).toMatchObject({
+        payer: { email: 'test_user_123@testuser.com' },
+      });
+    });
+
     it('error de red o de Mercado Pago (5xx): 503 sin mostrar el token', async () => {
       fetchFalso.mockRejectedValueOnce(new TypeError('fetch failed'));
       const error = await mp.pagarConTarjeta(cobro).catch((e: Error) => e);

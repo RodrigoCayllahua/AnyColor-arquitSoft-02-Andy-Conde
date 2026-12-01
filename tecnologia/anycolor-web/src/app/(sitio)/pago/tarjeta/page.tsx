@@ -111,7 +111,11 @@ function FormularioTarjeta() {
         ...(f.payer?.identification ? { identification: f.payer.identification } : {}),
       };
       return api.pagarConTarjeta(datos.pagoId, cuerpo)
-        .then(() => {
+        .then((r) => {
+          // Rechazado: se queda en el formulario con el motivo para corregir y reintentar
+          if (r.estado === 'rechazado') {
+            throw new Error(r.motivo ?? 'Mercado Pago rechazó el pago. Revisa los datos e inténtalo de nuevo.');
+          }
           router.push(`/pago/resultado?pagoId=${encodeURIComponent(datos.pagoId)}`);
         })
         .catch((e: Error) => {
