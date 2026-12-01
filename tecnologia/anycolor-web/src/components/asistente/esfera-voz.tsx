@@ -2,7 +2,7 @@
 // =============================================================
 // Esfera de voz del asistente (estilo "Jarvis"): una nube de partículas en forma de esfera
 // que se deforma como un líquido. Se mueve suave en reposo y con fuerza cuando "habla".
-// Colores de la marca: rojo del corazón de AnyColor, rosa y blanco brillante.
+// Colores: rubí con efecto aurora (rubí, magenta y rosa coral que se desplazan).
 // Dibujada en <canvas> (sin librerías). Con "reducir movimiento" queda quieta.
 // =============================================================
 import { useEffect, useRef } from 'react';
@@ -54,8 +54,8 @@ export function EsferaVoz({ estado = 'reposo', className, puntos: cantidad = PUN
 
       // Resplandor de fondo
       const halo = g.createRadialGradient(cx, cy, radio * 0.2, cx, cy, radio * 1.6);
-      halo.addColorStop(0, `rgba(255, 120, 140, ${0.22 + e * 0.25})`);
-      halo.addColorStop(0.5, `rgba(226, 51, 74, ${0.1 + e * 0.12})`);
+      halo.addColorStop(0, `rgba(230, 40, 90, ${0.25 + e * 0.25})`);
+      halo.addColorStop(0.5, `rgba(155, 17, 30, ${0.14 + e * 0.12})`);
       halo.addColorStop(1, 'rgba(226, 51, 74, 0)');
       if (!sinHalo) { g.fillStyle = halo; g.fillRect(0, 0, w, h); }
 
@@ -71,11 +71,13 @@ export function EsferaVoz({ estado = 'reposo', className, puntos: cantidad = PUN
         const px = cx + x * p, py = cy + y * p;
         const frente = (z / radio + 1) / 2; // 0 atrás · 1 adelante
         const borde = 1 - Math.abs(z / r); // el contorno brilla más, como en el video
-        const alfa = 0.12 + frente * 0.45 + borde * 0.35;
-        // Del rojo de la marca (atrás) al blanco rosado (adelante)
-        const rojo = 226 + frente * 29, verde = 51 + frente * 170, azul = 74 + frente * 160;
-        g.fillStyle = `rgba(${rojo | 0}, ${verde | 0}, ${azul | 0}, ${Math.min(alfa, 1)})`;
-        const tam = (0.7 + frente * 1.1) * p;
+        const alfa = 0.18 + frente * 0.5 + borde * 0.4;
+        // Aurora rubí: bandas que recorren la esfera entre rubí, magenta y rosa coral
+        const banda = Math.sin(y0 * 3.2 + t * 1.3) * 0.5 + Math.sin(x0 * 2.4 - t * 0.9) * 0.5;
+        const tono = 350 + banda * 22; // 328 magenta … 372(=12) coral
+        const luz = 42 + frente * 30 + borde * 18;
+        g.fillStyle = `hsla(${tono.toFixed(0)}, 92%, ${Math.min(luz, 92).toFixed(0)}%, ${Math.min(alfa, 1).toFixed(2)})`;
+        const tam = (0.8 + frente * 1.3) * p;
         g.fillRect(px - tam / 2, py - tam / 2, tam, tam);
       }
       g.globalCompositeOperation = 'source-over';
