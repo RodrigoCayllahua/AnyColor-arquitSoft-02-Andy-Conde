@@ -69,7 +69,7 @@ export function PanelResumen({ elegidos, duracion, total, estilista, turno, turn
 
   return (
     <section aria-label="Resumen de tu reserva" className="relative shrink-0 pt-2">
-      {orbe && <div className="absolute -top-6 right-3 z-10 sm:-top-7 sm:right-4 min-[1180px]:-right-20 min-[1180px]:top-1/2 min-[1180px]:-translate-y-1/2">{orbe}</div>}
+      {orbe && <div className="absolute -top-14 right-3 z-10 sm:-top-7 sm:right-4 min-[1180px]:-right-20 min-[1180px]:top-1/2 min-[1180px]:-translate-y-1/2">{orbe}</div>}
       <div className="vidrio rounded-[1.6rem] p-3 sm:p-4">
         {excede && (
           <p role="alert" className="mb-2.5 flex items-start gap-2 rounded-xl bg-amber-50 px-3 py-2 text-xs text-amber-900">

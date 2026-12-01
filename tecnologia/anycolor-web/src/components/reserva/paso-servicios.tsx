@@ -26,7 +26,7 @@ const TarjetaServicio = memo(function TarjetaServicio({ s, elegido, bloqueado, o
         bloqueado && 'opacity-45',
       )}
     >
-      <span className="line-clamp-2 pr-6 text-[0.9rem] font-semibold leading-snug">{s.nombre}</span>
+      <span className="line-clamp-2 pr-6 text-[0.88rem] font-semibold leading-tight">{s.nombre}</span>
       <span className="flex items-end justify-between gap-2 whitespace-nowrap text-xs">
         <span className={cn('flex items-center gap-1', elegido ? 'text-white/75' : 'text-suave')}>
           <Clock className="size-3.5" aria-hidden />{duracionTexto(s.duracionMin)}
@@ -103,7 +103,7 @@ export function PasoServicios({ servicios, seleccion, categoria, onCategoria, on
       <Paginado
         items={visibles}
         clave={(s) => s.id}
-        alto={72}
+        alto={84}
         anchoMin={150}
         maxColumnas={4}
         etiqueta="Servicios"

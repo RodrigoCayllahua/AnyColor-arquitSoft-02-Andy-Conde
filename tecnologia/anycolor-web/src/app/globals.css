@@ -167,13 +167,14 @@ option { background: #0c1d3d; color: #eaf0fa; }
 html {
   scroll-behavior: smooth;
   background: #06101f;
+  overflow-x: clip; /* iPhone: evita que la página se corra hacia los lados */
 }
 
 body {
   color: var(--color-texto);
   font-family: var(--font-sans);
   -webkit-font-smoothing: antialiased;
-  overflow-x: hidden;
+  overflow-x: clip;
 }
 
 :focus-visible {
