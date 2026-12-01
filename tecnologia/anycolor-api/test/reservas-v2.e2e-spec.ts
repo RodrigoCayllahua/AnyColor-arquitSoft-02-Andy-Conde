@@ -23,10 +23,16 @@ const MANICURE = '44444444-1111-4111-8111-000000000006'; // oferta 45
 const QUERATINA = '44444444-1111-4111-8111-000000000005'; // 180 min
 const ESTHER = '33333333-1111-4111-8111-000000000004';
 const CLAVE = 'AnyColor2026';
-const dentroDe = (dias: number) =>
-  new Date(Date.now() + dias * 86_400_000).toLocaleDateString('en-CA', {
-    timeZone: 'America/Lima',
-  });
+// Fecha futura en Lima que nunca cae domingo (ese día el salón cierra a las 17:00)
+const dentroDe = (dias: number): string => {
+  const d = new Date(Date.now() + dias * 86_400_000).toLocaleDateString(
+    'en-CA',
+    { timeZone: 'America/Lima' },
+  );
+  return new Date(`${d}T12:00:00-05:00`).getUTCDay() === 0
+    ? dentroDe(dias + 1)
+    : d;
+};
 
 interface EventoSse {
   tipo: string;
