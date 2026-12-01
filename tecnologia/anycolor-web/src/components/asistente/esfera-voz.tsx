@@ -65,7 +65,7 @@ export function EsferaVoz({ estado = 'reposo', className, puntos: cantidad = PUN
       for (let i = 0; i <= lados; i++) {
         const a = (i / lados) * Math.PI * 2;
         const ondula = Math.sin(a * 3 + t * 1.6) * 0.5 + Math.sin(a * 5 - t * 2.2) * 0.3 + Math.sin(a * 2 + t) * 0.2;
-        const rr = radio * 0.96 * (1 + ondula * (0.05 + e * 0.1));
+        const rr = radio * 0.96 * (1 + ondula * (0.015 + e * 0.045)); // casi un círculo perfecto
         const x = cx + Math.cos(a) * rr, y = cy + Math.sin(a) * rr;
         if (i === 0) g.moveTo(x, y); else g.lineTo(x, y);
       }
@@ -87,21 +87,37 @@ export function EsferaVoz({ estado = 'reposo', className, puntos: cantidad = PUN
       }
       g.globalAlpha = 0.9;
       g.fill();
-      // Sombra interior y brillo de vidrio líquido
-      const sombra = g.createRadialGradient(cx + radio * 0.25, cy + radio * 0.35, radio * 0.1, cx, cy, radio * 1.05);
-      sombra.addColorStop(0, 'rgba(20, 0, 8, 0)');
-      sombra.addColorStop(1, 'rgba(20, 0, 8, 0.55)');
+      // Efecto hundido (cóncavo): sombra arriba, luz reflejada abajo, como líquido dentro de un cuenco
+      const sombra = g.createLinearGradient(cx, cy - radio, cx, cy + radio);
+      sombra.addColorStop(0, 'rgba(15, 0, 6, 0.7)');
+      sombra.addColorStop(0.45, 'rgba(15, 0, 6, 0.15)');
+      sombra.addColorStop(1, 'rgba(15, 0, 6, 0)');
       g.fillStyle = sombra;
       g.fill();
-      const brillo = g.createRadialGradient(cx - radio * 0.35, cy - radio * 0.4, 0, cx - radio * 0.35, cy - radio * 0.4, radio * 0.6);
-      brillo.addColorStop(0, 'rgba(255, 255, 255, 0.75)');
-      brillo.addColorStop(1, 'rgba(255, 255, 255, 0)');
-      g.fillStyle = brillo;
+      const reflejo = g.createRadialGradient(cx + radio * 0.2, cy + radio * 0.55, 0, cx + radio * 0.2, cy + radio * 0.55, radio * 0.55);
+      reflejo.addColorStop(0, 'rgba(255, 220, 230, 0.6)');
+      reflejo.addColorStop(1, 'rgba(255, 220, 230, 0)');
+      g.fillStyle = reflejo;
       g.fill();
-      g.globalAlpha = 1;
+      // Borde brillante del cuenco (antes de dibujar las ondas, que cambian el trazo)
       g.lineWidth = 1.2;
       g.strokeStyle = 'rgba(255, 170, 190, 0.85)';
       g.stroke();
+      // Ondas líquidas dentro del cuenco
+      g.save();
+      g.clip();
+      g.lineWidth = 1.4;
+      for (let k = 0; k < 3; k++) {
+        g.beginPath();
+        for (let x = -radio; x <= radio; x += 3) {
+          const y = cy + radio * (k * 0.28 - 0.15) + Math.sin(x / radio * 3 + t * 2 + k) * radio * (0.06 + e * 0.08);
+          if (x === -radio) g.moveTo(cx + x, y); else g.lineTo(cx + x, y);
+        }
+        g.strokeStyle = `rgba(255, ${140 + k * 30}, ${170 + k * 20}, ${0.35 - k * 0.08})`;
+        g.stroke();
+      }
+      g.restore();
+      g.globalAlpha = 1;
 
       g.globalCompositeOperation = 'lighter';
       const giro = t * 0.6, cg = Math.cos(giro), sg = Math.sin(giro);
