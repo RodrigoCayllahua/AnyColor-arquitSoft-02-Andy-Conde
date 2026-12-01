@@ -67,6 +67,7 @@ Mercado Pago ─► POST /pagos/webhook ─► la API consulta el pago y lo actu
 | Render (API) | `PAGOS` | `mercadopago_api` (ya está en `render.yaml`) |
 | Render (API) | `MP_ACCESS_TOKEN` | Access Token de la aplicación *AnyColor Checkout API* (secreto) |
 | Render (API) | `URL_API_PUBLICA` | `https://anycolor-api.onrender.com` (para `notification_url`) |
+| Render (API) | `MP_CORREO_PAGADOR` | Opcional: correo de un **comprador de prueba**. Con la cuenta vendedora de prueba, Mercado Pago rechaza pagadores con correos de cuentas reales (código 2034) |
 | Vercel (web) | `NEXT_PUBLIC_MP_PUBLIC_KEY` | Public Key de la misma aplicación (es pública, pero no va en el código) |
 
 > Se usa la cuenta **vendedora de prueba** de Mercado Pago. Sus credenciales empiezan con `APP_USR-`

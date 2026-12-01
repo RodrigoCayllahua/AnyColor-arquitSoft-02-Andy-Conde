@@ -57,6 +57,7 @@ import {
             config.getOrThrow<string>('MP_ACCESS_TOKEN'),
             urlWeb,
             config.get<string>('URL_API_PUBLICA'),
+            config.get<string>('MP_CORREO_PAGADOR')?.trim() || undefined,
           );
         }
         if (modo === 'mercadopago') {
