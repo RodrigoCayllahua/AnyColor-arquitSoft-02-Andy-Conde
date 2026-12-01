@@ -2,8 +2,13 @@
 // INFRAESTRUCTURA · Adapters de pasarela de pago
 // - PasarelaSimulada: sandbox propio, sin cuenta externa (para clase y pruebas).
 // - PasarelaMercadoPago: Checkout Pro de Mercado Pago con credenciales de PRUEBA.
+// - PasarelaMercadoPagoApi: Checkout API (formulario de tarjeta en nuestra web).
 // =============================================================
+import { ServiceUnavailableException } from '@nestjs/common';
+import { createHash } from 'node:crypto';
+import { ReglaNegocioError } from '../../citas/dominio/errores';
 import type {
+  CobroTarjeta,
   EstadoPago,
   PasarelaPagos,
   ResultadoPasarela,
@@ -22,6 +27,25 @@ export class PasarelaSimulada implements PasarelaPagos {
   // En el modo simulado el resultado lo decide la página de prueba (SimularPagoCasoUso)
   consultar(): Promise<ResultadoPasarela | null> {
     return Promise.resolve(null);
+  }
+
+  /**
+   * Cobro con tarjeta simulado (para pruebas e2e sin Mercado Pago).
+   * El token "rechazada" rechaza y "pendiente" deja en revisión; cualquier otro aprueba.
+   */
+  pagarConTarjeta(datos: CobroTarjeta): Promise<ResultadoPasarela> {
+    const estado: EstadoPago =
+      datos.token === 'rechazada'
+        ? 'rechazado'
+        : datos.token === 'pendiente'
+          ? 'pendiente'
+          : 'aprobado';
+    return Promise.resolve({
+      pagoId: datos.pagoId,
+      estado,
+      idProveedor: `SIM-${datos.pagoId.slice(0, 8)}`,
+      monto: datos.monto,
+    });
   }
 }
 
@@ -46,21 +70,31 @@ export class PasarelaMercadoPago implements PasarelaPagos {
 
   constructor(
     private readonly token: string, // MP_ACCESS_TOKEN (de prueba), solo desde .env
-    private readonly urlWeb: string,
-    private readonly urlApiPublica?: string,
+    protected readonly urlWeb: string,
+    protected readonly urlApiPublica?: string,
   ) {}
 
-  private async pedir<T>(ruta: string, cuerpo?: unknown): Promise<T> {
+  protected async pedir<T>(
+    ruta: string,
+    cuerpo?: unknown,
+    cabeceras: Record<string, string> = {},
+  ): Promise<T> {
     const r = await fetch(API_MP + ruta, {
       method: cuerpo ? 'POST' : 'GET',
       headers: {
         Authorization: `Bearer ${this.token}`,
         'Content-Type': 'application/json',
+        ...cabeceras,
       },
       body: cuerpo ? JSON.stringify(cuerpo) : undefined,
       signal: AbortSignal.timeout(10_000),
     });
     if (!r.ok) {
+      // Datos de tarjeta inválidos (token vencido, documento mal escrito...): error de la clienta
+      if (ruta === '/v1/payments' && r.status >= 400 && r.status < 500)
+        throw new ReglaNegocioError(
+          'Mercado Pago no aceptó los datos de la tarjeta. Revísalos e inténtalo de nuevo.',
+        );
       // Se registra el código, nunca el token
       throw new Error(
         `Mercado Pago respondió ${r.status} en ${ruta.split('?')[0]}`,
@@ -117,6 +151,72 @@ export class PasarelaMercadoPago implements PasarelaPagos {
     if (!pago?.external_reference) return null;
     return {
       pagoId: pago.external_reference,
+      estado: estadoMP(pago.status),
+      idProveedor: String(pago.id),
+      monto: Number(pago.transaction_amount),
+    };
+  }
+}
+
+/** Respuesta de Mercado Pago al crear un pago con tarjeta. */
+interface PagoCreadoMP extends PagoMP {
+  status_detail?: string;
+}
+
+/**
+ * Checkout API de Mercado Pago: la clienta escribe su tarjeta en NUESTRA web
+ * (Card Payment Brick) y el backend crea el pago en POST /v1/payments.
+ * - El monto sale de la base de datos y el correo es el de la clienta en sesión.
+ * - Los cobros de caja (QR) siguen usando Checkout Pro: se heredan crearCobro y consultar.
+ */
+export class PasarelaMercadoPagoApi extends PasarelaMercadoPago {
+  urlFormularioTarjeta(pagoId: string): string {
+    return `${this.urlWeb}/pago/tarjeta?pagoId=${pagoId}`;
+  }
+
+  async pagarConTarjeta(datos: CobroTarjeta): Promise<ResultadoPasarela> {
+    // Misma tarjeta (token de un solo uso) = misma clave: si se reintenta, no se cobra dos veces
+    const huella = createHash('sha256')
+      .update(datos.token)
+      .digest('hex')
+      .slice(0, 16);
+    let pago: PagoCreadoMP;
+    try {
+      pago = await this.pedir<PagoCreadoMP>(
+        '/v1/payments',
+        {
+          transaction_amount: datos.monto,
+          token: datos.token,
+          description: datos.descripcion,
+          installments: datos.cuotas,
+          payment_method_id: datos.metodoPago,
+          ...(datos.emisorId ? { issuer_id: Number(datos.emisorId) } : {}),
+          payer: {
+            email: datos.correo,
+            identification: {
+              type: datos.documento.tipo,
+              number: datos.documento.numero,
+            },
+          },
+          external_reference: datos.pagoId,
+          statement_descriptor: 'ANYCOLOR SALON',
+          ...(this.urlApiPublica?.startsWith('https://')
+            ? {
+                notification_url: `${this.urlApiPublica}/api/v1/pagos/webhook`,
+              }
+            : {}),
+        },
+        { 'X-Idempotency-Key': `${datos.pagoId}-${huella}` },
+      );
+    } catch (e) {
+      if (e instanceof ReglaNegocioError) throw e;
+      // Caída de red o de Mercado Pago: no se sabe si cobró; el webhook lo confirmará
+      throw new ServiceUnavailableException(
+        'No pudimos comunicarnos con Mercado Pago. Revisa Mis citas en unos minutos antes de reintentar.',
+      );
+    }
+    return {
+      pagoId: pago.external_reference ?? datos.pagoId,
       estado: estadoMP(pago.status),
       idProveedor: String(pago.id),
       monto: Number(pago.transaction_amount),

@@ -77,11 +77,31 @@ export interface RepositorioPagos {
   buscar(id: string): Promise<Pago | null>;
   /** Recibo del pago junto con la dueña (para validar el permiso). */
   recibo(id: string): Promise<(ReciboPago & { clienteId: string }) | null>;
+  /** Correo de la clienta (se envía a la pasarela como pagador). */
+  correoCliente(clienteId: string): Promise<string | null>;
   actualizarEstado(
     id: string,
     estado: EstadoPago,
     idProveedor: string | null,
   ): Promise<void>;
+}
+
+/** Datos que entrega el formulario de tarjeta (Card Payment Brick de Mercado Pago). */
+export interface DatosTarjeta {
+  /** Token de un solo uso que representa la tarjeta. Nunca se guarda ni se registra. */
+  token: string;
+  metodoPago: string; // payment_method_id, por ejemplo "master"
+  emisorId?: string; // issuer_id
+  cuotas: number; // installments
+  documento: { tipo: string; numero: string }; // identification
+}
+
+/** Lo que necesita la pasarela para cobrar con tarjeta. El monto y el correo salen de la base de datos. */
+export interface CobroTarjeta extends DatosTarjeta {
+  pagoId: string;
+  descripcion: string;
+  monto: number;
+  correo: string;
 }
 
 /** Adapter de la pasarela: hoy simulada o Mercado Pago; mañana otra sin tocar las reglas. */
@@ -97,6 +117,16 @@ export interface PasarelaPagos {
     pagoId?: string;
     idPagoProveedor?: string;
   }): Promise<ResultadoPasarela | null>;
+  /**
+   * Checkout API: cobra con el token de tarjeta del formulario propio.
+   * Lo implementan la pasarela simulada (pruebas) y Mercado Pago Checkout API.
+   */
+  pagarConTarjeta?(datos: CobroTarjeta): Promise<ResultadoPasarela>;
+  /**
+   * Si existe, el pago de citas se hace en el formulario de tarjeta de la web
+   * (Card Payment Brick) en lugar de redirigir a la pasarela.
+   */
+  urlFormularioTarjeta?(pagoId: string): string;
 }
 
 /** Vista pública de un pago (lo que se devuelve por la API). */

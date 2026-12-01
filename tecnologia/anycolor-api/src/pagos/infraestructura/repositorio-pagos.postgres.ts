@@ -99,6 +99,14 @@ export class RepositorioPagosPostgres implements RepositorioPagos {
       : null;
   }
 
+  async correoCliente(clienteId: string): Promise<string | null> {
+    const { rows } = await this.pool.query<{ email: string }>(
+      'SELECT email FROM usuarios WHERE id = $1 AND eliminado_en IS NULL',
+      [clienteId],
+    );
+    return rows[0]?.email ?? null;
+  }
+
   async recibo(id: string) {
     const { rows } = await this.pool.query<{
       id: string;

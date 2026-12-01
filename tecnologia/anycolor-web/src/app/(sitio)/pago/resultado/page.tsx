@@ -21,6 +21,24 @@ function Resultado() {
   const [error, setError] = useState(pagoId || cobroId ? '' : 'Falta el identificador del pago.');
   const [recibo, setRecibo] = useState<DatosRecibo | null>(null);
   const [verRecibo, setVerRecibo] = useState(false);
+  const [reintentando, setReintentando] = useState(false);
+
+  async function reintentar() {
+    if (!pagoId) return;
+    // Sin la cita (respuesta incompleta) se vuelve al checkout simulado, como antes
+    if (!pago?.citaId) {
+      window.location.href = `/pago/simulado?pagoId=${encodeURIComponent(pagoId)}`;
+      return;
+    }
+    setReintentando(true);
+    try {
+      const { urlPago } = await api.pagar(pago.citaId);
+      window.location.href = `${urlPago}${urlPago.includes('?') ? '&' : '?'}citaId=${encodeURIComponent(pago.citaId)}`;
+    } catch (e) {
+      setError((e as Error).message);
+      setReintentando(false);
+    }
+  }
 
   // Cobro de caja: se consulta hasta que deje de estar pendiente
   useEffect(() => {
@@ -91,7 +109,10 @@ function Resultado() {
           <Link href={`/pago/simulado?cobroId=${encodeURIComponent(cobroId)}`} className={estiloBoton('primario', 'md')}>Reintentar pago</Link>
         )}
         {estado === 'rechazado' && pagoId && (
-          <Link href={`/pago/simulado?pagoId=${encodeURIComponent(pagoId)}${pago?.citaId ? `&citaId=${encodeURIComponent(pago.citaId)}` : ''}`} className={estiloBoton('primario', 'md')}>Reintentar pago</Link>
+          // Se pide un pago nuevo a la API: lleva a la pasarela activa (simulada, Checkout Pro o tarjeta)
+          <Button variante="primario" disabled={reintentando} onClick={reintentar}>
+            {reintentando && <Loader2 className="size-4 animate-spin" aria-hidden />}Reintentar pago
+          </Button>
         )}
         {cobroId
           ? <Link href="/gestion/historial" className={estiloBoton('marino', 'md')}>Volver a caja</Link>

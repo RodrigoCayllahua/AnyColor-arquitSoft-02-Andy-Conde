@@ -82,6 +82,7 @@
       "compartido/cache.ts",
       "pagos/aplicacion/**/*.ts",
       "pagos/dominio/**/*.ts",
+      "pagos/infraestructura/pasarelas.ts",
       "ventas/aplicacion/**/*.ts",
       "!**/*.spec.ts",
       "!citas/aplicacion/bloqueo-del-cliente.caso-uso.ts",

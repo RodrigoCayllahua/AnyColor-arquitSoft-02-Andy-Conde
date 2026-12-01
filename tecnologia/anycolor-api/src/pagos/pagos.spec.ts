@@ -1,6 +1,8 @@
 import {
+  DatosTarjetaCasoUso,
   IniciarPagoCasoUso,
   ObtenerReciboCasoUso,
+  PagarConTarjetaCasoUso,
   SimularPagoCasoUso,
   VerificarPagoCasoUso,
 } from './aplicacion/pagos.casos-uso';
@@ -32,6 +34,10 @@ class RepoMemoria implements RepositorioPagos {
     return Promise.resolve();
   }
   recibo: RepositorioPagos['recibo'] = () => Promise.resolve(null);
+  correos = new Map([['ana', 'ana@correo.com']]);
+  correoCliente(id: string) {
+    return Promise.resolve(this.correos.get(id) ?? null);
+  }
   buscar(id: string) {
     const p = this.pagos.get(id);
     return Promise.resolve(p ? { ...p } : null);
@@ -217,5 +223,176 @@ describe('Pagos', () => {
     await expect(caso.ejecutar(pagoId, 'bea')).rejects.toThrow('no es tuyo');
     repo.recibo = () => Promise.resolve(null);
     await expect(caso.ejecutar(pagoId, 'ana')).rejects.toThrow('no existe');
+  });
+
+  describe('Checkout API (tarjeta en la web)', () => {
+    const tarjeta = {
+      token: 'tok-123456',
+      metodoPago: 'master',
+      cuotas: 1,
+      documento: { tipo: 'DNI', numero: '12345678' },
+    };
+    const conTarjeta = (
+      estado: ResultadoPasarela['estado'],
+      extra: Partial<ResultadoPasarela> = {},
+    ) => {
+      const cobros: Parameters<
+        NonNullable<PasarelaPagos['pagarConTarjeta']>
+      >[0][] = [];
+      const p: PasarelaPagos = {
+        ...pasarelaFalsa('mercadopago'),
+        urlFormularioTarjeta: (id) => `https://web/pago/tarjeta?pagoId=${id}`,
+        pagarConTarjeta: (d) => {
+          cobros.push(d);
+          return Promise.resolve({
+            pagoId: d.pagoId,
+            estado,
+            idProveedor: '999',
+            monto: d.monto,
+            ...extra,
+          });
+        },
+      };
+      return { p, cobros };
+    };
+
+    it('iniciar lleva al formulario de tarjeta propio (sin redirigir a Mercado Pago)', async () => {
+      const { p } = conTarjeta('aprobado');
+      const r = await new IniciarPagoCasoUso(repo, p).ejecutar('c1', 'ana');
+      expect(r.urlPago).toBe(`https://web/pago/tarjeta?pagoId=${r.pagoId}`);
+    });
+
+    it('aprueba con el monto de la base de datos y el correo de la clienta', async () => {
+      const { p, cobros } = conTarjeta('aprobado');
+      const { pagoId } = await new IniciarPagoCasoUso(repo, p).ejecutar(
+        'c1',
+        'ana',
+      );
+      const datos = await new DatosTarjetaCasoUso(repo, p).ejecutar(
+        pagoId,
+        'ana',
+      );
+      expect(datos).toMatchObject({
+        monto: 35,
+        correo: 'ana@correo.com',
+        servicio: 'Corte',
+      });
+      const r = await new PagarConTarjetaCasoUso(repo, p).ejecutar(
+        pagoId,
+        'ana',
+        tarjeta,
+      );
+      expect(r.estado).toBe('aprobado');
+      expect(cobros[0]).toMatchObject({
+        pagoId,
+        monto: 35,
+        correo: 'ana@correo.com',
+        token: 'tok-123456',
+      });
+      // ya aprobado: no se cobra otra vez
+      await expect(
+        new PagarConTarjetaCasoUso(repo, p).ejecutar(pagoId, 'ana', tarjeta),
+      ).rejects.toThrow('ya está aprobado');
+    });
+
+    it('rechazado o en revisión: el pago queda así y se puede reintentar', async () => {
+      const { pagoId } = await new IniciarPagoCasoUso(
+        repo,
+        conTarjeta('rechazado').p,
+      ).ejecutar('c1', 'ana');
+      const rechazo = new PagarConTarjetaCasoUso(
+        repo,
+        conTarjeta('rechazado').p,
+      );
+      expect((await rechazo.ejecutar(pagoId, 'ana', tarjeta)).estado).toBe(
+        'rechazado',
+      );
+      const revision = new PagarConTarjetaCasoUso(
+        repo,
+        conTarjeta('pendiente').p,
+      );
+      expect((await revision.ejecutar(pagoId, 'ana', tarjeta)).estado).toBe(
+        'pendiente',
+      );
+    });
+
+    it('si la pasarela cobra otro monto, no se aprueba', async () => {
+      const { p } = conTarjeta('aprobado', { monto: 1 });
+      const { pagoId } = await new IniciarPagoCasoUso(repo, p).ejecutar(
+        'c1',
+        'ana',
+      );
+      expect(
+        (
+          await new PagarConTarjetaCasoUso(repo, p).ejecutar(
+            pagoId,
+            'ana',
+            tarjeta,
+          )
+        ).estado,
+      ).toBe('rechazado');
+    });
+
+    it('una respuesta de otro pago no cambia nada', async () => {
+      const { p } = conTarjeta('aprobado', { pagoId: 'otro' });
+      const { pagoId } = await new IniciarPagoCasoUso(repo, p).ejecutar(
+        'c1',
+        'ana',
+      );
+      expect(
+        (
+          await new PagarConTarjetaCasoUso(repo, p).ejecutar(
+            pagoId,
+            'ana',
+            tarjeta,
+          )
+        ).estado,
+      ).toBe('pendiente');
+    });
+
+    it('valida dueña, existencia, estado de la cita, correo y que la pasarela tenga tarjeta', async () => {
+      const { p } = conTarjeta('aprobado');
+      const caso = new PagarConTarjetaCasoUso(repo, p);
+      const { pagoId } = await new IniciarPagoCasoUso(repo, p).ejecutar(
+        'c1',
+        'ana',
+      );
+      await expect(caso.ejecutar(pagoId, 'bea', tarjeta)).rejects.toThrow(
+        'no es tuyo',
+      );
+      await expect(caso.ejecutar('zz', 'ana', tarjeta)).rejects.toThrow(
+        'no existe',
+      );
+      await expect(
+        new PagarConTarjetaCasoUso(repo, pasarelaFalsa('mercadopago')).ejecutar(
+          pagoId,
+          'ana',
+          tarjeta,
+        ),
+      ).rejects.toThrow('no está activo');
+      repo.correos.clear();
+      await expect(caso.ejecutar(pagoId, 'ana', tarjeta)).rejects.toThrow(
+        'No encontramos tu cuenta',
+      );
+      repo.citas.get('c1')!.estado = 'cancelada';
+      await expect(caso.ejecutar(pagoId, 'ana', tarjeta)).rejects.toThrow(
+        'ya no se puede pagar',
+      );
+    });
+
+    it('no cobra si la cita ya tiene otro pago aprobado', async () => {
+      const { p } = conTarjeta('aprobado');
+      const iniciar = new IniciarPagoCasoUso(repo, p);
+      const { pagoId: primero } = await iniciar.ejecutar('c1', 'ana');
+      const { pagoId: segundo } = await iniciar.ejecutar('c1', 'ana');
+      await new PagarConTarjetaCasoUso(repo, p).ejecutar(
+        primero,
+        'ana',
+        tarjeta,
+      );
+      await expect(
+        new PagarConTarjetaCasoUso(repo, p).ejecutar(segundo, 'ana', tarjeta),
+      ).rejects.toThrow('ya está pagada');
+    });
   });
 });
