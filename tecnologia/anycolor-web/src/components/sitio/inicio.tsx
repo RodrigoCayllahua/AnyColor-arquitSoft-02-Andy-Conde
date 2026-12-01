@@ -137,11 +137,11 @@ export function Inicio({ hayModelo }: { hayModelo: boolean }) {
                   href={`/reservar?servicio=${encodeURIComponent(s.id)}`}
                   className="vidrio vidrio-hover group relative flex h-full flex-col overflow-hidden rounded-2xl p-5"
                 >
-                  <span className="absolute right-0 top-0 rounded-bl-2xl bg-carmesi-600 px-3.5 py-2 text-sm font-bold text-white">−{ahorro(s)}%</span>
-                  <p className="text-xs font-semibold uppercase tracking-wider text-carmesi-700">{s.categoria}</p>
+                  <span className="absolute right-0 top-0 etiqueta-oferta rounded-bl-2xl px-3.5 py-2 text-sm font-bold">−{ahorro(s)}%</span>
+                  <p className="text-xs font-semibold uppercase tracking-wider text-[#ff8a99]">{s.categoria}</p>
                   <h3 className="mt-2 max-w-[80%] font-serif text-xl">{s.nombre}</h3>
                   <p className="mt-1 flex items-center gap-1 text-sm text-suave"><Clock className="size-3.5" aria-hidden />{s.duracionMin} min</p>
-                  <Precio servicio={s} className="mt-auto pt-5 text-2xl font-semibold text-carmesi-700" />
+                  <Precio servicio={s} className="mt-auto pt-5 text-2xl font-semibold text-[#ff8a99]" />
                   <p className="text-xs text-suave">Ahorras {soles(s.precio - (s.precioOferta ?? s.precio))}</p>
                   <span className="mt-4 inline-flex items-center gap-1.5 text-sm font-semibold text-texto group-hover:underline">
                     Reservar con descuento<ArrowRight className="size-4 transition-transform group-hover:translate-x-0.5" aria-hidden />
