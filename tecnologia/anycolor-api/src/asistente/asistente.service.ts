@@ -23,10 +23,14 @@ export interface MensajeChat {
 export interface ContextoChat {
   seleccion?: string[];
   tieneEstilista?: boolean;
+  nombre?: string;
+  paso?: number;
+  estilistas?: { id: string; nombre: string; sede: string }[];
 }
 export type AccionIA =
   | { tipo: 'elegir-servicios'; servicioIds: string[]; texto: string }
-  | { tipo: 'ver-horarios'; fecha: string; texto: string };
+  | { tipo: 'ver-horarios'; fecha: string; texto: string }
+  | { tipo: 'elegir-estilista'; estilistaId: string; texto: string };
 
 interface ServicioFila {
   id: string;
@@ -63,6 +67,19 @@ const HERRAMIENTAS = [
         },
       },
       required: ['servicio_ids', 'texto_boton'],
+    },
+  },
+  {
+    name: 'elegir_estilista',
+    description:
+      'Elige la estilista (y con ella la sede) cuando la clienta ya escogió servicios y dice con quién o en qué sede quiere atenderse. Usa un id de la lista de estilistas disponibles.',
+    input_schema: {
+      type: 'object',
+      properties: {
+        estilista_id: { type: 'string' },
+        texto_boton: { type: 'string' },
+      },
+      required: ['estilista_id', 'texto_boton'],
     },
   },
   {
@@ -148,6 +165,16 @@ export class AsistenteService {
             texto: boton || 'Elegir estilista y horario',
           });
       }
+      if (b.name === 'elegir_estilista' && ctx.seleccion?.length) {
+        const id = String(b.input.estilista_id ?? '');
+        const e = ctx.estilistas?.find((x) => x.id === id);
+        if (e)
+          acciones.push({
+            tipo: 'elegir-estilista',
+            estilistaId: e.id,
+            texto: boton || `Con ${e.nombre}`,
+          });
+      }
       if (b.name === 'ver_horarios') {
         const fecha = String(b.input.fecha ?? '');
         if (
@@ -194,7 +221,12 @@ export class AsistenteService {
 Hablas en español peruano, cálido y respetuoso (de "tú"). Muchas clientas son adultas mayores: frases cortas y claras, máximo 3 oraciones.
 Hoy es ${hoy} (zona America/Lima). Horario: lunes a sábado 10:00-20:00, domingo 10:00-17:00.
 Sedes: ${sedes.map((s) => `${s.nombre}${s.direccion ? ` (${s.direccion})` : ''}`).join('; ')}.
-Tu trabajo: entender qué se quiere hacer la clienta, darle precios y duración del catálogo, y preparar su reserva con las herramientas.
+Tu trabajo: guiar a la clienta paso a paso, UNA pregunta a la vez, en este orden:
+1) Servicio: qué se quiere hacer (dale precio y duración) → elegir_servicios.
+2) Sede y estilista: menciona las estilistas disponibles con su sede y pregunta con quién o en qué sede prefiere → elegir_estilista.
+3) Día y horario: pregunta qué día le acomoda → ver_horarios; la web muestra las horas libres para que toque una.
+4) Confirmar: dile que revise el resumen y toque "Confirmar" (y que puede pagar en línea).
+Si pregunta por horarios de atención o sedes, respóndele y vuelve al paso en que está.
 Reglas:
 - Usa SOLO precios y servicios del catálogo. Si algo no existe, dilo y sugiere lo más parecido.
 - Una cita dura como máximo 3 horas; si los servicios suman más, sugiere dividirlos.
@@ -202,7 +234,10 @@ Reglas:
 - No inventes horarios libres: los muestra la web.
 - No pidas datos personales ni de tarjeta. El pago se hace en la web.
 - Si preguntan algo fuera del salón, redirige amablemente a la reserva.
-Estado de la reserva: servicios elegidos: ${elegidos.join(', ') || 'ninguno'}; estilista elegida: ${ctx.tieneEstilista ? 'sí' : 'no'}.
+Clienta: ${ctx.nombre ? ctx.nombre : 'sin sesión (si quiere confirmar, deberá ingresar)'}. Llámala por su nombre a veces.
+Estado de la reserva: paso ${ctx.paso ?? 0} de 3; servicios elegidos: ${elegidos.join(', ') || 'ninguno'}; estilista elegida: ${ctx.tieneEstilista ? 'sí' : 'no'}.
+Estilistas disponibles para lo elegido (id | nombre | sede):
+${ctx.estilistas?.map((e) => `${e.id} | ${e.nombre} | ${e.sede}`).join('\n') || '(aún no hay: primero elige servicios)'}
 Catálogo (id | nombre | categoría | duración | precio):
 ${lista}`;
 

@@ -50,7 +50,7 @@ export function PanelAsistente({ abierto, onCerrar, proveedor, contexto, onAccio
   const [escribiendo, setEscribiendo] = useState(false);
   const [escuchando, setEscuchando] = useState(false);
   const [hablando, setHablando] = useState(false);
-  const [leer, setLeer] = useState(false);
+  const [leer, setLeer] = useState(true); // Dyro habla por defecto; se puede silenciar
   const [avisoVoz, setAvisoVoz] = useState('');
   const campo = useRef<HTMLInputElement>(null);
   const lista = useRef<HTMLDivElement>(null);
@@ -62,10 +62,6 @@ export function PanelAsistente({ abierto, onCerrar, proveedor, contexto, onAccio
   const estado: EstadoDyro = escuchando ? 'escuchando' : escribiendo ? 'pensando' : hablando ? 'hablando' : 'reposo';
 
   // Saludo la primera vez que se abre
-  useEffect(() => {
-    if (abierto && mensajes.length === 0) setMensajes([{ id: ++siguienteId, de: 'asistente', ...proveedor.saludo(ctx.current) }]);
-    if (abierto) setTimeout(() => campo.current?.focus(), 120);
-  }, [abierto, mensajes.length, proveedor]);
 
   useEffect(() => {
     lista.current?.scrollTo({ top: lista.current.scrollHeight, behavior: quieto ? 'auto' : 'smooth' });
@@ -90,6 +86,16 @@ export function PanelAsistente({ abierto, onCerrar, proveedor, contexto, onAccio
       setHablando(false);
     }
   }, []);
+
+  // Saludo la primera vez que se abre (con el nombre de la clienta) y lo dice en voz alta
+  useEffect(() => {
+    if (abierto && mensajes.length === 0) {
+      const s = proveedor.saludo(ctx.current);
+      setMensajes([{ id: ++siguienteId, de: 'asistente', ...s }]);
+      if (leer) decir(s.texto);
+    }
+    if (abierto) setTimeout(() => campo.current?.focus(), 120);
+  }, [abierto, mensajes.length, proveedor, leer, decir]);
 
   const callar = useCallback(() => {
     if (typeof window !== 'undefined' && 'speechSynthesis' in window) window.speechSynthesis.cancel();

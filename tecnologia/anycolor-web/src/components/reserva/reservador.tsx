@@ -7,7 +7,7 @@
 // - Al elegir un turno se guarda 5 minutos; se suelta al cambiar, al cancelar o al salir.
 // - El progreso se guarda en sessionStorage y, al refrescar, se retoma el horario guardado.
 // =============================================================
-import { AlertCircle, Info, MessagesSquare, X } from 'lucide-react';
+import { AlertCircle, Info, X } from 'lucide-react';
 import { AnimatePresence, motion, MotionConfig, useReducedMotion, type Variants } from 'motion/react';
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { PanelAsistente } from '@/components/asistente/panel-asistente';
@@ -93,8 +93,8 @@ export function Reservador() {
   );
 
   // Valores actuales para manejadores de eventos (SSE, salida de la página, temporizadores)
-  const r = useRef({ seleccion, estilista, fecha, bloqueo, duracion, paso, claveDisp });
-  useEffect(() => { r.current = { seleccion, estilista, fecha, bloqueo, duracion, paso, claveDisp }; });
+  const r = useRef({ seleccion, estilista, fecha, bloqueo, duracion, paso, claveDisp, estilistas });
+  useEffect(() => { r.current = { seleccion, estilista, fecha, bloqueo, duracion, paso, claveDisp, estilistas }; });
   const liberado = useRef(false);
 
   // ---------- Montaje ----------
@@ -448,15 +448,25 @@ export function Reservador() {
       setCategoria('todas');
       setDir(1);
       setPaso(1);
+    } else if (a.tipo === 'elegir-estilista') {
+      const e = r.current.estilistas?.find((x) => x.id === a.estilistaId);
+      if (e) elegirEstilista(e);
     } else {
       setFecha(a.fecha);
       setDir(1);
       setPaso(2);
     }
-  }, [soltar]);
+  }, [soltar, elegirEstilista]);
   const contextoAsistente = useMemo(
-    () => ({ servicios: catalogo ?? [], seleccion, tieneEstilista: !!estilista }),
-    [catalogo, seleccion, estilista],
+    () => ({
+      servicios: catalogo ?? [],
+      seleccion,
+      tieneEstilista: !!estilista,
+      nombre: sesion?.usuario.nombre?.split(' ')[0],
+      paso,
+      estilistas: estilistas ?? undefined,
+    }),
+    [catalogo, seleccion, estilista, sesion, paso, estilistas],
   );
 
   // Al cambiar de paso, el foco va al título (lectores de pantalla)
@@ -584,17 +594,6 @@ export function Reservador() {
                       </h1>
                       <p className="mt-0.5 truncate text-sm text-suave [@media(max-height:700px)]:hidden">{TITULOS[paso].p}</p>
                     </div>
-                    {paso === 0 && (
-                      <button
-                        type="button"
-                        onClick={() => setAsistente(true)}
-                        className="presiona flex h-9 shrink-0 items-center gap-1.5 rounded-full border border-[#7AA7FF] bg-white/80 px-3.5 text-[13px] font-semibold text-marino-700 hover:bg-white"
-                      >
-                        <MessagesSquare className="size-4" aria-hidden />
-                        <span className="hidden sm:inline">Reservar con asistente</span>
-                        <span className="sm:hidden">Asistente</span>
-                      </button>
-                    )}
                     {paso === 2 && (
                       <p className="flex shrink-0 items-center gap-1.5 text-xs font-medium text-suave" title="Los horarios se actualizan solos">
                         <span className={cn('relative flex size-2', conexion !== 'en_vivo' && 'opacity-60')} aria-hidden>
