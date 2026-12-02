@@ -12,11 +12,18 @@ export interface ContextoAsistente {
   servicios: Servicio[];
   seleccion: string[];
   tieneEstilista: boolean;
+  /** Nombre de pila de la clienta con sesión (para saludarla). */
+  nombre?: string;
+  /** Paso actual: 0 servicios · 1 estilista · 2 horario · 3 confirmar */
+  paso?: number;
+  /** Estilistas que pueden atender lo elegido, con su sede. */
+  estilistas?: { id: string; nombre: string; sede: string }[];
 }
 
 export type AccionAsistente =
   | { tipo: 'elegir-servicios'; servicioIds: string[]; texto: string }
-  | { tipo: 'ver-horarios'; fecha: string; texto: string };
+  | { tipo: 'ver-horarios'; fecha: string; texto: string }
+  | { tipo: 'elegir-estilista'; estilistaId: string; texto: string };
 
 export interface RespuestaAsistente {
   texto: string;

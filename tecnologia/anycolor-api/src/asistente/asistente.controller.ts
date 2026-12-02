@@ -12,10 +12,13 @@ import {
   IsArray,
   IsBoolean,
   IsIn,
+  IsInt,
   IsOptional,
   IsString,
   IsUUID,
+  Max,
   MaxLength,
+  Min,
   MinLength,
   ValidateNested,
 } from 'class-validator';
@@ -33,7 +36,38 @@ class MensajeDto {
   texto!: string;
 }
 
+class EstilistaDto {
+  @IsUUID('all')
+  id!: string;
+
+  @IsString()
+  @MaxLength(80)
+  nombre!: string;
+
+  @IsString()
+  @MaxLength(80)
+  sede!: string;
+}
+
 class ContextoDto {
+  @IsOptional()
+  @IsString()
+  @MaxLength(40)
+  nombre?: string;
+
+  @IsOptional()
+  @IsInt()
+  @Min(0)
+  @Max(3)
+  paso?: number;
+
+  @IsOptional()
+  @IsArray()
+  @ArrayMaxSize(20)
+  @ValidateNested({ each: true })
+  @Type(() => EstilistaDto)
+  estilistas?: EstilistaDto[];
+
   @IsOptional()
   @IsArray()
   @ArrayMaxSize(3)

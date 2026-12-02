@@ -143,4 +143,42 @@ describe('Asistente con IA', () => {
       { role: 'assistant', content: 'c' },
     ]);
   });
+
+  it('elegir_estilista solo acepta estilistas de la lista y con servicios elegidos', () => {
+    const E = '33333333-1111-4111-8111-000000000004';
+    const pedir = [
+      {
+        type: 'tool_use' as const,
+        name: 'elegir_estilista',
+        input: { estilista_id: E, texto_boton: 'Con Esther' },
+      },
+    ];
+    const estilistas = [{ id: E, nombre: 'Esther', sede: 'Surco' }];
+    expect(
+      AsistenteService.acciones(
+        pedir,
+        new Set([CORTE]),
+        { estilistas },
+        '2026-12-01',
+      ),
+    ).toEqual([]);
+    expect(
+      AsistenteService.acciones(
+        pedir,
+        new Set([CORTE]),
+        { seleccion: [CORTE], estilistas: [] },
+        '2026-12-01',
+      ),
+    ).toEqual([]);
+    expect(
+      AsistenteService.acciones(
+        pedir,
+        new Set([CORTE]),
+        { seleccion: [CORTE], estilistas },
+        '2026-12-01',
+      ),
+    ).toEqual([
+      { tipo: 'elegir-estilista', estilistaId: E, texto: 'Con Esther' },
+    ]);
+  });
 });

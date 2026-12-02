@@ -23,7 +23,7 @@ export function Orbe({ abierto, onClick, className, estado = 'reposo' }: {
         className,
       )}
     >
-      <OrbeGL estado={estado} className="absolute -inset-3" />
+      <span className="pointer-events-none absolute -inset-3"><OrbeGL estado={estado} className="size-full" /></span>
     </button>
   );
 }
