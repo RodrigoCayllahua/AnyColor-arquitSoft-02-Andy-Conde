@@ -14,6 +14,9 @@ import {
 } from '@nestjs/common';
 import { ConfigService } from '@nestjs/config';
 import type { Pool } from 'pg';
+
+/** Texto seguro desde la entrada de una herramienta del modelo (si no es texto, queda vacío). */
+const comoTexto = (v: unknown): string => (typeof v === 'string' ? v : '');
 import { POOL } from '../compartido/base-datos.module';
 
 export interface MensajeChat {
@@ -150,7 +153,7 @@ export class AsistenteService {
     const acciones: AccionIA[] = [];
     for (const b of bloques) {
       if (b.type !== 'tool_use') continue;
-      const boton = String(b.input.texto_boton ?? '').slice(0, 40);
+      const boton = comoTexto(b.input.texto_boton).slice(0, 40);
       if (
         b.name === 'elegir_servicios' &&
         Array.isArray(b.input.servicio_ids)
@@ -166,7 +169,7 @@ export class AsistenteService {
           });
       }
       if (b.name === 'elegir_estilista' && ctx.seleccion?.length) {
-        const id = String(b.input.estilista_id ?? '');
+        const id = comoTexto(b.input.estilista_id);
         const e = ctx.estilistas?.find((x) => x.id === id);
         if (e)
           acciones.push({
@@ -176,7 +179,7 @@ export class AsistenteService {
           });
       }
       if (b.name === 'ver_horarios') {
-        const fecha = String(b.input.fecha ?? '');
+        const fecha = comoTexto(b.input.fecha);
         if (
           /^\d{4}-\d{2}-\d{2}$/.test(fecha) &&
           fecha >= hoy &&
