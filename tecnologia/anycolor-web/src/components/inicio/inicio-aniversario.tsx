@@ -16,8 +16,9 @@ import { api, precioFinal, soles, type Servicio } from '@/lib/api';
 import { iniciarIntro } from './escena-intro';
 import './inicio.css';
 
-const mo = Montserrat({ subsets: ['latin'], weight: ['200', '300', '400', '500', '600'], variable: '--f-mo', display: 'swap' });
-const hk = Hanken_Grotesk({ subsets: ['latin'], weight: ['400', '500', '600', '700'], variable: '--f-hk', display: 'swap' });
+// Fuentes variables (un solo archivo por fuente, todos los grosores)
+const mo = Montserrat({ subsets: ['latin'], variable: '--f-mo', display: 'swap' });
+const hk = Hanken_Grotesk({ subsets: ['latin'], variable: '--f-hk', display: 'swap' });
 
 const WHATSAPP = '51991441340';
 const wa = (texto: string) => `https://wa.me/${WHATSAPP}?text=${encodeURIComponent(texto)}`;
