@@ -101,6 +101,8 @@ export function Reservador() {
   useEffect(() => {
     setFecha(primerDiaReservable());
     setTactil(window.matchMedia('(pointer: coarse)').matches);
+    // Desde el inicio, "Hablar con Dyro" abre la reserva con el asistente
+    if (new URLSearchParams(window.location.search).get('dyro')) setAsistente(true);
     reservas.servicios().then(setCatalogo).catch((e) => { setErrorCatalogo(e.message); setCatalogo([]); });
     // La reserva ocupa la pantalla: la página de atrás no se desplaza
     const raiz = document.documentElement;

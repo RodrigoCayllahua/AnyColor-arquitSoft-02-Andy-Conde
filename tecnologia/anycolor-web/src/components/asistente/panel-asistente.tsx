@@ -9,8 +9,17 @@ import { ArrowRight, Mic, SendHorizontal, Volume2, VolumeX, X } from 'lucide-rea
 import { AnimatePresence, motion, useReducedMotion } from 'motion/react';
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { cn } from '@/lib/cn';
-import { OrbeGL, type EstadoDyro } from './orbe-gl';
+import { OrbeGL, pulsoDyro, type EstadoDyro } from './orbe-gl';
 import type { AccionAsistente, AsistenteProveedor, ContextoAsistente } from './proveedor';
+
+/** Elige la voz en español más natural del equipo (voces neuronales de Edge o de Google primero). */
+function mejorVoz() {
+  const voces = window.speechSynthesis.getVoices().filter((v) => /^es/i.test(v.lang));
+  const puntos = (v: SpeechSynthesisVoice) =>
+    (/natural|neural|online/i.test(v.name) ? 50 : 0) + (/google/i.test(v.name) ? 30 : 0) +
+    (/es-PE/i.test(v.lang) ? 20 : /es-(MX|US|419|CO|AR)/i.test(v.lang) ? 12 : 0);
+  return voces.sort((a, b) => puntos(b) - puntos(a))[0];
+}
 
 interface Mensaje { id: number; de: 'asistente' | 'clienta'; texto: string; acciones?: AccionAsistente[] }
 
@@ -72,11 +81,12 @@ export function PanelAsistente({ abierto, onCerrar, proveedor, contexto, onAccio
     if (typeof window === 'undefined' || !('speechSynthesis' in window)) return;
     try {
       const u = new SpeechSynthesisUtterance(t);
-      const voces = window.speechSynthesis.getVoices();
-      const voz = voces.find((v) => v.lang === 'es-PE') ?? voces.find((v) => v.lang.startsWith('es-US') || v.lang.startsWith('es-MX')) ?? voces.find((v) => v.lang.startsWith('es'));
+      const voz = mejorVoz();
       if (voz) u.voice = voz;
       u.lang = voz?.lang ?? 'es-PE';
-      u.rate = 1;
+      u.rate = 0.97;
+      u.pitch = 1.02;
+      u.onboundary = () => { pulsoDyro.valor = 1; }; // el humo del orbe late con cada palabra
       u.onstart = () => setHablando(true);
       u.onend = () => setHablando(false);
       u.onerror = () => setHablando(false);

@@ -1,9 +1,6 @@
-import { existsSync } from 'node:fs';
-import { join } from 'node:path';
-import { Inicio } from '@/components/sitio/inicio';
+import { InicioAniversario } from '@/components/inicio/inicio-aniversario';
 
-// Si existe public/hero/modelo.png, el hero la usa como figura central
+// Inicio AnyColor 10 años: tiene su propia cabecera y pie (ver MarcoSitio)
 export default function Pagina() {
-  const hayModelo = existsSync(join(process.cwd(), 'public', 'hero', 'modelo.png'));
-  return <Inicio hayModelo={hayModelo} />;
+  return <InicioAniversario />;
 }
