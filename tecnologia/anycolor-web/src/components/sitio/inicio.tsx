@@ -60,7 +60,7 @@ function Hero({ titulo, subtitulo, hayModelo, hayOfertas }: { titulo: string; su
       <div className="relative mx-auto grid max-w-6xl items-center gap-10 px-4 pb-8 pt-8 sm:px-6 md:min-h-[min(calc(100svh-4rem),40rem)] md:grid-cols-[1.15fr_0.85fr] md:py-12">
         <div>
           <p className="vidrio inline-flex items-center gap-2 rounded-full px-3.5 py-1.5 text-xs font-medium tracking-wide text-suave">
-            <span className="size-1.5 rounded-full bg-marino-600 shadow-[0_0_10px_#7aa7ff]" aria-hidden />Surco · San Borja · Miraflores
+            <span className="size-1.5 rounded-full bg-marino-600 shadow-[0_0_10px_#ff6f86]" aria-hidden />Surco · San Borja · Miraflores
           </p>
           <h1 className="display mt-5 font-serif text-[2.6rem] sm:text-6xl lg:text-[4.8rem]">{titulo}</h1>
           <p className="mt-5 max-w-lg text-base text-suave sm:text-lg">{subtitulo}</p>

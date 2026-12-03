@@ -134,7 +134,7 @@ export default function Ingresar() {
             transition={entrada}
             className="absolute inset-y-0 left-0 z-10 w-1/2 overflow-hidden border-x border-white/10 bg-[#0e2247]/70 text-texto shadow-[0_0_60px_rgb(2_8_23/0.6)] backdrop-blur-2xl"
           >
-            <svg aria-hidden viewBox="0 0 400 560" preserveAspectRatio="xMidYMid slice" className="absolute inset-0 size-full opacity-60"><polygon points="0,0 260,0 120,220" fill="#7aa7ff" fillOpacity="0.07" /><polygon points="400,120 400,560 150,560" fill="#7aa7ff" fillOpacity="0.06" /><polygon points="0,560 0,300 190,560" fill="#fff" fillOpacity="0.04" /></svg>
+            <svg aria-hidden viewBox="0 0 400 560" preserveAspectRatio="xMidYMid slice" className="absolute inset-0 size-full opacity-60"><polygon points="0,0 260,0 120,220" fill="#ff6f86" fillOpacity="0.07" /><polygon points="400,120 400,560 150,560" fill="#ff6f86" fillOpacity="0.06" /><polygon points="0,560 0,300 190,560" fill="#fff" fillOpacity="0.04" /></svg>
             <div className="relative flex h-full flex-col items-center justify-center px-10 text-center">
               <span className="flex size-16 items-center justify-center rounded-2xl bg-white shadow-[0_0_30px_rgb(122_167_255/0.4)]"><Image src="/logo-anycolor.png" alt="" width={72} height={72} className="size-12 rounded-lg" /></span>
               <h2 className="display mt-5 font-serif text-4xl">{modo === 'login' ? '¿Primera vez aquí?' : '¿Ya tienes cuenta?'}</h2>

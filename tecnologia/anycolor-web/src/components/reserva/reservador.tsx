@@ -24,6 +24,7 @@ import { useTiempoReal } from '@/lib/tiempo-real';
 import { useSesion } from '@/lib/usar-sesion';
 import { AlmacenTurnos, type CambioTurno } from './almacen-turnos';
 import { BarraPasos } from './barra-pasos';
+import { GuiaVoz } from './guia-voz';
 import { borrarProgreso, guardarProgreso, leerProgreso } from './guardado';
 import { IngresoRapido } from './ingreso-rapido';
 import { PanelResumen } from './panel-resumen';
@@ -72,6 +73,7 @@ export function Reservador() {
   const [confirmada, setConfirmada] = useState<CitaConfirmada | null>(null);
   const [pagando, setPagando] = useState(false);
   const [asistente, setAsistente] = useState(false);
+  const [guia, setGuia] = useState(false);
   const [restaurado, setRestaurado] = useState(false);
   const [tactil, setTactil] = useState(false);
 
@@ -442,6 +444,7 @@ export function Reservador() {
 
   const accionAsistente = useCallback((a: AccionAsistente) => {
     setAsistente(false);
+    setGuia(true); // Dyro se vuelve un orbe pequeño y sigue guiando dentro de la reserva
     if (a.tipo === 'elegir-servicios') {
       if (r.current.bloqueo) void soltar();
       setTurno(null);
@@ -543,6 +546,27 @@ export function Reservador() {
       <div className="tema-claro fondo-claro fixed inset-x-0 bottom-0 top-16 z-[45] flex flex-col overflow-hidden">
         <div className="mx-auto flex size-full max-w-5xl flex-col px-4 pb-[max(0.75rem,env(safe-area-inset-bottom))] pt-3 sm:px-6 sm:pb-5 sm:pt-5">
           <BarraPasos actual={paso} maximo={maximo} onIr={irA} terminado={!!confirmada} />
+          <GuiaVoz
+            activa={guia}
+            onActivar={setGuia}
+            paso={paso}
+            catalogo={catalogo}
+            seleccion={seleccion}
+            estilistas={estilistas}
+            estilista={estilista}
+            fecha={fecha}
+            almacen={almacen}
+            turno={turno}
+            conSesion={!!sesion}
+            nombre={sesion?.usuario.nombre?.split(' ')[0]}
+            confirmada={confirmada}
+            elegirServicios={(ids) => accionAsistente({ tipo: 'elegir-servicios', servicioIds: ids, texto: '' })}
+            elegirEstilista={elegirEstilista}
+            cambiarFecha={setFecha}
+            elegirTurno={elegirTurno}
+            irA={irA}
+            confirmar={() => void confirmar()}
+          />
 
           <div className="relative -mx-3 mt-1 min-h-0 flex-1 overflow-hidden px-3">
             <AnimatePresence>
