@@ -26,11 +26,25 @@ export function configurarApp(app: NestExpressApplication) {
   app.setGlobalPrefix('api/v1'); // todas las rutas empiezan con /api/v1
 
   // CORS estricto: solo la aplicación web conocida, solo los métodos y cabeceras que se usan
+  const permitidos = config
+    .get<string>('URL_FRONTEND', 'http://localhost:3000')
+    .split(',')
+    .map((o) => o.trim());
+  // Vistas previas de Vercel del mismo proyecto (cada despliegue tiene otra dirección).
+  // Ejemplo: URL_VISTAS_PREVIAS=^https://anycolor-salon-[a-z0-9-]+-roan11\.vercel\.app$
+  const patron = config.get<string>('URL_VISTAS_PREVIAS');
+  const vistasPrevias = patron ? new RegExp(patron) : null;
   app.enableCors({
-    origin: config
-      .get<string>('URL_FRONTEND', 'http://localhost:3000')
-      .split(',')
-      .map((o) => o.trim()),
+    origin: (
+      origen: string | undefined,
+      responder: (error: Error | null, permitir?: boolean) => void,
+    ) =>
+      responder(
+        null,
+        !origen ||
+          permitidos.includes(origen) ||
+          (vistasPrevias?.test(origen) ?? false),
+      ),
     methods: ['GET', 'POST', 'PATCH', 'PUT', 'DELETE'],
     allowedHeaders: ['Content-Type', 'Authorization'],
     credentials: false, // el token viaja en la cabecera Authorization, no en cookies
