@@ -10,6 +10,8 @@ import { BotonWhatsapp } from './whatsapp';
 export function MarcoSitio({ children }: { children: React.ReactNode }) {
   const ruta = usePathname();
   if (ruta === '/ingresar') return <main>{children}</main>;
+  // El inicio trae su propia cabecera, pie y botón de Dyro
+  if (ruta === '/') return <>{children}</>;
   return (
     <>
       <ProgresoScroll />
