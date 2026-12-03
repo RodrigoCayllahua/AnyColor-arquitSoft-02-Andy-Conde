@@ -34,6 +34,8 @@ services:
         value: 4d
       - key: URL_FRONTEND # dirección de la web en Vercel, por ejemplo https://anycolor-salon.vercel.app
         sync: false
+      - key: URL_VISTAS_PREVIAS # vistas previas de Vercel de este proyecto (cada despliegue cambia de dirección)
+        value: ^https://anycolor-salon-[a-z0-9-]+-roan11\.vercel\.app$
       - key: URL_WEB # la misma dirección de la web
         sync: false
       - key: URL_API_PUBLICA # dirección de esta API en Render, para los avisos de Mercado Pago
