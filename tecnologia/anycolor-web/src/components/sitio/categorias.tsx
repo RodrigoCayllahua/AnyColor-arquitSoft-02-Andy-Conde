@@ -8,16 +8,16 @@ const sinAcentos = (t: string) => t.normalize('NFD').replace(/[̀-ͯ]/g, '').toL
 
 /** Composición de cada especialidad: ícono y degradado de la paleta del salón. */
 const ESTILOS: { clave: RegExp; estilo: Estilo }[] = [
-  { clave: /balayage|mecha|rubio|platin/, estilo: { icono: Sparkles, fondo: 'from-[#2d5fc4] via-[#1f4690] to-[#0a1a3a]' } },
-  { clave: /color|tinte|tono/, estilo: { icono: Palette, fondo: 'from-[#3d6fd6] via-[#2a4f9e] to-[#0a1a3a]' } },
-  { clave: /corte|barba|peluq/, estilo: { icono: Scissors, fondo: 'from-[#22407a] via-[#122a55] to-[#06101f]' } },
-  { clave: /una|manicur|pedicur|nail/, estilo: { icono: Hand, fondo: 'from-[#4f86e8] via-[#2f5fb8] to-[#10285a]' } },
+  { clave: /balayage|mecha|rubio|platin/, estilo: { icono: Sparkles, fondo: 'from-[#2d5fc4] via-[#1f4690] to-[#1c1a1e]' } },
+  { clave: /color|tinte|tono/, estilo: { icono: Palette, fondo: 'from-[#3d6fd6] via-[#2a4f9e] to-[#1c1a1e]' } },
+  { clave: /corte|barba|peluq/, estilo: { icono: Scissors, fondo: 'from-[#5c1424] via-[#2a1418] to-[#121114]' } },
+  { clave: /una|manicur|pedicur|nail/, estilo: { icono: Hand, fondo: 'from-[#4f86e8] via-[#8e1d31] to-[#10285a]' } },
   { clave: /alis|keratin|botox|tratamiento|hidrat/, estilo: { icono: Droplets, fondo: 'from-[#2a8c9e] via-[#1f5f86] to-[#0a1f3f]' } },
   { clave: /peinad|ondas|recogido|novia/, estilo: { icono: Waves, fondo: 'from-[#5b6fd6] via-[#43509f] to-[#0e1c42]' } },
   { clave: /ceja|pestana|lash/, estilo: { icono: Eye, fondo: 'from-[#6a5fc9] via-[#4a478f] to-[#0e1c42]' } },
   { clave: /maquill/, estilo: { icono: Brush, fondo: 'from-[#5d86d8] via-[#3f5ea8] to-[#1a2a5e]' } },
 ];
-const OTRO: Estilo = { icono: Gem, fondo: 'from-[#2f5fb8] via-[#1c3b78] to-[#06101f]' };
+const OTRO: Estilo = { icono: Gem, fondo: 'from-[#8e1d31] via-[#3a1219] to-[#121114]' };
 
 export function estiloCategoria(categoria: string): Estilo {
   const texto = sinAcentos(categoria);
@@ -41,7 +41,7 @@ export function VisualCategoria({ categoria }: { categoria: string }) {
     return (
       <div className="absolute inset-0">
         <Image src={`/servicios/${slug}.jpg`} alt="" fill sizes="288px" className="object-cover" />
-        <div className="absolute inset-0 bg-gradient-to-t from-[#06101f]/80 via-[#06101f]/10 to-transparent" />
+        <div className="absolute inset-0 bg-gradient-to-t from-[#121114]/80 via-[#121114]/10 to-transparent" />
       </div>
     );
   }

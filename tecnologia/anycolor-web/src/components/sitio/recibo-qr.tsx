@@ -16,7 +16,7 @@ export function CodigoQR({ valor, tamano = 200 }: { valor: string; tamano?: numb
   const [url, setUrl] = useState('');
   useEffect(() => {
     let vivo = true;
-    QRCode.toDataURL(valor, { width: tamano * 2, margin: 1, errorCorrectionLevel: 'M', color: { dark: '#0a1a3a', light: '#ffffff' } })
+    QRCode.toDataURL(valor, { width: tamano * 2, margin: 1, errorCorrectionLevel: 'M', color: { dark: '#1c1a1e', light: '#ffffff' } })
       .then((u) => { if (vivo) setUrl(u); })
       .catch(() => { if (vivo) setUrl(''); });
     return () => { vivo = false; };

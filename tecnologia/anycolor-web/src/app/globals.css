@@ -2,35 +2,35 @@
 
 /* Tokens de AnyColor Salón: una sola paleta marina para sitio, ingreso y gestión */
 @theme {
-  --font-sans: var(--font-geist), system-ui, sans-serif;
-  --font-serif: var(--font-fraunces), Georgia, serif;
+  --font-sans: var(--font-cuerpo), system-ui, sans-serif;
+  --font-serif: var(--font-titulo), system-ui, sans-serif;
 
-  /* Escala "marino": se conservan los nombres para no tocar cada pantalla, pero ahora son de vidrio sobre azul */
+  /* Escala "marino": se conservan los nombres para no tocar cada pantalla; ahora es la paleta AnyColor (grafito y rojo) */
   --color-marino-50: rgb(255 255 255 / 0.07);
   --color-marino-100: rgb(255 255 255 / 0.12);
-  --color-marino-200: #9fb0cc;
-  --color-marino-600: #7aa7ff;
-  --color-marino-700: #8fb4ff;
-  --color-marino-800: #eaf0fa;
-  --color-marino-900: #06101f;
+  --color-marino-200: #b9b2b6;
+  --color-marino-600: #ff6f86;
+  --color-marino-700: #ff8a9b;
+  --color-marino-800: #f4eef0;
+  --color-marino-900: #121114;
 
-  /* Acento azul suave (antes carmesí) */
-  --color-carmesi-50: rgb(91 141 239 / 0.16);
-  --color-carmesi-100: rgb(91 141 239 / 0.28);
-  --color-carmesi-600: #3d6fd6;
-  --color-carmesi-700: #8fb4ff;
+  /* Acento rojo de la marca */
+  --color-carmesi-50: rgb(220 50 74 / 0.16);
+  --color-carmesi-100: rgb(220 50 74 / 0.28);
+  --color-carmesi-600: #dc324a;
+  --color-carmesi-700: #ff8a9b;
 
   --color-rosa: #e8798a;
   --color-boton: #f2f6ff;
-  --color-sobre-boton: #0a1a3a;
+  --color-sobre-boton: #121114;
   --color-whatsapp: #167a43;
 
   --color-fondo: rgb(255 255 255 / 0.05);
-  --color-texto: #eaf0fa;
-  --color-suave: #9fb0cc;
+  --color-texto: #f4eef0;
+  --color-suave: #b9b2b6;
   --color-borde: rgb(255 255 255 / 0.12);
   --color-superficie: rgb(255 255 255 / 0.06);
-  --color-panel: #0c1d3d;
+  --color-panel: #1b191d;
   --color-tinta: rgb(255 255 255 / 0.12);
   --color-tinta-2: rgb(255 255 255 / 0.2);
 
@@ -43,7 +43,7 @@
   --color-error-50: rgb(232 121 138 / 0.16);
   --color-error-700: #f4a3b0;
   --color-gris-50: rgb(148 163 184 / 0.16);
-  --color-gris-700: #b4c0d4;
+  --color-gris-700: #c4bec1;
 
   /* Superficies y estados que cambian entre el tema marino y el claro de gestión */
   --color-borde-fuerte: rgb(255 255 255 / 0.2);
@@ -51,9 +51,9 @@
   --color-campo: rgb(255 255 255 / 0.05);
   --color-campo-foco: rgb(255 255 255 / 0.08);
   --color-boton-hover: #ffffff;
-  --color-barra: rgb(8 21 48 / 0.7);
-  --color-barra-solida: #081530;
-  --color-lateral: rgb(6 16 31 / 0.55);
+  --color-barra: rgb(18 17 20 / 0.72);
+  --color-barra-solida: #121114;
+  --color-lateral: rgb(14 13 16 / 0.6);
   --color-etiqueta: #ffffff;
   --shadow-barra: 0 12px 40px rgb(0 0 0 / 0.45), inset 0 1px 0 rgb(255 255 255 / 0.08);
 
@@ -65,43 +65,43 @@
 
 /* Compatibilidad: antes había un tema oscuro aparte; ahora todo el producto es marino */
 .tema-glass { color: var(--color-texto); }
-option { background: #0c1d3d; color: #eaf0fa; }
+option { background: #1b191d; color: #f4eef0; }
 
 /* Tema claro de gestión, mis citas y pago: vidrio blanco sobre fondo claro; el marino queda como acento */
 .tema-claro {
   color-scheme: light;
-  color: #0f1b33;
-  --color-marino-50: rgb(30 76 154 / 0.09);
-  --color-marino-100: rgb(15 27 51 / 0.09);
-  --color-marino-200: #5b6b85;
-  --color-marino-600: #1e4c9a;
-  --color-marino-700: #1e4c9a;
-  --color-marino-800: #0f1b33;
-  --color-marino-900: #0f1b33;
-  --color-carmesi-50: rgb(30 76 154 / 0.1);
-  --color-carmesi-100: rgb(30 76 154 / 0.18);
-  --color-carmesi-600: #1e4c9a;
-  --color-carmesi-700: #1e4c9a;
+  color: #141214;
+  --color-marino-50: rgb(220 50 74 / 0.09);
+  --color-marino-100: rgb(20 18 20 / 0.09);
+  --color-marino-200: #6b6468;
+  --color-marino-600: #c41834;
+  --color-marino-700: #c41834;
+  --color-marino-800: #141214;
+  --color-marino-900: #141214;
+  --color-carmesi-50: rgb(220 50 74 / 0.1);
+  --color-carmesi-100: rgb(220 50 74 / 0.18);
+  --color-carmesi-600: #c41834;
+  --color-carmesi-700: #c41834;
   --color-rosa: #d9485f;
-  --color-boton: #163a78;
+  --color-boton: #d81e3e;
   --color-sobre-boton: #ffffff;
-  --color-boton-hover: #1e4c9a;
-  --color-fondo: rgb(15 27 51 / 0.04);
-  --color-texto: #0f1b33;
-  --color-suave: #5b6b85;
-  --color-borde: rgb(15 27 51 / 0.09);
-  --color-borde-fuerte: rgb(15 27 51 / 0.18);
+  --color-boton-hover: #b0122f;
+  --color-fondo: rgb(20 18 20 / 0.04);
+  --color-texto: #141214;
+  --color-suave: #6b6468;
+  --color-borde: rgb(20 18 20 / 0.09);
+  --color-borde-fuerte: rgb(20 18 20 / 0.18);
   --color-superficie: rgb(255 255 255 / 0.78);
   --color-panel: #ffffff;
-  --color-tinta: rgb(15 27 51 / 0.06);
-  --color-tinta-2: rgb(15 27 51 / 0.11);
-  --color-hover: rgb(15 27 51 / 0.06);
+  --color-tinta: rgb(20 18 20 / 0.06);
+  --color-tinta-2: rgb(20 18 20 / 0.11);
+  --color-hover: rgb(20 18 20 / 0.06);
   --color-campo: rgb(255 255 255 / 0.9);
   --color-campo-foco: #ffffff;
   --color-barra: rgb(255 255 255 / 0.82);
   --color-barra-solida: #ffffff;
   --color-lateral: rgb(255 255 255 / 0.72);
-  --color-etiqueta: #1e4c9a;
+  --color-etiqueta: #c41834;
   --color-ok-50: rgb(13 148 136 / 0.12);
   --color-ok-700: #0f766e;
   --color-aviso-50: rgb(245 158 11 / 0.17);
@@ -112,35 +112,34 @@ option { background: #0c1d3d; color: #eaf0fa; }
   --color-error-700: #be123c;
   --color-gris-50: rgb(100 116 139 / 0.14);
   --color-gris-700: #475569;
-  --shadow-tarjeta: 0 4px 24px rgb(15 27 51 / 0.07);
-  --shadow-flota: 0 18px 50px rgb(15 27 51 / 0.2);
-  --shadow-barra: 0 10px 32px rgb(15 27 51 / 0.16), inset 0 1px 0 #fff;
+  --shadow-tarjeta: 0 4px 24px rgb(20 18 20 / 0.07);
+  --shadow-flota: 0 18px 50px rgb(20 18 20 / 0.2);
+  --shadow-barra: 0 10px 32px rgb(20 18 20 / 0.16), inset 0 1px 0 #fff;
 }
-.tema-claro option { background: #fff; color: #0f1b33; }
-.tema-claro :focus-visible { outline-color: #1e4c9a; }
+.tema-claro option { background: #fff; color: #141214; }
+.tema-claro :focus-visible { outline-color: #c41834; }
 .tema-claro .vidrio {
   border-color: rgb(255 255 255 / 0.95);
   background: rgb(255 255 255 / 0.76);
-  box-shadow: 0 0 0 1px rgb(15 27 51 / 0.05), var(--shadow-tarjeta);
+  box-shadow: 0 0 0 1px rgb(20 18 20 / 0.05), var(--shadow-tarjeta);
 }
-.tema-claro .boton-brillo { box-shadow: 0 6px 18px rgb(22 58 120 / 0.28); }
-.tema-claro dialog.dialogo::backdrop { background: rgb(15 27 51 / 0.38); }
+.tema-claro .boton-brillo { box-shadow: 0 6px 18px rgb(176 18 47 / 0.28); }
+.tema-claro dialog.dialogo::backdrop { background: rgb(20 18 20 / 0.38); }
 
 /* Fondo claro: degradado muy sutil con dos halos suaves */
 .fondo-claro {
   background:
-    radial-gradient(45% 35% at 85% -5%, rgb(120 160 230 / 0.2), transparent 70%),
-    radial-gradient(40% 35% at 5% 90%, rgb(150 180 235 / 0.16), transparent 70%),
-    linear-gradient(180deg, #f7f9fc 0%, #eef2f8 100%);
+    radial-gradient(45% 35% at 85% -5%, rgb(220 50 74 / 0.07), transparent 70%),
+    radial-gradient(40% 35% at 5% 90%, rgb(236 206 180 / 0.22), transparent 70%),
+    linear-gradient(180deg, #faf8f7 0%, #f2eeed 100%);
 }
 
-/* Fondo cinematográfico: marino profundo con un foco de luz azul desde arriba */
+/* Fondo cinematográfico: grafito con un foco suave de luz roja desde arriba */
 .fondo-glass {
   background:
-    radial-gradient(60% 45% at 50% -5%, rgb(30 76 154 / 0.75), transparent 70%),
-    radial-gradient(40% 40% at 90% 85%, rgb(30 76 154 / 0.28), transparent 70%),
-    radial-gradient(35% 35% at 5% 60%, rgb(91 141 239 / 0.12), transparent 70%),
-    linear-gradient(180deg, #0a1a3a 0%, #06101f 70%);
+    radial-gradient(60% 45% at 50% -5%, rgb(220 50 74 / 0.16), transparent 70%),
+    radial-gradient(40% 40% at 90% 85%, rgb(220 50 74 / 0.08), transparent 70%),
+    linear-gradient(180deg, #1c1a1e 0%, #121114 70%);
 }
 
 /* Tarjeta de vidrio esmerilado */
@@ -166,7 +165,7 @@ option { background: #0c1d3d; color: #eaf0fa; }
 
 html {
   scroll-behavior: smooth;
-  background: #06101f;
+  background: #121114;
   overflow-x: clip; /* iPhone: evita que la página se corra hacia los lados */
 }
 
@@ -178,7 +177,7 @@ body {
 }
 
 :focus-visible {
-  outline: 2px solid #8fb4ff;
+  outline: 2px solid #ff8a9b;
   outline-offset: 2px;
 }
 
@@ -205,7 +204,7 @@ dialog.dialogo {
   overflow: visible;
 }
 dialog.dialogo::backdrop {
-  background: rgb(3 9 22 / 0.7);
+  background: rgb(10 8 10 / 0.7);
 }
 dialog.dialogo[open] {
   animation: aparecer 0.16s ease-out;
@@ -271,11 +270,11 @@ dialog.visor {
   height: 100dvh;
   max-width: 100vw;
   max-height: 100dvh;
-  background: rgb(4 10 24 / 0.97);
+  background: rgb(12 10 12 / 0.97);
   color: #fff;
 }
 dialog.visor::backdrop {
-  background: #040a18;
+  background: #0c0a0c;
 }
 dialog.visor[open] {
   animation: aparecer 0.2s ease-out;
@@ -304,34 +303,32 @@ dialog.visor[open] {
 .anillo-giro { animation: giro 70s linear infinite; }
 .flota { animation: flota 7s ease-in-out infinite; }
 
-/* Botón principal: píldora clara con brillo azul */
+/* Botón principal: píldora clara con brillo suave */
 .boton-brillo {
-  box-shadow: inset 0 0 0 1px rgb(255 255 255 / 0.6), 0 10px 34px rgb(61 111 214 / 0.5), 0 0 60px rgb(122 167 255 / 0.22);
+  box-shadow: inset 0 0 0 1px rgb(255 255 255 / 0.6), 0 10px 30px rgb(0 0 0 / 0.35);
 }
 
 /* Botón "Reservar cita": vidrio rojo de la marca con brillo tipo neón (texto blanco, contraste AA en texto grande) */
 .boton-reserva {
   color: #ffffff;
-  background: linear-gradient(135deg, #ec4058, #c41834);
+  background: radial-gradient(130% 160% at 0% 0%, #ff5a73 0, #d81e3e 38%, #a8132f 70%, #7a0c22 100%);
   border: 1px solid rgb(255 255 255 / 0.35);
-  backdrop-filter: blur(10px) saturate(140%);
-  -webkit-backdrop-filter: blur(10px) saturate(140%);
-  box-shadow: inset 0 1px 0 rgb(255 255 255 / 0.45), 0 0 0 1px rgb(226 51 74 / 0.6), 0 10px 30px rgb(226 51 74 / 0.45), 0 0 46px rgb(255 90 110 / 0.35);
-  text-shadow: 0 1px 1px rgb(90 0 15 / 0.35);
-  transition: box-shadow 0.2s ease, transform 0.2s ease, background 0.2s ease;
+  box-shadow: inset 0 1px 0 rgb(255 255 255 / 0.45), inset 0 -6px 14px rgb(70 0 15 / 0.25), 0 8px 22px rgb(150 15 40 / 0.28);
+  text-shadow: 0 1px 1px rgb(80 0 15 / 0.3);
+  transition: box-shadow 0.2s ease, transform 0.2s ease;
 }
 .boton-reserva:hover {
-  background: linear-gradient(135deg, #f44e66, #ce1e3c);
-  box-shadow: inset 0 1px 0 rgb(255 255 255 / 0.55), 0 0 0 1px rgb(255 120 140 / 0.8), 0 12px 36px rgb(226 51 74 / 0.6), 0 0 64px rgb(255 90 110 / 0.5);
+  transform: translateY(-1px);
+  box-shadow: inset 0 1px 0 rgb(255 255 255 / 0.5), 0 12px 28px rgb(150 15 40 / 0.38);
 }
 .boton-reserva:focus-visible { outline: 3px solid #ffffff; outline-offset: 3px; }
-.tema-claro .boton-reserva { box-shadow: inset 0 1px 0 rgb(255 255 255 / 0.45), 0 8px 22px rgb(226 51 74 / 0.35); }
+
 .tema-claro .boton-reserva:focus-visible { outline-color: #c41834; }
 
 /* Etiqueta de descuento: vidrio rojo con brillo */
 .etiqueta-oferta {
   color: #ffffff;
-  background: linear-gradient(135deg, #ec4058, #c41834);
+  background: radial-gradient(130% 160% at 0% 0%, #ff5a73 0, #d81e3e 45%, #a8132f 100%);
   backdrop-filter: blur(8px);
   -webkit-backdrop-filter: blur(8px);
   box-shadow: inset 0 1px 0 rgb(255 255 255 / 0.4), 0 0 24px rgb(255 90 110 / 0.45);

@@ -118,17 +118,17 @@ export default function Dashboard() {
                     <AreaChart data={dias} margin={{ top: 8, right: 4, left: 4, bottom: 0 }}>
                       <defs>
                         <linearGradient id="relleno-ingresos" x1="0" y1="0" x2="0" y2="1">
-                          <stop offset="0%" stopColor="#1e4c9a" stopOpacity={0.24} />
-                          <stop offset="100%" stopColor="#1e4c9a" stopOpacity={0} />
+                          <stop offset="0%" stopColor="#c41834" stopOpacity={0.24} />
+                          <stop offset="100%" stopColor="#c41834" stopOpacity={0} />
                         </linearGradient>
                       </defs>
                       <XAxis dataKey="dia" tickLine={false} axisLine={false} tick={{ fontSize: 12, fill: '#5b6b85' }} />
                       <Tooltip
-                        cursor={{ stroke: '#1e4c9a', strokeOpacity: 0.25 }}
+                        cursor={{ stroke: '#c41834', strokeOpacity: 0.25 }}
                         formatter={(v) => [soles(Number(v)), 'Ingresos']}
                         contentStyle={{ borderRadius: 10, border: '1px solid rgb(15 27 51 / 0.1)', background: '#fff', color: '#0f1b33', fontSize: 12, boxShadow: '0 8px 24px rgb(15 27 51 / 0.15)' }} itemStyle={{ color: '#0f1b33' }}
                       />
-                      <Area type="monotone" dataKey="total" stroke="#1e4c9a" strokeWidth={2} isAnimationActive={false} fill="url(#relleno-ingresos)" activeDot={{ r: 4, fill: '#fff', stroke: '#1e4c9a', strokeWidth: 2 }} />
+                      <Area type="monotone" dataKey="total" stroke="#c41834" strokeWidth={2} isAnimationActive={false} fill="url(#relleno-ingresos)" activeDot={{ r: 4, fill: '#fff', stroke: '#c41834', strokeWidth: 2 }} />
                     </AreaChart>
                   </ResponsiveContainer>
                 </div>

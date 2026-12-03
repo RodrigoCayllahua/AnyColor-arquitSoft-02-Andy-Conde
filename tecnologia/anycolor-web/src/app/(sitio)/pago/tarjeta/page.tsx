@@ -61,14 +61,14 @@ function cargarSdk(): Promise<void> {
 const ESTILO_BRICK = {
   theme: 'default',
   customVariables: {
-    baseColor: '#1e4c9a',
+    baseColor: '#c41834',
     baseColorFirstVariant: '#0f1b33',
     baseColorSecondVariant: '#5b6b85',
     textPrimaryColor: '#0f1b33',
     textSecondaryColor: '#5b6b85',
     inputBackgroundColor: '#ffffff',
     formBackgroundColor: 'rgba(255, 255, 255, 0)',
-    outlinePrimaryColor: '#1e4c9a',
+    outlinePrimaryColor: '#c41834',
     buttonTextColor: '#ffffff',
     borderRadiusSmall: '8px',
     borderRadiusMedium: '12px',
