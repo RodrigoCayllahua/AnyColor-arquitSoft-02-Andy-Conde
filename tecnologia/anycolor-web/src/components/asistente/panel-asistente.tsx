@@ -9,7 +9,7 @@ import { ArrowRight, Mic, SendHorizontal, Volume2, VolumeX, X } from 'lucide-rea
 import { AnimatePresence, motion, useReducedMotion } from 'motion/react';
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { cn } from '@/lib/cn';
-import { hablar, callarVoz } from '@/lib/voz';
+import { callarVoz, decirEnCola, despuesDeHablar, hablar } from '@/lib/voz';
 import { OrbeGL, type EstadoDyro } from './orbe-gl';
 import type { AccionAsistente, AsistenteProveedor, ContextoAsistente } from './proveedor';
 
@@ -109,13 +109,26 @@ export function PanelAsistente({ abierto, onCerrar, proveedor, contexto, onAccio
     setMensajes((m) => [...m, { id: ++siguienteId, de: 'clienta', texto: limpio }]);
     setEscribiendo(true);
     try {
-      const r = await proveedor.responder(limpio, ctx.current);
-      setMensajes((m) => [...m, { id: ++siguienteId, de: 'asistente', ...r }]);
+      // En vivo: cada frase aparece y se dice apenas llega, sin esperar toda la respuesta
+      const id = ++siguienteId;
+      let acumulado = '';
+      const hablarlo = leer || porVoz;
+      const r = await proveedor.responder(limpio, ctx.current, (frase) => {
+        acumulado = acumulado ? `${acumulado} ${frase}` : frase;
+        const texto = acumulado;
+        setEscribiendo(false);
+        setMensajes((m) => (m.some((x) => x.id === id) ? m.map((x) => (x.id === id ? { ...x, texto } : x)) : [...m, { id, de: 'asistente', texto }]));
+        if (hablarlo) void decirEnCola(frase, { alEmpezar: () => setHablando(true), alTerminar: () => setHablando(false) });
+      });
+      const final = { id, de: 'asistente' as const, texto: r.texto || acumulado, acciones: r.acciones };
+      setMensajes((m) => (m.some((x) => x.id === id) ? m.map((x) => (x.id === id ? final : x)) : [...m, final]));
       if (r.acciones?.length) {
-        // Dyro ya sabe qué hacer: se minimiza a un orbe y sigue guiando dentro de la reserva
+        // Dyro ya sabe qué hacer: termina su frase, se minimiza a un orbe y sigue guiando en la reserva
         const accion = r.acciones[0];
-        setTimeout(() => onAccion(accion), 700);
-      } else if (leer || porVoz) decir(r.texto);
+        const seguir = () => onAccion(accion);
+        if (hablarlo && acumulado) despuesDeHablar(seguir);
+        else setTimeout(seguir, 500);
+      }
     } catch {
       setMensajes((m) => [...m, { id: ++siguienteId, de: 'asistente', texto: 'No pude responder ahora. Intenta otra vez en un momento.' }]);
     } finally {

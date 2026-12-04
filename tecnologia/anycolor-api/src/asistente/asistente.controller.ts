@@ -6,9 +6,12 @@ import {
   Body,
   Controller,
   HttpCode,
+  HttpException,
   Post,
+  Res,
   StreamableFile,
 } from '@nestjs/common';
+import type { Response } from 'express';
 import { ApiTags } from '@nestjs/swagger';
 import { Throttle } from '@nestjs/throttler';
 import { Type } from 'class-transformer';
@@ -139,5 +142,39 @@ export class AsistenteController {
       type: 'audio/mpeg',
       length: audio.length,
     });
+  }
+
+  /**
+   * Igual que POST /asistente, pero en vivo (Server-Sent Events): manda cada frase apenas
+   * Claude la termina y al final las acciones. Así la voz de Dyro empieza casi de inmediato.
+   */
+  @Publico()
+  @Post('en-vivo')
+  @Throttle({
+    default: { limit: limiteDe('LIMITE_ASISTENTE', 30), ttl: 60_000 },
+  })
+  async enVivo(@Body() dto: ConversacionDto, @Res() res: Response) {
+    res.status(200);
+    res.setHeader('Content-Type', 'text/event-stream; charset=utf-8');
+    res.setHeader('Cache-Control', 'no-cache, no-transform');
+    res.setHeader('X-Accel-Buffering', 'no');
+    res.flushHeaders();
+    const enviar = (dato: unknown) =>
+      res.write(`data: ${JSON.stringify(dato)}\n\n`);
+    try {
+      const r = await this.asistente.conversar(
+        dto.mensajes,
+        dto.contexto ?? {},
+        (texto) => enviar({ tipo: 'frase', texto }),
+      );
+      enviar({ tipo: 'fin', ...r });
+    } catch (e) {
+      enviar({
+        tipo: 'error',
+        mensaje:
+          e instanceof HttpException ? e.message : 'Dyro no está disponible',
+      });
+    }
+    res.end();
   }
 }
