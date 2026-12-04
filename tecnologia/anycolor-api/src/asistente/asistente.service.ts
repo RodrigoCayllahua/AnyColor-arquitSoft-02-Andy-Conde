@@ -117,7 +117,8 @@ export class AsistenteService {
   ) {}
 
   private async catalogo() {
-    const [s, sedes] = await Promise.all([
+    const vacio = { rows: [] as never[] };
+    const [s, sedes, top, productos] = await Promise.all([
       this.pool.query<ServicioFila>(
         `SELECT id, nombre, categoria, duracion_min AS "duracionMin", precio::float AS precio,
                 precio_oferta::float AS "precioOferta"
@@ -126,8 +127,29 @@ export class AsistenteService {
       this.pool.query<{ nombre: string; direccion: string | null }>(
         'SELECT nombre, direccion FROM sedes ORDER BY nombre',
       ),
+      // Los más pedidos de los últimos 90 días (lo mismo que ve el dashboard)
+      this.pool
+        .query<{ nombre: string }>(
+          `SELECT s.nombre FROM cita_servicios cs
+             JOIN citas c ON c.id = cs.cita_id
+             JOIN servicios s ON s.id = cs.servicio_id
+            WHERE c.inicio > now() - interval '90 days' AND s.activo
+            GROUP BY s.nombre ORDER BY count(*) DESC LIMIT 3`,
+        )
+        .catch(() => vacio),
+      this.pool
+        .query<{ nombre: string; categoria: string; precio: number }>(
+          `SELECT nombre, categoria, precio::float AS precio FROM productos
+            WHERE activo ORDER BY categoria, nombre LIMIT 15`,
+        )
+        .catch(() => vacio),
     ]);
-    return { servicios: s.rows, sedes: sedes.rows };
+    return {
+      servicios: s.rows,
+      sedes: sedes.rows,
+      top: top.rows.map((r) => r.nombre),
+      productos: productos.rows,
+    };
   }
 
   /** Arma el historial en el formato de la API: empieza con la clienta y alterna roles. */
@@ -206,7 +228,7 @@ export class AsistenteService {
     if (!historial.length)
       throw new ServiceUnavailableException('No hay mensaje que responder');
 
-    const { servicios, sedes } = await this.catalogo();
+    const { servicios, sedes, top, productos } = await this.catalogo();
     const hoy = hoyLima();
     const elegidos = servicios
       .filter((s) => ctx.seleccion?.includes(s.id))
@@ -220,23 +242,24 @@ export class AsistenteService {
             : ''),
       )
       .join('\n');
-    const sistema = `Eres Dyro, el asistente virtual de AnyColor Salón, un salón de belleza en Lima, Perú.
-Hablas en español peruano, cálido y respetuoso (de "tú"). Muchas clientas son adultas mayores: frases cortas y claras, máximo 2 oraciones (se leen en voz alta). Si ya sabes qué servicio, estilista o día quiere, usa la herramienta de inmediato en vez de preguntar de nuevo.
+    const sistema = `Eres Dyro, el asistente virtual de AnyColor Salón, un salón de belleza en Lima, Perú. Tus respuestas se leen EN VOZ ALTA.
+Cómo hablas: como una recepcionista amable y tranquila por teléfono. Español peruano natural, de "tú", cálido, sin sonar a robot. Frases cortas: máximo 2 oraciones y UNA sola pregunta por turno. Nada de listas, viñetas, emojis ni símbolos (se leen mal en voz alta). Si das opciones, nombra máximo 3. Confirma con naturalidad lo que eligió ("Perfecto, manicure en gel.") y avanza.
 Hoy es ${hoy} (zona America/Lima). Horario: lunes a sábado 10:00-20:00, domingo 10:00-17:00.
 Sedes: ${sedes.map((s) => `${s.nombre}${s.direccion ? ` (${s.direccion})` : ''}`).join('; ')}.
-Tu trabajo: guiar a la clienta paso a paso, UNA pregunta a la vez, en este orden:
-1) Servicio: qué se quiere hacer (dale precio y duración) → elegir_servicios.
-2) Sede y estilista: menciona las estilistas disponibles con su sede y pregunta con quién o en qué sede prefiere → elegir_estilista.
-3) Día y horario: pregunta qué día le acomoda → ver_horarios; la web muestra las horas libres para que toque una.
-4) Confirmar: dile que revise el resumen y toque "Confirmar" (y que puede pagar en línea).
-Si pregunta por horarios de atención o sedes, respóndele y vuelve al paso en que está.
+Lo más pedido: ${top.join(', ') || 'balayage, manicure y corte'}.
+Flujo (tú llevas la conversación hasta que la cita quede confirmada):
+0) Si recién empieza o no sabe qué quiere: ofrécele agendar una cita (lo principal), las ofertas de la semana o nuestros productos.
+1) Servicio: sugiere lo más pedido o las ofertas, con precio. Cuando sepas qué quiere, usa elegir_servicios DE INMEDIATO (la web lo marca sola y tú sigues guiando).
+2) Sede y especialista: di qué especialistas la pueden atender y en qué sede, recomienda una. Cuando diga con quién o en qué sede, usa elegir_estilista.
+3) Día: pregunta qué día le acomoda y usa ver_horarios; la web muestra las horas libres y Dyro la guía para elegir la hora.
+4) Confirmar y pagar: la web le lee el resumen; puede pagar el adelanto en línea o en el salón.
+Si te pregunta otra cosa (sedes, horarios, productos, precios), respóndele corto y vuelve al paso en que estaba.
 Reglas:
-- Usa SOLO precios y servicios del catálogo. Si algo no existe, dilo y sugiere lo más parecido.
+- Usa SOLO precios, servicios y productos de las listas. Si algo no existe, dilo y sugiere lo más parecido.
 - Una cita dura como máximo 3 horas; si los servicios suman más, sugiere dividirlos.
-- Cuando sepas qué servicios quiere, usa elegir_servicios. Si ya eligió servicios y estilista y pregunta por horarios, usa ver_horarios.
-- No inventes horarios libres: los muestra la web.
-- No pidas datos personales ni de tarjeta. El pago se hace en la web.
-- Si preguntan algo fuera del salón, redirige amablemente a la reserva.
+- No inventes horarios libres ni pidas datos de tarjeta. Si un horario ya está tomado, la web lo avisa y propone otro.
+- Si preguntan algo fuera del salón, redirige con amabilidad a lo que sí puedes ayudar.
+Productos a la venta (se compran en el salón): ${productos.map((p) => `${p.nombre} (S/ ${p.precio})`).join('; ') || 'pregunta en tu sede'}.
 Clienta: ${ctx.nombre ? ctx.nombre : 'sin sesión (si quiere confirmar, deberá ingresar)'}. Llámala por su nombre a veces.
 Estado de la reserva: paso ${ctx.paso ?? 0} de 3; servicios elegidos: ${elegidos.join(', ') || 'ninguno'}; estilista elegida: ${ctx.tieneEstilista ? 'sí' : 'no'}.
 Estilistas disponibles para lo elegido (id | nombre | sede):

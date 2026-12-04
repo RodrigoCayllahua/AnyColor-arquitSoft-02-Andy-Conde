@@ -4,13 +4,59 @@
 // - prefiere voces instaladas en el equipo (las de Google en línea se cortan o no suenan a veces)
 // - habla frase por frase (Chrome corta los textos largos a los ~15 segundos)
 // - deja un respiro entre cancelar y volver a hablar (si no, Chrome a veces no dice nada)
+// Primero intenta la voz natural de ElevenLabs (pedida a nuestra API); si falla, usa la del navegador.
 // =============================================================
 import { pulsoDyro } from '@/components/asistente/orbe-gl';
+import { URL_API } from '@/lib/api-reservas';
 
 interface Opciones { alEmpezar?: () => void; alTerminar?: () => void }
 
 let turno = 0; // cada llamada a hablar() invalida a las anteriores
 let latido: ReturnType<typeof setInterval> | undefined;
+let audio: HTMLAudioElement | null = null;
+let sinVozNatural = false; // si la API dice que no hay voz natural, no se vuelve a intentar en esta visita
+let contexto: AudioContext | null = null;
+
+/** Reproduce la voz natural de Dyro. Devuelve false si no está disponible. */
+async function vozNatural(texto: string, mio: number, alEmpezar?: () => void, alTerminar?: () => void) {
+  if (sinVozNatural) return false;
+  const r = await fetch(`${URL_API}/asistente/voz`, {
+    method: 'POST',
+    headers: { 'content-type': 'application/json' },
+    body: JSON.stringify({ texto: texto.slice(0, 500) }),
+  }).catch(() => null);
+  if (!r?.ok) { if (r?.status === 503) sinVozNatural = true; return false; }
+  const url = URL.createObjectURL(await r.blob());
+  if (mio !== turno) { URL.revokeObjectURL(url); return true; }
+  const a = new Audio(url);
+  audio = a;
+  // El humo del orbe late con el volumen real de la voz
+  try {
+    contexto ??= new AudioContext();
+    const fuente = contexto.createMediaElementSource(a);
+    const analizador = contexto.createAnalyser();
+    analizador.fftSize = 256;
+    fuente.connect(analizador);
+    analizador.connect(contexto.destination);
+    const datos = new Uint8Array(analizador.frequencyBinCount);
+    const medir = () => {
+      if (audio !== a || a.paused) return;
+      analizador.getByteFrequencyData(datos);
+      let s = 0;
+      for (const d of datos) s += d;
+      if (s / datos.length > 25) pulsoDyro.valor = Math.min(1, s / datos.length / 70);
+      requestAnimationFrame(medir);
+    };
+    a.onplay = () => { void contexto?.resume(); requestAnimationFrame(medir); alEmpezar?.(); };
+  } catch {
+    a.onplay = () => alEmpezar?.();
+  }
+  const fin = () => { URL.revokeObjectURL(url); if (audio === a) audio = null; if (mio === turno) alTerminar?.(); };
+  a.onended = fin;
+  a.onerror = fin;
+  try { await a.play(); } catch { fin(); return false; }
+  return true;
+}
 
 const hay = () => typeof window !== 'undefined' && 'speechSynthesis' in window;
 
@@ -40,13 +86,17 @@ function frases(t: string) {
 export function callarVoz() {
   turno++;
   clearInterval(latido);
+  if (audio) { audio.pause(); audio = null; }
   if (hay()) window.speechSynthesis.cancel();
 }
 
 export async function hablar(texto: string, { alEmpezar, alTerminar }: Opciones = {}) {
-  if (!hay()) { alTerminar?.(); return; }
   const mio = ++turno;
-  window.speechSynthesis.cancel();
+  if (audio) { audio.pause(); audio = null; }
+  if (hay()) window.speechSynthesis.cancel();
+  if (await vozNatural(texto, mio, alEmpezar, alTerminar)) return;
+  if (mio !== turno) return;
+  if (!hay()) { alTerminar?.(); return; }
   const voz = elegir(await voces());
   await new Promise((r) => setTimeout(r, 80));
   if (mio !== turno) return;

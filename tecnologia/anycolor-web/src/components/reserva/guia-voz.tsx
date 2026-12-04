@@ -44,6 +44,7 @@ export interface PropsGuia {
   elegirTurno: (inicio: string) => void;
   irA: (n: number) => void;
   confirmar: () => void;
+  pagar?: () => void;
 }
 
 const horaLima = (iso: string) => new Date(iso).toLocaleTimeString('en-GB', { timeZone: 'America/Lima', hour: '2-digit', minute: '2-digit' });
@@ -122,8 +123,8 @@ export function GuiaVoz(props: PropsGuia) {
     const elegidos = seleccion.map((id) => catalogo?.find((s) => s.id === id)?.nombre).filter(Boolean) as string[];
     if (confirmada) {
       k = 'fin';
-      t = `¡Listo${props.nombre ? `, ${props.nombre}` : ''}! Tu cita quedó confirmada para el ${diaLargo(fecha)} a las ${horaCorta(confirmada.inicio)}. Te esperamos.`;
-      conversa.current = false;
+      t = `¡Listo${props.nombre ? `, ${props.nombre}` : ''}! Tu cita quedó confirmada para el ${diaLargo(fecha)} a las ${horaCorta(confirmada.inicio)}.${props.pagar ? ' ¿Quieres pagar el adelanto en línea ahora, o prefieres pagar en el salón?' : ' Te esperamos.'}`;
+      if (!props.pagar) conversa.current = false;
     } else if (paso === 0) {
       if (seleccion.length) { k = 'serv-ok'; t = `Perfecto: ${lista(elegidos)}. Ahora elegimos quién te atiende.`; setTimeout(() => P.current.irA(1), 1200); }
       else {
@@ -187,6 +188,12 @@ export function GuiaVoz(props: PropsGuia) {
     const p = P.current;
     setOye(true);
     setTexto(`“${dicho}”`);
+    if (p.confirmada) {
+      if (/linea|tarjeta|ahora|pagar|si\b/.test(x) && p.pagar) { decir('Perfecto, te llevo al pago seguro.'); conversa.current = false; setTimeout(() => P.current.pagar?.(), 1800); return; }
+      conversa.current = false;
+      decir('Perfecto, pagas en el salón. ¡Te esperamos! Si necesitas algo más, tócame.');
+      return;
+    }
     if (/^(atras|regresa|volver)/.test(x)) { clave.current = ''; p.irA(Math.max(0, p.paso - 1)); return; }
     if (p.paso === 0) {
       const hallados = (p.catalogo ?? []).filter((s) => normalizar(s.nombre).split(/\s+/).some((w) => w.length > 4 && x.includes(w)) || x.includes(normalizar(s.categoria)));
