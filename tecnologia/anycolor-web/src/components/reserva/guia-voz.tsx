@@ -112,6 +112,9 @@ export function GuiaVoz(props: PropsGuia) {
     });
   }, []);
 
+  // Al activarse (también cuando Dyro viene del chat), la conversación sigue sola: habla y luego escucha
+  useEffect(() => { if (activa) { conversa.current = true; silencios.current = 0; } }, [activa]);
+
   // ---------- Qué decir según cómo va la reserva ----------
   useEffect(() => {
     if (!activa) return;

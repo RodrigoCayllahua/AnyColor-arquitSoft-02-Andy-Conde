@@ -111,7 +111,11 @@ export function PanelAsistente({ abierto, onCerrar, proveedor, contexto, onAccio
     try {
       const r = await proveedor.responder(limpio, ctx.current);
       setMensajes((m) => [...m, { id: ++siguienteId, de: 'asistente', ...r }]);
-      if (leer || porVoz) decir(r.texto);
+      if (r.acciones?.length) {
+        // Dyro ya sabe qué hacer: se minimiza a un orbe y sigue guiando dentro de la reserva
+        const accion = r.acciones[0];
+        setTimeout(() => onAccion(accion), 700);
+      } else if (leer || porVoz) decir(r.texto);
     } catch {
       setMensajes((m) => [...m, { id: ++siguienteId, de: 'asistente', texto: 'No pude responder ahora. Intenta otra vez en un momento.' }]);
     } finally {

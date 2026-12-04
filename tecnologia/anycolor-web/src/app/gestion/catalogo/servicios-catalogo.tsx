@@ -270,7 +270,7 @@ export function ServiciosCatalogo({ esSuper }: { esSuper: boolean }) {
           />
           <Textarea etiqueta="Descripción (opcional)" maxLength={300} value={form.descripcion} onChange={(e) => setForm({ ...form, descripcion: e.target.value })} />
           <label className="flex items-center gap-2.5 text-sm">
-            <input type="checkbox" checked={form.destacado} onChange={(e) => setForm({ ...form, destacado: e.target.checked })} className="size-4 accent-[#163a78]" />
+            <input type="checkbox" checked={form.destacado} onChange={(e) => setForm({ ...form, destacado: e.target.checked })} className="size-4 accent-[#c41834]" />
             Destacado en la página de inicio
           </label>
           <div className="flex justify-end gap-2 pt-1">
@@ -310,7 +310,7 @@ export function ServiciosCatalogo({ esSuper }: { esSuper: boolean }) {
                       <label key={e.id} className="flex cursor-pointer items-center gap-2.5 rounded-lg px-2 py-1.5 text-sm hover:bg-hover">
                         <input
                           type="checkbox"
-                          className="size-4 accent-[#163a78]"
+                          className="size-4 accent-[#c41834]"
                           checked={marcadas.has(e.id)}
                           onChange={(ev) => setMarcadas((m) => {
                             const n = new Set(m);

@@ -14,7 +14,7 @@ export function Avatar({ nombre, elegido, className }: { nombre: string; elegido
       aria-hidden
       className={cn(
         'flex shrink-0 items-center justify-center rounded-full font-serif text-lg',
-        elegido ? 'bg-white text-boton' : 'bg-gradient-to-br from-[#2a5cb3] to-[#163a78] text-white shadow-[inset_0_1px_0_rgb(255_255_255/0.35)]',
+        elegido ? 'bg-white text-boton' : 'bg-gradient-to-br from-[#e2475d] to-[#a8132f] text-white shadow-[inset_0_1px_0_rgb(255_255_255/0.35)]',
         className ?? 'size-11',
       )}
     >

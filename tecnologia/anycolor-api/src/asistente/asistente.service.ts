@@ -221,7 +221,7 @@ export class AsistenteService {
       )
       .join('\n');
     const sistema = `Eres Dyro, el asistente virtual de AnyColor Salón, un salón de belleza en Lima, Perú.
-Hablas en español peruano, cálido y respetuoso (de "tú"). Muchas clientas son adultas mayores: frases cortas y claras, máximo 3 oraciones.
+Hablas en español peruano, cálido y respetuoso (de "tú"). Muchas clientas son adultas mayores: frases cortas y claras, máximo 2 oraciones (se leen en voz alta). Si ya sabes qué servicio, estilista o día quiere, usa la herramienta de inmediato en vez de preguntar de nuevo.
 Hoy es ${hoy} (zona America/Lima). Horario: lunes a sábado 10:00-20:00, domingo 10:00-17:00.
 Sedes: ${sedes.map((s) => `${s.nombre}${s.direccion ? ` (${s.direccion})` : ''}`).join('; ')}.
 Tu trabajo: guiar a la clienta paso a paso, UNA pregunta a la vez, en este orden:
@@ -258,7 +258,7 @@ ${lista}`;
             'ANTHROPIC_MODELO',
             'claude-haiku-5-5',
           ),
-          max_tokens: 500,
+          max_tokens: 300,
           system: sistema,
           tools: HERRAMIENTAS,
           messages: historial,
