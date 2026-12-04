@@ -53,7 +53,7 @@ const SINONIMOS: [RegExp, RegExp][] = [
 const espera = (ms: number) => new Promise((r) => setTimeout(r, ms));
 
 export class AsistenteDemo implements AsistenteProveedor {
-  sugerencias = ['Quiero manicure y pedicure', '¿Qué horarios hay mañana?', 'Un corte y cepillado', '¿Cuánto cuesta la queratina?'];
+  sugerencias = ['Quiero agendar una cita', '¿Qué ofertas tienen?', '¿Qué productos venden?'];
 
   saludo(): RespuestaAsistente {
     return {

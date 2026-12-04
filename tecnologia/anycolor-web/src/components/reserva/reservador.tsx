@@ -566,6 +566,7 @@ export function Reservador() {
             elegirTurno={elegirTurno}
             irA={irA}
             confirmar={() => void confirmar()}
+            pagar={confirmada ? () => void pagarAdelanto() : undefined}
           />
 
           <div className="relative -mx-3 mt-1 min-h-0 flex-1 overflow-hidden px-3">
