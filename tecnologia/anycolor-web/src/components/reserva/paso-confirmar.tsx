@@ -80,16 +80,16 @@ export function ExitoReserva({ cita, pagando, onPagar, onOtra }: { cita: CitaCon
       className="vidrio mx-auto flex w-full max-w-md flex-col items-center rounded-3xl p-6 text-center sm:p-8"
     >
       <svg viewBox="0 0 56 56" className="size-16" aria-hidden>
-        <circle cx="28" cy="28" r="25" fill="none" stroke="#163a78" strokeOpacity="0.15" strokeWidth="3" />
+        <circle cx="28" cy="28" r="25" fill="none" stroke="#c41834" strokeOpacity="0.15" strokeWidth="3" />
         <g transform="rotate(-90 28 28)">
           <motion.circle
-            cx="28" cy="28" r="25" fill="none" stroke="#163a78" strokeWidth="3" strokeLinecap="round"
+            cx="28" cy="28" r="25" fill="none" stroke="#c41834" strokeWidth="3" strokeLinecap="round"
             {...trazo}
             transition={{ duration: 0.6, ease: [0.65, 0, 0.35, 1] }}
           />
         </g>
         <motion.path
-          d="M18 29 l7 7 l13 -15" fill="none" stroke="#163a78" strokeWidth="3.5" strokeLinecap="round" strokeLinejoin="round"
+          d="M18 29 l7 7 l13 -15" fill="none" stroke="#c41834" strokeWidth="3.5" strokeLinecap="round" strokeLinejoin="round"
           {...trazo}
           transition={{ duration: 0.35, delay: 0.45, ease: [0.23, 1, 0.32, 1] }}
         />
