@@ -8,10 +8,11 @@
 // Si la clienta habla, escribe o toca el orbe mientras Dyro habla, Dyro se calla y la escucha.
 // =============================================================
 import { useCallback, useEffect, useRef, useState } from 'react';
-import { OrbeGL, pulsoDyro, type EstadoDyro } from '@/components/asistente/orbe-gl';
+import { OrbeGL, type EstadoDyro } from '@/components/asistente/orbe-gl';
 import type { Estilista, Servicio } from '@/lib/api';
 import { horaCorta, normalizar, reservas, sumarDias } from '@/lib/api-reservas';
 import { cn } from '@/lib/cn';
+import { callarVoz, hablar } from '@/lib/voz';
 import { useListaTurnos, type AlmacenTurnos } from './almacen-turnos';
 
 interface ResultadoVoz { isFinal: boolean; 0: { transcript: string } }
@@ -73,14 +74,6 @@ function aFecha(x: string, hoy: string) {
   return null;
 }
 
-function mejorVoz() {
-  const voces = window.speechSynthesis.getVoices().filter((v) => /^es/i.test(v.lang));
-  const puntos = (v: SpeechSynthesisVoice) =>
-    (/natural|neural|online/i.test(v.name) ? 50 : 0) + (/google/i.test(v.name) ? 30 : 0) +
-    (/es-PE/i.test(v.lang) ? 20 : /es-(MX|US|419|CO|AR)/i.test(v.lang) ? 12 : 0);
-  return voces.sort((a, b) => puntos(b) - puntos(a))[0];
-}
-
 export function GuiaVoz(props: PropsGuia) {
   const { activa, onActivar, paso, catalogo, seleccion, estilistas, estilista, fecha, almacen, turno, conSesion, confirmada } = props;
   const P = useRef(props);
@@ -101,7 +94,7 @@ export function GuiaVoz(props: PropsGuia) {
   const libres = useCallback(() => inicios.filter((i) => almacen.estado(i) === 'libre'), [inicios, almacen]);
 
   const callar = useCallback(() => {
-    if ('speechSynthesis' in window) window.speechSynthesis.cancel();
+    callarVoz();
     hablaRef.current = false;
     setEstado((e) => (e === 'hablando' ? 'reposo' : e));
   }, []);
@@ -109,22 +102,14 @@ export function GuiaVoz(props: PropsGuia) {
   const decir = useCallback((t: string) => {
     setOye(false);
     setTexto(t);
-    if (!('speechSynthesis' in window)) { if (conversa.current) setTimeout(() => escucharRef.current(), 300); return; }
-    const u = new SpeechSynthesisUtterance(t);
-    const v = mejorVoz();
-    if (v) u.voice = v;
-    u.lang = v?.lang ?? 'es-PE';
-    u.rate = 0.97;
-    u.pitch = 1.02;
-    u.onstart = () => { hablaRef.current = true; setEstado('hablando'); };
-    u.onboundary = () => { pulsoDyro.valor = 1; };
-    u.onend = () => {
-      hablaRef.current = false;
-      setEstado('reposo');
-      if (conversa.current && P.current.activa && !P.current.confirmada) setTimeout(() => escucharRef.current(), 250);
-    };
-    window.speechSynthesis.cancel();
-    window.speechSynthesis.speak(u);
+    void hablar(t, {
+      alEmpezar: () => { hablaRef.current = true; setEstado('hablando'); },
+      alTerminar: () => {
+        hablaRef.current = false;
+        setEstado('reposo');
+        if (conversa.current && P.current.activa && !P.current.confirmada) setTimeout(() => escucharRef.current(), 250);
+      },
+    });
   }, []);
 
   // ---------- Qué decir según cómo va la reserva ----------
@@ -279,7 +264,7 @@ export function GuiaVoz(props: PropsGuia) {
     try { rec.current?.abort(); } catch { /* nada */ }
     callar();
   }, [activa, callar]);
-  useEffect(() => () => { try { rec.current?.abort(); } catch { /* nada */ } if ('speechSynthesis' in window) window.speechSynthesis.cancel(); }, []);
+  useEffect(() => () => { try { rec.current?.abort(); } catch { /* nada */ } callarVoz(); }, []);
 
   // Si la clienta toca o escribe mientras Dyro habla, Dyro se calla
   useEffect(() => {
