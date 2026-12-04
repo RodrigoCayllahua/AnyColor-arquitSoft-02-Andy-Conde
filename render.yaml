@@ -49,6 +49,10 @@ services:
         sync: false
       - key: ANTHROPIC_API_KEY # clave de la API de Claude para el asistente: solo en el panel de Render
         sync: false
+      - key: ELEVENLABS_API_KEY # voz natural de Dyro (ElevenLabs): solo en el panel de Render
+        sync: false
+      - key: ELEVENLABS_VOZ_ID # voz elegida para Dyro en ElevenLabs (no es secreta)
+        value: klfRFkxouVP3bt55Whp3
       - key: SWAGGER
         value: activado
       - key: CONFIAR_EN_PROXY

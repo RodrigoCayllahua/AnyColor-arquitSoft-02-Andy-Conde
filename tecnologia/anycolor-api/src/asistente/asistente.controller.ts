@@ -2,7 +2,13 @@
 // PRESENTACIÓN · POST /api/v1/asistente
 // Público (también ayuda antes de iniciar sesión), con límite propio de peticiones.
 // =============================================================
-import { Body, Controller, HttpCode, Post } from '@nestjs/common';
+import {
+  Body,
+  Controller,
+  HttpCode,
+  Post,
+  StreamableFile,
+} from '@nestjs/common';
 import { ApiTags } from '@nestjs/swagger';
 import { Throttle } from '@nestjs/throttler';
 import { Type } from 'class-transformer';
@@ -25,6 +31,7 @@ import {
 import { Publico } from '../auth/autorizacion';
 import { limiteDe } from '../compartido/limite-peticiones';
 import { AsistenteService } from './asistente.service';
+import { VozService } from './voz.service';
 
 class MensajeDto {
   @IsIn(['clienta', 'asistente'])
@@ -79,6 +86,13 @@ class ContextoDto {
   tieneEstilista?: boolean;
 }
 
+export class VozDto {
+  @IsString()
+  @MinLength(1)
+  @MaxLength(500)
+  texto!: string;
+}
+
 export class ConversacionDto {
   @IsArray()
   @ArrayMinSize(1)
@@ -96,7 +110,10 @@ export class ConversacionDto {
 @ApiTags('Asistente')
 @Controller('asistente')
 export class AsistenteController {
-  constructor(private readonly asistente: AsistenteService) {}
+  constructor(
+    private readonly asistente: AsistenteService,
+    private readonly voz: VozService,
+  ) {}
 
   /** Responde a la clienta con Claude y propone acciones de reserva. */
   @Publico()
@@ -107,5 +124,20 @@ export class AsistenteController {
   })
   responder(@Body() dto: ConversacionDto) {
     return this.asistente.responder(dto.mensajes, dto.contexto ?? {});
+  }
+
+  /** Devuelve en MP3 lo que Dyro dice, con su voz natural (ElevenLabs). */
+  @Publico()
+  @Post('voz')
+  @HttpCode(200)
+  @Throttle({
+    default: { limit: limiteDe('LIMITE_VOZ', 40), ttl: 60_000 },
+  })
+  async hablar(@Body() dto: VozDto) {
+    const audio = await this.voz.sintetizar(dto.texto);
+    return new StreamableFile(audio, {
+      type: 'audio/mpeg',
+      length: audio.length,
+    });
   }
 }

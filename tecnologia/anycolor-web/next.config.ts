@@ -26,7 +26,7 @@ const csp = [
   `script-src 'self' 'unsafe-inline'${desarrollo ? " 'unsafe-eval'" : ""} ${mercadoPago}`,
   `style-src 'self' 'unsafe-inline' ${mercadoPago}`,
   `img-src 'self' data: ${origenApi} ${mercadoPago}`,
-  `media-src 'self' ${origenApi}`,
+  `media-src 'self' blob: ${origenApi}`,
   `font-src 'self' data: ${mercadoPago}`,
   `connect-src 'self' ${origenApi} ${mercadoPago}${desarrollo ? " ws:" : ""}`,
   `frame-src 'self' ${mercadoPago}`,
