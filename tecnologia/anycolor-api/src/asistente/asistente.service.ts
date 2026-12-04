@@ -218,7 +218,19 @@ export class AsistenteService {
     return acciones;
   }
 
-  async responder(mensajes: MensajeChat[], ctx: ContextoChat) {
+  responder(mensajes: MensajeChat[], ctx: ContextoChat) {
+    return this.conversar(mensajes, ctx);
+  }
+
+  /**
+   * Conversa con Claude. Con alFrase, responde en vivo (streaming): cada frase se entrega
+   * apenas Claude la termina, para que Dyro empiece a hablar sin esperar toda la respuesta.
+   */
+  async conversar(
+    mensajes: MensajeChat[],
+    ctx: ContextoChat,
+    alFrase?: (frase: string) => void,
+  ) {
     const clave = this.config.get<string>('ANTHROPIC_API_KEY');
     if (!clave)
       throw new ServiceUnavailableException(
@@ -267,40 +279,23 @@ ${ctx.estilistas?.map((e) => `${e.id} | ${e.nombre} | ${e.sede}`).join('\n') || 
 Catálogo (id | nombre | categoría | duración | precio):
 ${lista}`;
 
-    let datos: { content?: Bloque[] };
+    const cuerpo = {
+      model: this.config.get<string>('ANTHROPIC_MODELO', 'claude-haiku-5-5'),
+      max_tokens: 300,
+      system: sistema,
+      tools: HERRAMIENTAS,
+      messages: historial,
+    };
+    let bloques: Bloque[];
     try {
-      const r = await fetch(API, {
-        method: 'POST',
-        headers: {
-          'x-api-key': clave,
-          'anthropic-version': '2023-06-01',
-          'content-type': 'application/json',
-        },
-        body: JSON.stringify({
-          model: this.config.get<string>(
-            'ANTHROPIC_MODELO',
-            'claude-haiku-5-5',
-          ),
-          max_tokens: 300,
-          system: sistema,
-          tools: HERRAMIENTAS,
-          messages: historial,
-        }),
-        signal: AbortSignal.timeout(20_000),
-      });
-      if (!r.ok) {
-        // Solo el código: nunca la clave ni los mensajes
-        this.log.warn(`La API de Claude respondió ${r.status}`);
-        throw new Error(String(r.status));
-      }
-      datos = (await r.json()) as { content?: Bloque[] };
+      bloques = alFrase
+        ? await this.enVivo(clave, cuerpo, alFrase)
+        : await this.deUnaVez(clave, cuerpo);
     } catch {
       throw new ServiceUnavailableException(
         'El asistente no está disponible ahora. Puedes reservar con el formulario.',
       );
     }
-
-    const bloques = datos.content ?? [];
     const acciones = AsistenteService.acciones(
       bloques,
       new Set(servicios.map((s) => s.id)),
@@ -317,5 +312,114 @@ ${lista}`;
         ? 'Listo, te preparé la reserva. Toca el botón para continuar.'
         : 'Cuéntame qué te quieres hacer y te ayudo a reservar.');
     return { texto, acciones };
+  }
+
+  private async pedirClaude(clave: string, cuerpo: object) {
+    const r = await fetch(API, {
+      method: 'POST',
+      headers: {
+        'x-api-key': clave,
+        'anthropic-version': '2023-06-01',
+        'content-type': 'application/json',
+      },
+      body: JSON.stringify(cuerpo),
+      signal: AbortSignal.timeout(25_000),
+    });
+    if (!r.ok) {
+      // Solo el código: nunca la clave ni los mensajes
+      this.log.warn(`La API de Claude respondió ${r.status}`);
+      throw new Error(String(r.status));
+    }
+    return r;
+  }
+
+  private async deUnaVez(clave: string, cuerpo: object): Promise<Bloque[]> {
+    const r = await this.pedirClaude(clave, cuerpo);
+    const datos = (await r.json()) as { content?: Bloque[] };
+    return datos.content ?? [];
+  }
+
+  /** Lee la respuesta de Claude en streaming y entrega cada frase completa. */
+  private async enVivo(
+    clave: string,
+    cuerpo: object,
+    alFrase: (frase: string) => void,
+  ): Promise<Bloque[]> {
+    const r = await this.pedirClaude(clave, { ...cuerpo, stream: true });
+    if (!r.body) throw new Error('sin cuerpo');
+    const bloques: (Bloque & { json?: string })[] = [];
+    let pendiente = '';
+    const soltar = (final = false) => {
+      for (;;) {
+        const m = /^([\s\S]*?[.!?…])(\s+)/.exec(pendiente);
+        if (!m || m[1].trim().length < 2) break;
+        alFrase(m[1].trim());
+        pendiente = pendiente.slice(m[0].length);
+      }
+      if (final && pendiente.trim()) {
+        alFrase(pendiente.trim());
+        pendiente = '';
+      }
+    };
+    const lector = r.body.getReader();
+    const decodificador = new TextDecoder();
+    let resto = '';
+    for (;;) {
+      const { value, done } = await lector.read();
+      if (done) break;
+      resto += decodificador.decode(value, { stream: true });
+      const lineas = resto.split('\n');
+      resto = lineas.pop() ?? '';
+      for (const linea of lineas) {
+        if (!linea.startsWith('data:')) continue;
+        let ev: {
+          type?: string;
+          index?: number;
+          content_block?: { type: string; name?: string };
+          delta?: { type?: string; text?: string; partial_json?: string };
+        };
+        try {
+          ev = JSON.parse(linea.slice(5)) as typeof ev;
+        } catch {
+          continue;
+        }
+        const i = ev.index ?? 0;
+        if (ev.type === 'content_block_start' && ev.content_block) {
+          bloques[i] =
+            ev.content_block.type === 'tool_use'
+              ? {
+                  type: 'tool_use',
+                  name: ev.content_block.name ?? '',
+                  input: {},
+                  json: '',
+                }
+              : { type: 'text', text: '' };
+        } else if (ev.type === 'content_block_delta' && ev.delta) {
+          const b = bloques[i];
+          if (ev.delta.type === 'text_delta' && b?.type === 'text') {
+            b.text += ev.delta.text ?? '';
+            pendiente += ev.delta.text ?? '';
+            soltar();
+          } else if (
+            ev.delta.type === 'input_json_delta' &&
+            b?.type === 'tool_use'
+          ) {
+            b.json = (b.json ?? '') + (ev.delta.partial_json ?? '');
+          }
+        } else if (ev.type === 'content_block_stop') {
+          const b = bloques[i];
+          if (b?.type === 'tool_use') {
+            try {
+              b.input = JSON.parse(b.json || '{}') as Record<string, unknown>;
+            } catch {
+              b.input = {};
+            }
+          }
+          if (b?.type === 'text') soltar(true);
+        }
+      }
+    }
+    soltar(true);
+    return bloques.filter(Boolean);
   }
 }

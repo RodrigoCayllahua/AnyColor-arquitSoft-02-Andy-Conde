@@ -33,7 +33,8 @@ export interface RespuestaAsistente {
 export interface AsistenteProveedor {
   saludo(ctx: ContextoAsistente): RespuestaAsistente;
   sugerencias: string[];
-  responder(mensaje: string, ctx: ContextoAsistente): Promise<RespuestaAsistente>;
+  /** alFrase: si se pasa, la respuesta llega en vivo, frase por frase (para hablar sin esperar). */
+  responder(mensaje: string, ctx: ContextoAsistente, alFrase?: (frase: string) => void): Promise<RespuestaAsistente>;
 }
 
 // Palabras que la clienta suele usar para cada servicio del catálogo
