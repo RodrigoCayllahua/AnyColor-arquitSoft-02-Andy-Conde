@@ -47,4 +47,23 @@ describe('VozService (voz natural de Dyro)', () => {
       ),
     ).rejects.toBeInstanceOf(ServiceUnavailableException);
   });
+
+  it('si la voz elegida pide plan de pago (402), usa la voz de respaldo', async () => {
+    const fetchMock = jest
+      .spyOn(global, 'fetch')
+      .mockResolvedValueOnce(
+        new Response('paid_plan_required', { status: 402 }),
+      )
+      .mockResolvedValueOnce(
+        new Response(new Uint8Array([9]), { status: 200 }),
+      );
+    const audio = await conConfig({
+      ELEVENLABS_API_KEY: 'c',
+      ELEVENLABS_VOZ_ID: 'biblioteca',
+    }).sintetizar('Hola');
+    expect(audio.length).toBe(1);
+    expect(fetchMock.mock.calls[1][0]).toContain(
+      '/text-to-speech/EXAVITQu4vr4xnSDxMaL',
+    );
+  });
 });

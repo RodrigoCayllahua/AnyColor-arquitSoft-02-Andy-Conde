@@ -33,17 +33,18 @@ const fotoCategoria = (c: string) => {
   return `${IMG}/r1.jpg`;
 };
 
-export function InicioAniversario() {
+export function InicioAniversario({ serviciosIniciales = null }: { serviciosIniciales?: Servicio[] | null }) {
   const router = useRouter();
   const raiz = useRef<HTMLDivElement>(null);
   const cabecera = useRef<HTMLElement>(null);
-  const [servicios, setServicios] = useState<Servicio[] | null>(null);
+  const [servicios, setServicios] = useState<Servicio[] | null>(serviciosIniciales);
   const [categoria, setCategoria] = useState('');
   const [menu, setMenu] = useState(false);
   const [elegido, setElegido] = useState('');
   const sedes = useSedes();
 
-  useEffect(() => { api.servicios().then(setServicios).catch(() => setServicios([])); }, []);
+  // Se refresca en el navegador (precios al día); si la API tarda, ya se ve el catálogo del servidor
+  useEffect(() => { api.servicios().then(setServicios).catch(() => setServicios((s) => s ?? [])); }, []);
   // Intro con scroll y red neuronal
   useEffect(() => (raiz.current ? iniciarIntro(raiz.current, cabecera.current) : undefined), []);
   // Las secciones aparecen suavemente al llegar a ellas

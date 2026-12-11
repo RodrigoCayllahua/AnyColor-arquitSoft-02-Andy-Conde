@@ -29,7 +29,33 @@ export class VozService {
       'ELEVENLABS_MODELO',
       'eleven_flash_v2_5',
     );
-    const r = await fetch(
+    let r = await this.pedir(clave, voz, modelo, texto);
+    // En el plan gratis, las voces de la Biblioteca no se pueden usar por API (402):
+    // se usa una voz propia de ElevenLabs para que Dyro no se quede sin su voz natural
+    if (r?.status === 402) {
+      const respaldo = this.config.get<string>(
+        'ELEVENLABS_VOZ_RESPALDO',
+        'EXAVITQu4vr4xnSDxMaL',
+      );
+      this.log.warn(
+        'La voz elegida requiere un plan de pago; se usa la voz de respaldo',
+      );
+      if (respaldo && respaldo !== voz)
+        r = await this.pedir(clave, respaldo, modelo, texto);
+    }
+    if (!r?.ok) {
+      this.log.warn(
+        `ElevenLabs no respondió (${r?.status ?? 'sin conexión'}): ${r ? (await r.text()).slice(0, 200) : ''}`,
+      );
+      throw new ServiceUnavailableException(
+        'La voz natural no está disponible',
+      );
+    }
+    return Buffer.from(await r.arrayBuffer());
+  }
+
+  private pedir(clave: string, voz: string, modelo: string, texto: string) {
+    return fetch(
       `https://api.elevenlabs.io/v1/text-to-speech/${encodeURIComponent(voz)}?output_format=mp3_44100_64`,
       {
         method: 'POST',
@@ -46,14 +72,5 @@ export class VozService {
         }),
       },
     ).catch(() => null);
-    if (!r?.ok) {
-      this.log.warn(
-        `ElevenLabs no respondió (${r?.status ?? 'sin conexión'}): ${r ? (await r.text()).slice(0, 200) : ''}`,
-      );
-      throw new ServiceUnavailableException(
-        'La voz natural no está disponible',
-      );
-    }
-    return Buffer.from(await r.arrayBuffer());
   }
 }

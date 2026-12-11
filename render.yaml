@@ -17,6 +17,8 @@ services:
         value: "10000"
       - key: DATABASE_URL # cadena de conexión de Neon (con ?sslmode=require)
         sync: false
+      - key: DATABASE_URL_LECTURA # opcional: réplica de lectura de Neon para el catálogo
+        sync: false
       - key: REDIS_URL
         fromService:
           type: keyvalue
@@ -52,7 +54,7 @@ services:
       - key: ELEVENLABS_API_KEY # voz natural de Dyro (ElevenLabs): solo en el panel de Render
         sync: false
       - key: ELEVENLABS_VOZ_ID # voz elegida para Dyro en ElevenLabs (no es secreta)
-        value: klfRFkxouVP3bt55Whp3
+        value: eZxqQzb5CuYo3Kl6EXfZ
       - key: SWAGGER
         value: activado
       - key: CONFIAR_EN_PROXY
