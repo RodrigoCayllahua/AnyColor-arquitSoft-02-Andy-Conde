@@ -17,6 +17,8 @@ services:
         value: "10000"
       - key: DATABASE_URL # cadena de conexión de Neon (con ?sslmode=require)
         sync: false
+      - key: DATABASE_URL_LECTURA # opcional: réplica de lectura de Neon para el catálogo
+        sync: false
       - key: REDIS_URL
         fromService:
           type: keyvalue

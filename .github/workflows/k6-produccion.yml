@@ -1,0 +1,26 @@
+# Prueba de carga ligera contra la API publicada. Se lanza a mano desde la pestaña Actions
+# y deja el resumen de k6 en la página de la ejecución y como archivo descargable.
+name: Prueba de carga en producción
+
+on:
+  workflow_dispatch:
+
+jobs:
+  k6:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: grafana/setup-k6-action@v1
+      - name: Ejecutar k6
+        run: |
+          k6 run --summary-export=resumen.json \
+            tecnologia/anycolor-api/pruebas-carga/produccion-ligera.js | tee resumen.txt
+      - name: Resumen en la página
+        if: always()
+        run: |
+          { echo '## Resultado k6 (producción)'; echo '```'; tail -40 resumen.txt; echo '```'; } >> "$GITHUB_STEP_SUMMARY"
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: k6-produccion
+          path: resumen.*
