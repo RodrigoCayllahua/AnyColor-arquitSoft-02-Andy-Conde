@@ -6,6 +6,16 @@ import { expect, test, type Page } from '@playwright/test';
 const boton = (page: Page, texto: string | RegExp) =>
   page.locator('button:visible', { hasText: texto }).first();
 
+/** Ingresa con el formulario de login visible (el de registro tiene "Nombre completo"). */
+async function ingresar(page: Page, clave: string) {
+  await page.goto('/ingresar');
+  const form = page.locator('form:visible:not(:has(input[type="text"]))').first();
+  await form.locator('input[type="email"]').fill('ana@correo.com');
+  const campoClave = form.locator('input[type="password"]');
+  await campoClave.fill(clave);
+  await campoClave.press('Enter'); // envía este formulario y no otro
+}
+
 test.beforeAll(async ({ request }) => {
   // Despierta la API de Render antes de empezar (plan gratis)
   await request.get('https://anycolor-api.onrender.com/api/v1/catalogo/sedes', { timeout: 90_000 });
@@ -37,18 +47,12 @@ test('reserva: servicio → estilista → horarios disponibles', async ({ page }
 });
 
 test('inicio de sesión de una clienta', async ({ page }) => {
-  await page.goto('/ingresar');
-  await page.locator('input[type="email"]:visible').first().fill('ana@correo.com');
-  await page.locator('input[type="password"]:visible').first().fill('AnyColor2026');
-  await boton(page, /^Ingresar$/).click();
+  await ingresar(page, 'AnyColor2026');
   await expect(page).not.toHaveURL(/\/ingresar/, { timeout: 60_000 });
 });
 
 test('clave incorrecta muestra un error y no deja entrar', async ({ page }) => {
-  await page.goto('/ingresar');
-  await page.locator('input[type="email"]:visible').first().fill('ana@correo.com');
-  await page.locator('input[type="password"]:visible').first().fill('incorrecta');
-  await boton(page, /^Ingresar$/).click();
+  await ingresar(page, 'incorrecta');
   await page.waitForTimeout(3000);
   await expect(page).toHaveURL(/\/ingresar/);
 });
