@@ -1,0 +1,11 @@
+{
+  "name": "anycolor-pruebas-e2e-ui",
+  "private": true,
+  "description": "Pruebas End to End de la interfaz (Playwright) contra la web publicada",
+  "scripts": {
+    "pruebas": "playwright test"
+  },
+  "devDependencies": {
+    "@playwright/test": "^1.49.0"
+  }
+}
