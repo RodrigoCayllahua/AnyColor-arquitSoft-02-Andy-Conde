@@ -1,0 +1,32 @@
+# Pruebas End to End de la interfaz con Playwright, contra la web publicada en Vercel.
+# Corre sola tras cada cambio en main (espera a que Vercel y Render desplieguen) y a mano.
+name: Pruebas E2E de la interfaz
+
+on:
+  push:
+    branches: [main]
+    paths: ['tecnologia/anycolor-web/**', 'tecnologia/anycolor-api/**', 'tecnologia/pruebas-e2e-ui/**']
+  workflow_dispatch:
+
+jobs:
+  playwright:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: tecnologia/pruebas-e2e-ui
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+      - name: Esperar el despliegue
+        if: github.event_name == 'push'
+        run: sleep 180
+      - run: npm install
+      - run: npx playwright install --with-deps chromium
+      - run: npx playwright test
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: reporte-playwright
+          path: tecnologia/pruebas-e2e-ui/reporte
