@@ -48,6 +48,12 @@ jobs:
         run: |
           ulimit -n 250000 || true
           k6 run --summary-export=resumen-10k.json pruebas-carga/diez-mil-usuarios.js | tee resumen-10k.txt
+      - name: Publicar las métricas clave como aviso (visible sin iniciar sesión)
+        if: always()
+        run: |
+          set +e
+          res=$(grep -E "checks_total|checks_succeeded|http_req_failed|http_reqs|vus_max|tipo:catalogo|tipo:disponibilidad|http_req_duration\.|✓ '|✗ '" resumen-10k.txt | sed 's/^ *//' | head -20)
+          echo "::notice title=k6 10000 usuarios::${res//$'\n'/%0A}"
       - name: Resumen en la página
         if: always()
         run: |
