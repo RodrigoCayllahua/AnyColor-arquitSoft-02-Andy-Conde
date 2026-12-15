@@ -1,0 +1,65 @@
+# Prueba de escalabilidad con 10 000 usuarios concurrentes (k6).
+# Levanta el sistema completo en la máquina de GitHub (PostgreSQL, Redis, 3 copias de la
+# API y Nginx) y lanza k6 contra el balanceador. Se ejecuta a mano desde Actions o al
+# subir cambios a la rama carga-10k. El resumen queda en la página de la ejecución.
+name: Prueba de carga 10 000 usuarios
+
+on:
+  workflow_dispatch:
+  push:
+    branches: [carga-10k]
+
+jobs:
+  k6:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    defaults:
+      run:
+        working-directory: tecnologia/anycolor-api
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+      - name: Configuración solo para la prueba (sin secretos reales)
+        run: |
+          cp .env.example .env
+          sed -i '/^JWT_SECRETO=/d;/^LIMITE_PETICIONES=/d;/^URL_API_PUBLICA=/d' .env
+          {
+            echo "JWT_SECRETO=$(openssl rand -hex 32)"
+            echo "LIMITE_PETICIONES=desactivado"
+            echo "URL_API_PUBLICA=desactivado"
+          } >> .env
+      - name: Levantar PostgreSQL, Redis, 3 copias de la API y Nginx
+        run: docker compose --profile completo up -d --build --scale api=3
+      - name: Crear la base con datos de prueba
+        run: |
+          npm ci
+          for i in $(seq 1 30); do docker compose exec -T postgres pg_isready -U anycolor && break; sleep 2; done
+          npm run db:iniciar
+      - name: Esperar a que el balanceador responda
+        run: |
+          for i in $(seq 1 60); do curl -fs http://localhost:8080/api/v1/catalogo/sedes > /dev/null && exit 0; sleep 3; done
+          docker compose logs api | tail -50; exit 1
+      - name: Más conexiones abiertas para 10 000 usuarios
+        run: sudo sysctl -w net.ipv4.ip_local_port_range="1024 65000" && ulimit -n
+      - uses: grafana/setup-k6-action@v1
+      - name: Ejecutar k6 con 10 000 usuarios
+        run: |
+          ulimit -n 250000 || true
+          k6 run --summary-export=resumen-10k.json pruebas-carga/diez-mil-usuarios.js | tee resumen-10k.txt
+      - name: Publicar las métricas clave como aviso (visible sin iniciar sesión)
+        if: always()
+        run: |
+          set +e
+          res=$(grep -E "checks_total|checks_succeeded|http_req_failed|http_reqs|vus_max|tipo:catalogo|tipo:disponibilidad|http_req_duration\.|✓ '|✗ '" resumen-10k.txt | sed 's/^ *//' | head -20)
+          echo "::notice title=k6 10000 usuarios::${res//$'\n'/%0A}"
+      - name: Resumen en la página
+        if: always()
+        run: |
+          { echo '## k6 · 10 000 usuarios concurrentes'; echo '```'; tail -45 resumen-10k.txt; echo '```'; } >> "$GITHUB_STEP_SUMMARY"
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: k6-10000-usuarios
+          path: tecnologia/anycolor-api/resumen-10k.*
